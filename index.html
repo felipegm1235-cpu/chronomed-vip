@@ -941,6 +941,68 @@
     border-radius: 999px;
     margin-bottom: 6px;
   }
+  .study-reminder-banner {
+    background: linear-gradient(135deg, #2B1F09 0%, #44310D 100%);
+    color: #FFFBEB;
+    border: 2px solid #F59E0B;
+    border-radius: 20px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-lg);
+  }
+  .study-reminder-badge {
+    display: inline-block;
+    background: rgba(245, 158, 11, 0.24);
+    color: #FDE68A;
+    font-size: 0.69rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .study-uploads-wrap {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .study-upload-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 9px;
+  }
+  .study-upload-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .study-pdf-chip {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
 
   /* Adverse Report + Photo Preview */
   .photo-preview-box {
@@ -1323,6 +1385,7 @@
         <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="dismissIosBanner()">✕</button>
       </div>
       <div id="doctorAlertsBannerContainer"></div>
+      <div id="studyRemindersBannerContainer"></div>
       <div id="heroContainer"></div>
 
       <!-- HYDRATION 2.5L DAILY GOAL (TIRZEPATIDA + ANTI-HIPOTENSIÓN) -->
@@ -1414,6 +1477,8 @@
         </button>
         <input type="file" id="webAdvCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleWebAdverseFile(this)" />
         <input type="file" id="webAdvGalInput" accept="image/*" style="display:none" onchange="handleWebAdverseFile(this)" />
+        <input type="file" id="webStudyCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleWebStudyFile(this)" />
+        <input type="file" id="webStudyFileInput" accept="image/*,application/pdf" style="display:none" onchange="handleWebStudyFile(this)" />
         <div id="patientAdverseList" style="margin-top:12px"></div>
       </div>
 
@@ -1884,7 +1949,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '4.0.0';
+const APP_VERSION  = '4.1.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -1930,6 +1995,7 @@ let doctorPatients = [];
 let doctorAlerts = [];
 let adverseReports = [];
 let clinicalOrders = [];
+let studyUploads = [];
 let doctorBranding = { letterhead_b64: '', signature_b64: '' };
 let currentOpenDocTitle = 'Documento_ChronoMed_VIP';
 let notifiedAlertIds = new Set();
@@ -2293,7 +2359,7 @@ async function pullCloud(isManual) {
   if (!authSession || !authSession.access_token || !PATIENT_KEY || typeof fetch !== 'function' || syncInFlight) return;
   syncInFlight = true;
   try {
-    const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf, rOrders] = await Promise.all([
+    const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf, rOrders, rUploads] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=day_key,med_id,block_id,status,time_str,taken_at,reason,updated_at&order=updated_at.asc`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&order=day_key.desc&limit=30`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=taken_at.desc&limit=20`, { headers: sbHeaders() }),
@@ -2301,15 +2367,17 @@ async function pullCloud(isManual) {
       fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=created_at.desc&limit=15`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=reported_at.desc&limit=20`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json&limit=1`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=order_type.asc,order_id.asc`, { headers: sbHeaders() })
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=order_type.asc,order_id.asc`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=uploaded_at.desc&limit=40`, { headers: sbHeaders() })
     ]);
     if (!rLogs.ok) throw new Error('Sync fail');
-    const [logs, chks, injs, notes, alerts, advs, profs, orders] = await Promise.all([
+    const [logs, chks, injs, notes, alerts, advs, profs, orders, uploads] = await Promise.all([
       rLogs.json(), rChk.json(), rInj.json(), rNotes.json(),
       rAlerts.ok ? rAlerts.json() : [],
       rAdv.ok ? rAdv.json() : [],
       rProf.ok ? rProf.json() : [],
-      rOrders.ok ? rOrders.json() : []
+      rOrders.ok ? rOrders.json() : [],
+      rUploads.ok ? rUploads.json() : []
     ]);
     const pendingKeys = new Set((state.syncQueue || []).map(q => `${q.table}|${q.localKey}`));
 
@@ -2318,7 +2386,16 @@ async function pullCloud(isManual) {
     if (Array.isArray(orders)) {
       const prevOrd = JSON.stringify(clinicalOrders);
       clinicalOrders = orders;
-      if (JSON.stringify(clinicalOrders) !== prevOrd) changed = true;
+      if (JSON.stringify(clinicalOrders) !== prevOrd) {
+        changed = true;
+        syncNativeAlarms();
+      }
+    }
+
+    if (Array.isArray(uploads)) {
+      const prevUp = JSON.stringify(studyUploads.map(u => u.upload_id + '|' + u.updated_at));
+      studyUploads = uploads;
+      if (JSON.stringify(studyUploads.map(u => u.upload_id + '|' + u.updated_at)) !== prevUp) changed = true;
     }
 
     if (Array.isArray(profs) && profs[0]) {
@@ -2856,18 +2933,85 @@ function renderPatientOrders() {
   if (!otherOrders.length) {
     ordCont.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3)">No hay pedidos de estudios cargados aún.</div>`;
   } else {
-    ordCont.innerHTML = otherOrders.map(o => `
-      <div class="order-card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-          <div style="flex:1;min-width:0">
-            <div style="font-weight:800;font-size:0.92rem">${typeIcon[o.order_type] || '📄'} ${escapeHtml(o.title)}</div>
-            <div style="font-size:0.75rem;color:var(--text-3);margin-top:2px">Fecha: ${escapeHtml(o.order_date || 'Vigente')}</div>
+    ordCont.innerHTML = otherOrders.map(o => {
+      const statusPill = o.doctor_verified
+        ? `<span class="goal-pill met">✅ Verificado por Dr. Melgarejo</span>`
+        : o.patient_done_at
+          ? `<span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">⏳ Realizado · Esperando verificación médica</span>`
+          : o.daily_reminder
+            ? `<span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">🔔 Aviso diario activo hasta confirmar</span>`
+            : '';
+      const uploadsHtml = renderOrderUploadsHtml(o.order_id);
+      return `
+        <div class="order-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:800;font-size:0.92rem">${typeIcon[o.order_type] || '📄'} ${escapeHtml(o.title)}</div>
+              <div style="font-size:0.75rem;color:var(--text-3);margin-top:2px">Fecha: ${escapeHtml(o.order_date || 'Vigente')}</div>
+              ${statusPill ? `<div style="margin-top:6px">${statusPill}</div>` : ''}
+            </div>
+            <button class="btn-secondary" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap" onclick="openOfficialOrder('${o.order_id}', false)">📄 Ver / PDF</button>
           </div>
-          <button class="btn-secondary" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap" onclick="openOfficialOrder('${o.order_id}', false)">📄 Ver / PDF</button>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+            ${!o.doctor_verified && !o.patient_done_at ? `
+              <button class="btn-block-complete" style="min-height:36px;padding:0 12px;width:auto;font-size:0.77rem" onclick="confirmPatientMarkStudyDone('${o.order_id}')">✓ Ya me lo hice</button>
+            ` : ''}
+            <button class="btn-secondary" style="padding:6px 11px;font-size:0.77rem;font-weight:800" onclick="openStudyUploadModal('${o.order_id}')">📎 Subir resultado (Foto/PDF)</button>
+          </div>
+          ${uploadsHtml}
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
+}
+
+function renderOrderUploadsHtml(orderId) {
+  const list = studyUploads.filter(u => u.order_id === orderId && !u.deleted);
+  if (!list.length) return '';
+  return `
+    <div class="study-uploads-wrap">
+      <div style="font-size:0.72rem;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em">📎 Resultados adjuntos (${list.length})</div>
+      ${list.map(u => {
+        const isImg = (u.mime_type || '').startsWith('image/');
+        const whenStr = u.uploaded_at ? new Date(u.uploaded_at).toLocaleDateString('es-PY') : '';
+        return `
+          <div class="study-upload-item">
+            ${isImg
+              ? `<img src="${u.file_data}" class="study-upload-thumb" onclick="openUploadLightbox('${u.upload_id}')" alt="${escapeHtml(u.file_name)}" />`
+              : `<div class="study-pdf-chip" onclick="openUploadedPdf('${u.upload_id}')">PDF</div>`
+            }
+            <div style="flex:1;min-width:0;cursor:pointer" onclick="${isImg ? `openUploadLightbox('${u.upload_id}')` : `openUploadedPdf('${u.upload_id}')`}">
+              <div style="font-weight:800;font-size:0.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.file_name)}</div>
+              <div style="font-size:0.72rem;color:var(--text-3)">${whenStr}${u.note ? ' · ' + escapeHtml(u.note) : ''}</div>
+              <div style="font-size:0.72rem;font-weight:800;color:var(--gold)">${isImg ? '🔍 Tocar para ampliar foto' : '📄 Tocar para abrir / descargar PDF'}</div>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:0.72rem;color:var(--danger)" title="Eliminar adjunto" onclick="confirmDeleteStudyUpload('${u.upload_id}')">✕</button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderStudyRemindersBanner() {
+  const cont = document.getElementById('studyRemindersBannerContainer');
+  if (!cont) return;
+  const pending = clinicalOrders.filter(o => o.order_type !== 'rx' && o.daily_reminder && !o.patient_done_at && !o.doctor_verified && !o.deleted);
+  if (!pending.length) { cont.innerHTML = ''; return; }
+  cont.innerHTML = pending.map(o => `
+    <div class="study-reminder-banner">
+      <div class="study-reminder-badge">🔔 Recordatorio Diario · Estudio Pendiente</div>
+      <div style="font-size:1.02rem;font-weight:900;margin-bottom:3px">${escapeHtml(o.title)}</div>
+      <div style="font-size:0.82rem;opacity:0.92;line-height:1.42;margin-bottom:11px">
+        Fecha de indicación: <strong>${escapeHtml(o.order_date || 'Vigente')}</strong>. Este aviso se repetirá cada día hasta que confirmes que ya te lo realizaste y el Dr. Melgarejo lo verifique.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px">
+        <button class="btn-block-complete" style="min-height:38px;padding:0 13px;width:auto;font-size:0.8rem" onclick="confirmPatientMarkStudyDone('${o.order_id}')">✓ Ya me lo hice</button>
+        <button class="btn-secondary" style="background:rgba(255,255,255,0.14);color:#FFFBEB;border-color:rgba(255,255,255,0.28);padding:7px 11px;font-size:0.78rem" onclick="openStudyUploadModal('${o.order_id}')">📎 Subir resultado</button>
+        <button class="btn-secondary" style="background:rgba(255,255,255,0.1);color:#FFFBEB;border-color:rgba(255,255,255,0.22);padding:7px 11px;font-size:0.78rem" onclick="openOfficialOrder('${o.order_id}', false)">📄 Ver pedido</button>
+      </div>
+    </div>
+  `).join('');
 }
 
 function renderDoctorOrders() {
@@ -2880,8 +3024,23 @@ function renderDoctorOrders() {
   const typeLabel = { rx: '💊 Receta (RX)', lab: '🧪 Laboratorio', imaging: '🧲 Imagen', study: '📋 Estudio', indications: '📝 Indicaciones' };
   cont.innerHTML = clinicalOrders.map(o => {
     const isRx = o.order_type === 'rx';
+    const doneDateStr = o.patient_done_at ? new Date(o.patient_done_at).toLocaleDateString('es-PY') : '';
+    const verDateStr = o.doctor_verified_at ? new Date(o.doctor_verified_at).toLocaleDateString('es-PY') : '';
+    let studyStatusHtml = '';
+    if (!isRx) {
+      if (o.doctor_verified) {
+        studyStatusHtml = `<div style="margin-top:5px"><span class="goal-pill met">✅ Verificado por vos${verDateStr ? ' (' + verDateStr + ')' : ''}</span></div>`;
+      } else if (o.patient_done_at) {
+        studyStatusHtml = `<div style="margin-top:5px"><span class="goal-pill" style="background:var(--danger-bg);color:var(--danger)">⏳ Paciente marcó "Ya me lo hice" (${doneDateStr}) — verificar</span></div>`;
+      } else if (o.daily_reminder) {
+        studyStatusHtml = `<div style="margin-top:5px"><span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">🔔 Alarma diaria ACTIVA (recordando al paciente)</span></div>`;
+      } else {
+        studyStatusHtml = `<div style="margin-top:5px"><span class="goal-pill off">🔕 Sin alarma diaria</span></div>`;
+      }
+    }
+    const uploadsHtml = !isRx ? renderOrderUploadsHtml(o.order_id) : '';
     return `
-      <div class="order-card ${isRx ? 'rx-card' : ''} ${o.reprint_requested ? 'req-reprint' : ''}">
+      <div class="order-card ${isRx ? 'rx-card' : ''} ${(o.reprint_requested || (!isRx && o.patient_done_at && !o.doctor_verified)) ? 'req-reprint' : ''}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
           <div style="flex:1;min-width:0">
             <div style="font-size:0.72rem;font-weight:800;color:var(--gold)">${typeLabel[o.order_type] || o.order_type} · ${escapeHtml(o.order_date)}</div>
@@ -2891,14 +3050,22 @@ function renderDoctorOrders() {
                 ${o.reprint_requested ? '🚨 El paciente solicitó reimpresión · ' : ''}
                 Emisiones habilitadas: <strong>${o.prints_remaining}</strong> · Ya emitida: ${o.print_count}x
               </div>
-            ` : ''}
+            ` : studyStatusHtml}
           </div>
         </div>
+        ${uploadsHtml}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">
           ${isRx ? `
             <button class="btn-block-complete" style="min-height:36px;padding:0 12px;width:auto;font-size:0.76rem" onclick="authorizeRxReprint('${o.order_id}', 1)">✅ Autorizar +1 reimpresión</button>
             ${o.prints_remaining > 0 ? `<button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="authorizeRxReprint('${o.order_id}', 0)">🔒 Bloquear</button>` : ''}
-          ` : ''}
+          ` : `
+            ${!o.doctor_verified ? `<button class="btn-block-complete" style="min-height:36px;padding:0 12px;width:auto;font-size:0.76rem" onclick="doctorVerifyOrder('${o.order_id}')">✅ Verificar realizado</button>` : ''}
+            ${(o.patient_done_at || o.doctor_verified || !o.daily_reminder)
+              ? `<button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem;border-color:#F59E0B;color:#B45309;font-weight:800" onclick="openReactivateAlarmModal('${o.order_id}')">🔔 ${o.daily_reminder || o.patient_done_at || o.doctor_verified ? 'Reactivar alarma diaria' : 'Activar alarma diaria'}</button>`
+              : `<button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="toggleOrderDailyReminder('${o.order_id}', false)">🔕 Pausar alarma</button>`
+            }
+            <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openStudyUploadModal('${o.order_id}')">📎 Adjuntar</button>
+          `}
           <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openOfficialOrder('${o.order_id}', true)">📄 Ver / PDF</button>
           <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openOrderEditorModal('${o.order_id}')">✏️ Editar</button>
           <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem;color:var(--danger)" onclick="deleteOfficialOrder('${o.order_id}')">Quitar</button>
@@ -2906,6 +3073,394 @@ function renderDoctorOrders() {
       </div>
     `;
   }).join('');
+}
+
+// --- PATIENT MARK DONE, DOCTOR VERIFY / REACTIVATE ALARM & STUDY FILE UPLOADS ---
+
+function confirmPatientMarkStudyDone(orderId) {
+  const o = clinicalOrders.find(x => x.order_id === orderId);
+  if (!o) return;
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">✓ Confirmar estudio realizado</h3>
+    <div style="font-size:0.86rem;color:var(--text-2);margin-bottom:14px">
+      ¿Ya te realizaste <strong>${escapeHtml(o.title)}</strong>?<br/><br/>
+      Al confirmar, pausamos tu recordatorio diario y avisamos al <strong>Dr. Felipe Melgarejo</strong> para que verifique tu estudio. También podés subir la foto o PDF del resultado ahora mismo.
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn-block-complete" onclick="closeModal(); patientMarkOrderDone('${orderId}')">✓ Sí, ya me lo hice</button>
+      <button class="btn-primary" onclick="closeModal(); openStudyUploadModal('${orderId}')">📎 Ya me lo hice y quiero subir resultado ahora</button>
+      <button class="btn-secondary" onclick="closeModal()">Todavía no</button>
+    </div>
+  `);
+}
+
+async function patientMarkOrderDone(orderId) {
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/patient_order_action`, {
+      method: 'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({ p_order_id: orderId, p_action: 'mark_done' })
+    });
+    if (!resp.ok) throw new Error('mark_done failed');
+    const res = await resp.json();
+    const o = clinicalOrders.find(x => x.order_id === orderId);
+    if (o) o.patient_done_at = (res && res.patient_done_at) || new Date().toISOString();
+    haptic('success');
+    syncNativeAlarms();
+    renderAll();
+    showToast('✓ Confirmado · Aviso pausado hasta verificación del Dr. Melgarejo');
+  } catch (e) {
+    showToast('Error de conexión al confirmar estudio');
+  }
+}
+
+async function doctorVerifyOrder(orderId) {
+  const o = clinicalOrders.find(x => x.order_id === orderId);
+  if (!o) return;
+  const nowIso = new Date().toISOString();
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&order_id=eq.${encodeURIComponent(orderId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({
+        doctor_verified: true,
+        doctor_verified_at: nowIso,
+        daily_reminder: false,
+        patient_done_at: o.patient_done_at || nowIso
+      })
+    });
+    if (!resp.ok) throw new Error('Verify failed');
+    o.doctor_verified = true;
+    o.doctor_verified_at = nowIso;
+    o.daily_reminder = false;
+    o.patient_done_at = o.patient_done_at || nowIso;
+    haptic('success');
+    syncNativeAlarms();
+    renderAll();
+    sendDoctorAlertDirect('Estudio verificado ✓', `El Dr. Felipe Melgarejo verificó "${o.title}". Tu recordatorio diario quedó desactivado.`, '');
+    showToast('✅ Estudio verificado y alarma desactivada');
+  } catch (e) {
+    showToast('Error al verificar estudio');
+  }
+}
+
+function openReactivateAlarmModal(orderId) {
+  const o = clinicalOrders.find(x => x.order_id === orderId);
+  if (!o) return;
+  const defaultMsg = o.patient_done_at || o.doctor_verified
+    ? `Falta completar o adjuntar el resultado de "${o.title}". Se reactivó tu aviso diario en la app.`
+    : `Recordatorio diario activado para "${o.title}". Por favor realizalo y subí tu resultado (Foto o PDF) desde la app.`;
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">🔔 Activar / Reactivar Alarma Diaria</h3>
+    <div style="font-size:0.84rem;color:var(--text-2);margin-bottom:10px">
+      Estudio: <strong>${escapeHtml(o.title)}</strong>.<br/>
+      La app recordará todos los días al paciente hasta que vuelva a confirmar y vos lo verifiques.
+    </div>
+    <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:4px">Mensaje de aviso para el paciente</label>
+    <textarea id="reactivateMsgInput" rows="3" style="width:100%;margin-bottom:12px;font-family:inherit;padding:9px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)">${escapeHtml(defaultMsg)}</textarea>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.3" onclick="doctorReactivateStudyAlarm('${orderId}')">🔔 Activar alarma diaria</button>
+    </div>
+  `);
+}
+
+async function doctorReactivateStudyAlarm(orderId) {
+  const o = clinicalOrders.find(x => x.order_id === orderId);
+  if (!o) return;
+  const msgEl = document.getElementById('reactivateMsgInput');
+  const msg = (msgEl ? msgEl.value : '').trim();
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&order_id=eq.${encodeURIComponent(orderId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({
+        daily_reminder: true,
+        patient_done_at: null,
+        doctor_verified: false,
+        doctor_verified_at: null
+      })
+    });
+    if (!resp.ok) throw new Error('Reactivate failed');
+    o.daily_reminder = true;
+    o.patient_done_at = null;
+    o.doctor_verified = false;
+    o.doctor_verified_at = null;
+    closeModal();
+    haptic('success');
+    syncNativeAlarms();
+    renderAll();
+    if (msg) {
+      sendDoctorAlertDirect(`Recordatorio de estudio: ${o.title}`, msg, '');
+    }
+    showToast('🔔 Alarma diaria activada y paciente notificado');
+  } catch (e) {
+    showToast('Error al activar alarma diaria');
+  }
+}
+
+async function toggleOrderDailyReminder(orderId, enable) {
+  const o = clinicalOrders.find(x => x.order_id === orderId);
+  if (!o) return;
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&order_id=eq.${encodeURIComponent(orderId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ daily_reminder: !!enable })
+    });
+    if (!resp.ok) throw new Error('Toggle failed');
+    o.daily_reminder = !!enable;
+    syncNativeAlarms();
+    renderAll();
+    showToast(enable ? '🔔 Alarma diaria activada' : '🔕 Alarma diaria pausada');
+  } catch (e) {
+    showToast('Error al cambiar alarma diaria');
+  }
+}
+
+let pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '' };
+
+function openStudyUploadModal(orderId) {
+  const o = clinicalOrders.find(x => x.order_id === orderId);
+  if (!o) return;
+  pendingStudyUpload = { orderId, fileName: '', mimeType: '', dataUrl: '' };
+  const offerMarkDone = !isDoctorUnlocked() && !o.patient_done_at && !o.doctor_verified;
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:900">📎 Subir resultado de estudio</h3>
+    <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:10px">
+      Estudio: <strong>${escapeHtml(o.title)}</strong>. Podés sacar una foto clara del informe o elegir una foto / PDF desde tu teléfono.
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button type="button" class="btn-secondary" style="flex:1" onclick="triggerStudyCamera()">📸 Sacar foto</button>
+      <button type="button" class="btn-secondary" style="flex:1" onclick="triggerStudyFilePicker()">📄 Elegir Foto o PDF</button>
+    </div>
+    <div id="studyUploadPreviewSlot"></div>
+    <label style="font-size:0.78rem;font-weight:800;display:block;margin:8px 0 4px">Nota breve (opcional)</label>
+    <input type="text" id="studyUploadNoteInput" placeholder="Ej: Lab Díaz Gill · Hoja 1 de 2" style="width:100%;margin-bottom:10px" />
+    ${offerMarkDone ? `
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;margin-bottom:12px;cursor:pointer">
+        <input type="checkbox" id="chkUploadMarkDone" checked style="width:18px;height:18px" />
+        <span>Marcar también este estudio como "Ya me lo hice"</span>
+      </label>
+    ` : ''}
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="pendingStudyUpload={orderId:'',fileName:'',mimeType:'',dataUrl:''}; closeModal()">Cancelar</button>
+      <button class="btn-primary" id="btnSaveStudyUpload" style="flex:1.3" onclick="saveStudyUpload()">✓ Subir resultado</button>
+    </div>
+  `);
+}
+
+function triggerStudyCamera() {
+  if (isNative() && typeof window.AndroidBridge.openStudyCamera === 'function') {
+    window.AndroidBridge.openStudyCamera();
+  } else {
+    const el = document.getElementById('webStudyCamInput');
+    if (el) el.click();
+  }
+}
+
+function triggerStudyFilePicker() {
+  if (isNative() && typeof window.AndroidBridge.pickStudyFile === 'function') {
+    window.AndroidBridge.pickStudyFile();
+  } else {
+    const el = document.getElementById('webStudyFileInput');
+    if (el) el.click();
+  }
+}
+
+function handleWebStudyFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  const isPdf = (file.type && file.type.toLowerCase().includes('pdf')) || file.name.toLowerCase().endsWith('.pdf');
+  if (isPdf) {
+    if (file.size > 3800000) {
+      showToast('El PDF supera 3,8 MB; subí una foto o un PDF más liviano');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => window.onNativeStudyFile(file.name, 'application/pdf', ev.target.result);
+    reader.readAsDataURL(file);
+  } else {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1280;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const sc = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * sc); h = Math.round(h * sc);
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        window.onNativeStudyFile(file.name || `Estudio_${Date.now()}.jpg`, 'image/jpeg', c.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+window.onNativeStudyFile = function(fileName, mimeType, dataUrl) {
+  pendingStudyUpload.fileName = fileName || `Estudio_${Date.now()}`;
+  pendingStudyUpload.mimeType = mimeType || 'image/jpeg';
+  pendingStudyUpload.dataUrl = dataUrl || '';
+  renderStudyUploadPreview();
+};
+
+function renderStudyUploadPreview() {
+  const slot = document.getElementById('studyUploadPreviewSlot');
+  if (!slot) return;
+  if (!pendingStudyUpload.dataUrl) { slot.innerHTML = ''; return; }
+  if ((pendingStudyUpload.mimeType || '').startsWith('image/')) {
+    slot.innerHTML = `
+      <div class="photo-preview-box">
+        <img src="${pendingStudyUpload.dataUrl}" alt="Vista previa del estudio" />
+        <button type="button" class="photo-remove-btn" onclick="clearPendingStudyUpload()">✕ Quitar</button>
+      </div>
+    `;
+  } else {
+    slot.innerHTML = `
+      <div class="study-upload-item" style="margin:8px 0;border-color:var(--gold)">
+        <div class="study-pdf-chip">PDF</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(pendingStudyUpload.fileName)}</div>
+          <div style="font-size:0.72rem;color:var(--emerald);font-weight:700">✓ Archivo PDF listo para subir</div>
+        </div>
+        <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;color:var(--danger)" onclick="clearPendingStudyUpload()">✕ Quitar</button>
+      </div>
+    `;
+  }
+}
+
+function clearPendingStudyUpload() {
+  pendingStudyUpload.fileName = '';
+  pendingStudyUpload.mimeType = '';
+  pendingStudyUpload.dataUrl = '';
+  renderStudyUploadPreview();
+}
+
+async function saveStudyUpload() {
+  if (!pendingStudyUpload.orderId || !pendingStudyUpload.dataUrl) {
+    showToast('Primero elegí una foto o archivo PDF del estudio');
+    return;
+  }
+  const btn = document.getElementById('btnSaveStudyUpload');
+  if (btn) { btn.disabled = true; btn.textContent = 'Subiendo...'; }
+
+  const note = (document.getElementById('studyUploadNoteInput')?.value || '').trim();
+  const alsoDone = !!(document.getElementById('chkUploadMarkDone') && document.getElementById('chkUploadMarkDone').checked);
+  const uploadId = `up_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const row = {
+    patient_key: PATIENT_KEY,
+    upload_id: uploadId,
+    order_id: pendingStudyUpload.orderId,
+    file_name: pendingStudyUpload.fileName,
+    mime_type: pendingStudyUpload.mimeType,
+    file_data: pendingStudyUpload.dataUrl,
+    note,
+    uploaded_at: new Date().toISOString(),
+    deleted: false
+  };
+
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads`, {
+      method: 'POST',
+      headers: sbHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify(row)
+    });
+    if (!resp.ok) throw new Error('Upload insert failed');
+    studyUploads.unshift(row);
+    const targetOrderId = pendingStudyUpload.orderId;
+    pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '' };
+    closeModal();
+    haptic('success');
+
+    if (alsoDone) {
+      await patientMarkOrderDone(targetOrderId);
+    } else {
+      renderAll();
+      showToast('📎 Resultado subido y disponible para el Dr. Melgarejo');
+    }
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '✓ Subir resultado'; }
+    showToast('Error al subir el estudio. Verificá tu conexión.');
+  }
+}
+
+function openUploadLightbox(uploadId) {
+  const u = studyUploads.find(x => x.upload_id === uploadId);
+  if (!u || !u.file_data) return;
+  openLightbox(u.file_data, `${u.file_name}${u.note ? ' — ' + u.note : ''}`);
+}
+
+function openUploadedPdf(uploadId) {
+  const u = studyUploads.find(x => x.upload_id === uploadId);
+  if (!u || !u.file_data) return;
+  if (isNative() && typeof window.AndroidBridge.openStudyPdf === 'function') {
+    window.AndroidBridge.openStudyPdf(u.file_name || 'Resultado.pdf', u.file_data);
+    return;
+  }
+  try {
+    const commaIdx = u.file_data.indexOf(',');
+    const b64 = commaIdx >= 0 ? u.file_data.slice(commaIdx + 1) : u.file_data;
+    const binStr = atob(b64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const opened = window.open(url, '_blank');
+    if (!opened) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = u.file_name || 'Resultado.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) {
+    showToast('No se pudo abrir el PDF en este navegador');
+  }
+}
+
+function confirmDeleteStudyUpload(uploadId) {
+  const u = studyUploads.find(x => x.upload_id === uploadId);
+  if (!u) return;
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.06rem;font-weight:900">🗑️ ¿Eliminar archivo adjunto?</h3>
+    <div style="font-size:0.85rem;color:var(--text-2);margin-bottom:14px">
+      Se quitará <strong>${escapeHtml(u.file_name)}</strong> del estudio.
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1;background:var(--danger);color:#FFF;border:none" onclick="closeModal(); deleteStudyUpload('${uploadId}')">Sí, eliminar</button>
+    </div>
+  `);
+}
+
+async function deleteStudyUpload(uploadId) {
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&upload_id=eq.${encodeURIComponent(uploadId)}`, {
+      method: 'PATCH',
+      headers: sbHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ deleted: true })
+    });
+    if (!resp.ok) throw new Error('Delete upload failed');
+    studyUploads = studyUploads.filter(x => x.upload_id !== uploadId);
+    haptic('light');
+    renderAll();
+    showToast('Archivo eliminado');
+  } catch (e) {
+    showToast('No se pudo eliminar el archivo');
+  }
 }
 
 function confirmPatientEmitRx(orderId) {
@@ -3082,6 +3637,10 @@ function openOrderEditorModal(editOrderId) {
       <textarea id="oeBody" rows="6" placeholder="Escribí o pegá el texto exacto de tu pedido o RX..." style="width:100%;margin-bottom:8px;font-family:inherit;padding:9px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)">${existing ? escapeHtml(existing.body_text) : ''}</textarea>
       <label style="font-weight:800;display:block;margin-bottom:3px">Motivo clínico / observaciones (redactado por vos · dejar vacío si no aplica)</label>
       <textarea id="oeMotive" rows="4" placeholder="Opcional — nunca se genera automáticamente; solo aparece lo que vos escribas acá." style="width:100%;margin-bottom:10px;font-family:inherit;padding:9px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)">${existing ? escapeHtml(existing.motive_text) : ''}</textarea>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;margin-bottom:10px;cursor:pointer">
+        <input type="checkbox" id="oeDailyReminder" ${existing ? (existing.daily_reminder ? 'checked' : '') : 'checked'} style="width:18px;height:18px" />
+        <span>🔔 Activar aviso diario automático hasta que el paciente confirme "Ya me lo hice" y yo lo verifique (estudios)</span>
+      </label>
     </div>
     <div style="display:flex;gap:10px">
       <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
@@ -3100,6 +3659,7 @@ async function saveOfficialOrder(existingId) {
 
   const order_id = existingId || `ord_${order_type}_${Date.now()}`;
   const existing = existingId ? clinicalOrders.find(x => x.order_id === existingId) : null;
+  const daily_reminder = order_type === 'rx' ? false : !!(document.getElementById('oeDailyReminder') && document.getElementById('oeDailyReminder').checked);
   const row = {
     patient_key: PATIENT_KEY,
     order_id,
@@ -3108,6 +3668,7 @@ async function saveOfficialOrder(existingId) {
     order_date,
     body_text,
     motive_text,
+    daily_reminder,
     prints_remaining: existing ? existing.prints_remaining : (order_type === 'rx' ? 1 : 99),
     deleted: false
   };
@@ -3122,9 +3683,11 @@ async function saveOfficialOrder(existingId) {
     if (!resp.ok) throw new Error('Save order failed');
     const idx = clinicalOrders.findIndex(x => x.order_id === order_id);
     if (idx >= 0) clinicalOrders[idx] = { ...clinicalOrders[idx], ...row };
-    else clinicalOrders.unshift({ ...row, print_count: 0, reprint_requested: false });
+    else clinicalOrders.unshift({ ...row, print_count: 0, reprint_requested: false, patient_done_at: null, doctor_verified: false, doctor_verified_at: null });
     closeModal();
     haptic('success');
+    syncNativeAlarms();
+    renderStudyRemindersBanner();
     renderDoctorOrders();
     renderPatientOrders();
     if (!existingId) {
@@ -3241,6 +3804,7 @@ async function submitUnifiedLogin() {
 
     state = loadState();
     clinicalOrders = [];
+    studyUploads = [];
     doctorAlerts = [];
     adverseReports = [];
     applyAuthUiVisibility();
@@ -3289,6 +3853,7 @@ function signOutNow() {
   authSession = null;
   doctorPatients = [];
   clinicalOrders = [];
+  studyUploads = [];
   doctorAlerts = [];
   adverseReports = [];
   try { localStorage.removeItem(AUTH_STORAGE); } catch (e) {}
@@ -3500,6 +4065,8 @@ function switchActivePatient(newKey) {
     };
   }
   state = loadState();
+  clinicalOrders = [];
+  studyUploads = [];
   doctorAlerts = [];
   adverseReports = [];
   applyProfileToDom();
@@ -4398,6 +4965,7 @@ function renderCrono() {
   document.getElementById('headerDateLabel').textContent = `${formatHumanDate(today)} · Cronoterapia`;
   applyProfileToDom();
   renderDoctorAlertsBanner();
+  renderStudyRemindersBanner();
   renderWaterBar();
 
   // Hero Ring
@@ -4695,6 +5263,10 @@ function renderMedico() {
   if (reprintReqs.length > 0) {
     alerts.push(`<div class="alert-banner warn">💊 <strong>Solicitud de reimpresión de receta:</strong> ${reprintReqs.map(r => escapeHtml(r.title)).join(', ')}. Podés autorizarla abajo en 1 toque.</div>`);
   }
+  const studiesToVerify = clinicalOrders.filter(o => o.order_type !== 'rx' && o.patient_done_at && !o.doctor_verified && !o.deleted);
+  if (studiesToVerify.length > 0) {
+    alerts.push(`<div class="alert-banner warn">🧪 <strong>Estudio(s) marcados como realizados (pendiente tu verificación):</strong> ${studiesToVerify.map(s => escapeHtml(s.title)).join(', ')}. Revisá los adjuntos abajo para verificar o reactivar la alarma diaria.</div>`);
+  }
   const unreviewedAdv = adverseReports.filter(r => !r.doctor_reviewed).length;
   if (unreviewedAdv > 0) {
     alerts.push(`<div class="alert-banner danger">🚨 <strong>${unreviewedAdv} reporte(s) de efectos adversos sin revisar</strong> (ver abajo con foto/detalle).</div>`);
@@ -4795,6 +5367,14 @@ function syncNativeAlarms() {
     title: '💉 Tirzepatida 10 mg SC (Semanal)',
     body: `Hoy corresponde tu aplicación semanal. Sitio sugerido: ${getRecommendedSite()}.`
   });
+  const pendingDailyStudies = clinicalOrders.filter(o => o.order_type !== 'rx' && o.daily_reminder && !o.patient_done_at && !o.doctor_verified && !o.deleted);
+  if (pendingDailyStudies.length > 0 && !isDoctorUnlocked()) {
+    arr.push({
+      hour: 9, minute: 0, weekday: -1,
+      title: '🔔 Estudio pendiente · ChronoMed VIP',
+      body: `Recordatorio diario: ${pendingDailyStudies.map(o => o.title).join(', ')}. Tocá para confirmar que ya te lo hiciste o subir tu resultado.`
+    });
+  }
   try { window.AndroidBridge.syncAlarms(JSON.stringify(arr), !!state.settings.alarmsEnabled); } catch (e) {}
 }
 
