@@ -1399,11 +1399,38 @@
     background: #0D151C !important;
   }
   body.locked-auth > header.app-header,
+  body.locked-auth > #doctorContextBar,
   body.locked-auth > main.container,
   body.locked-auth > nav.bottom-nav {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
+  }
+  .doc-ctx-bar {
+    display: none;
+    background: linear-gradient(90deg, #122434 0%, #1B3347 100%);
+    color: #F8FAFC;
+    border-bottom: 1.5px solid rgba(212, 175, 106, 0.45);
+    padding: 7px 12px;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .doc-ctx-bar.show { display: flex; }
+  .doc-ctx-select {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    border: 1px solid rgba(212, 175, 106, 0.5);
+    border-radius: 10px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .doc-ctx-select option {
+    background: #0D151C;
+    color: #FFFFFF;
   }
   body.locked-auth #unifiedAuthGate {
     display: flex !important;
@@ -1571,6 +1598,13 @@
     </div>
   </header>
 
+  <!-- PERSISTENT DOCTOR MULTI-PATIENT CONTEXT BAR (VISIBLE ONLY TO DOCTOR ROLE) -->
+  <div id="doctorContextBar" class="doc-ctx-bar">
+    <span style="font-size:0.72rem;font-weight:900;color:var(--gold-bright);white-space:nowrap" id="docCtxLabel">🩺 Paciente:</span>
+    <select id="globalPatientSelect" class="doc-ctx-select" onchange="switchActivePatient(this.value)"></select>
+    <button type="button" class="sync-pill" style="padding:5px 9px;font-size:0.72rem;white-space:nowrap" id="docCtxToggleBtn" onclick="toggleDoctorPreviewTab()">👁️ Vista paciente</button>
+  </div>
+
   <main class="container">
     <!-- TAB 1: CRONOTERAPIA DIARIA -->
     <section id="tab-crono" class="tab-panel active">
@@ -1588,7 +1622,7 @@
         <div class="water-top">
           <div>
             <div style="font-weight:800;font-size:0.92rem">💧 Hidratación diaria · Meta 2,5 L</div>
-            <div style="font-size:0.74rem;color:var(--text-3)">Clave para prevenir mareos/hipotensión con Tirzepatida</div>
+            <div style="font-size:0.74rem;color:var(--text-3)">Clave para metabolismo, presión arterial y tolerancia al tratamiento</div>
           </div>
           <div style="font-weight:900;font-size:1.05rem;color:#1D4ED8" id="waterValLabel">0.0 / 2.5 L</div>
         </div>
@@ -1615,7 +1649,7 @@
     <section id="tab-semanal" class="tab-panel">
       <div id="tirzepatideHero"></div>
 
-      <div class="card">
+      <div class="card" id="weeklyRegisterCard">
         <h3 class="card-title">📍 Registrar aplicación semanal</h3>
         <div style="font-size:0.84rem;color:var(--text-2);margin-bottom:8px">
           Rotá el sitio subcutáneo cada semana para optimizar absorción y confort:
@@ -1640,13 +1674,13 @@
           </div>
         </div>
         <input type="text" id="injNoteInput" placeholder="Observación (ej. sin náuseas, buena tolerancia)..." style="width:100%;margin-bottom:10px" />
-        <button class="btn-block-complete" onclick="saveWeeklyInjection()">
-          💉 Registrar Tirzepatida 10 mg SC hoy
+        <button class="btn-block-complete" id="btnRegisterWeeklyInj" onclick="saveWeeklyInjection()">
+          💉 Registrar aplicación semanal hoy
         </button>
       </div>
 
       <div class="card">
-        <h3 class="card-title">📅 Historial semanal de Tirzepatida</h3>
+        <h3 class="card-title" id="weeklyHistoryTitle">📅 Historial semanal</h3>
         <div id="injHistoryList"></div>
       </div>
     </section>
@@ -1655,7 +1689,7 @@
     <section id="tab-checkin" class="tab-panel">
       <div class="card" style="border-color:var(--gold-border);background:var(--gold-bg);padding:12px 14px">
         <div style="font-size:0.86rem;font-weight:700;color:var(--text)">
-          🧬 <strong>Check-in clínico de 10 segundos:</strong> estos datos llegan directo a tu médico tratante para ajustar dosis con precisión (especialmente Melatonina, SPI y tolerancia a Tirzepatida).
+          🧬 <strong>Check-in clínico de 10 segundos:</strong> estos datos llegan directo a tu médico tratante para ajustar tu tratamiento y dosis con precisión.
         </div>
       </div>
 
@@ -1698,13 +1732,13 @@
         <div style="font-size:0.8rem;font-weight:800;color:var(--text-2)">🦵 Piernas Inquietas (SPI) anoche (0 = nada · 10 = intenso):</div>
         <div class="scale-row" id="spiScaleRow"></div>
         <div class="habit-pill" id="pillSpiMelatonin" onclick="toggleCheckinBool('spiAfterMelatonin')">
-          <span>⚠️ ¿Empeoró SPI tras Melatonina 10 mg?</span>
+          <span>⚠️ ¿Empeoró SPI tras medicación nocturna?</span>
           <strong id="lblSpiMelatonin">NO</strong>
         </div>
       </div>
 
       <div class="card">
-        <h3 class="card-title">🍽️ Tolerancia Tirzepatida, Mareos y Almuerzo</h3>
+        <h3 class="card-title">🍽️ Tolerancia Digestiva, Mareos y Comidas</h3>
         <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:6px">Reflujo, pesadez o eructos tras el bloque liposoluble</div>
         <div class="scale-row" id="giScaleRow"></div>
         <div class="habit-pill" id="pillDizziness" onclick="toggleCheckinBool('dizziness')" style="margin-top:8px">
@@ -2057,21 +2091,21 @@
 
       <div class="card">
         <h3 class="card-title">⚙️ Ajustes Terapéuticos y Alarmas</h3>
-        <div class="setting-row">
+        <div class="setting-row" id="rowFlagMag">
           <div>
             <div style="font-weight:800;font-size:0.9rem">Magtein 3.ª cápsula (Tarde 18:00)</div>
             <div style="font-size:0.76rem;color:var(--text-3)">Activar si usa presentación de 3 cáps./día</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkMagAfternoon" onchange="toggleProtocolFlag('magAfternoon', this.checked)" /><span class="slider"></span></label>
         </div>
-        <div class="setting-row">
+        <div class="setting-row" id="rowFlagEze">
           <div>
             <div style="font-weight:800;font-size:0.9rem">Asociar Ezetimibe 10 mg (Cena)</div>
             <div style="font-size:0.76rem;color:var(--text-3)">Activar tras control de LDL</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkEzetimibe" onchange="toggleProtocolFlag('ezetimibe', this.checked)" /><span class="slider"></span></label>
         </div>
-        <div class="setting-row">
+        <div class="setting-row" id="rowFlagMel">
           <div>
             <div style="font-weight:800;font-size:0.9rem">Reducir Melatonina a 3–5 mg</div>
             <div style="font-size:0.76rem;color:var(--text-3)">Si 10 mg agrava síntomas de SPI</div>
@@ -2205,7 +2239,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.1.1';
+const APP_VERSION  = '5.2.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -2515,9 +2549,15 @@ function getStorageKey() {
 
 function loadState() {
   let raw = null;
-  try { raw = localStorage.getItem(getStorageKey()) || localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  try { raw = localStorage.getItem(getStorageKey()); } catch (e) {}
   if (!raw && isNative()) {
-    try { const b = window.AndroidBridge.loadBackup(); if (b) raw = b; } catch (e) {}
+    try {
+      const b = window.AndroidBridge.loadBackup();
+      if (b) {
+        const bp = JSON.parse(b);
+        if (bp && bp._patientKey && bp._patientKey === PATIENT_KEY) raw = b;
+      }
+    } catch (e) {}
   }
   if (raw) {
     try {
@@ -2539,6 +2579,8 @@ function loadState() {
 }
 
 function saveState() {
+  if (!PATIENT_KEY) return;
+  state._patientKey = PATIENT_KEY;
   const j = JSON.stringify(state);
   try { localStorage.setItem(getStorageKey(), j); } catch (e) {}
   if (isNative()) { try { window.AndroidBridge.saveBackup(j); } catch (e) {} }
@@ -2939,16 +2981,19 @@ function getRecommendedSite() {
 }
 
 function saveWeeklyInjection() {
+  const wk = getWeeklyConfig();
+  if (!wk.enabled) { showToast('Este paciente no tiene inyectable semanal activo'); return; }
   const now = new Date();
   const site = selectedSite || getRecommendedSite();
   const wVal = parseFloat(document.getElementById('injWeightInput').value);
   const note = (document.getElementById('injNoteInput').value || '').trim();
+  const medLabel = (wk.name || 'Inyectable semanal SC').trim();
   const rec = {
     injection_id: 'inj_' + now.getTime(),
     day_key: getTodayKey(),
     time_str: formatClock(now),
     taken_at: now.getTime(),
-    med_name: 'Tirzepatida 10 mg SC',
+    med_name: medLabel,
     site,
     weight_kg: isNaN(wVal) ? null : wVal,
     note,
@@ -2960,7 +3005,7 @@ function saveWeeklyInjection() {
   haptic('success');
   saveState();
   renderSemanal();
-  showToast(`💉 Tirzepatida 10 mg registrada (${site})`);
+  showToast(`💉 ${medLabel} registrada (${site})`);
 }
 
 function confirmDeleteInjection(injId) {
@@ -4221,6 +4266,8 @@ function applyAuthUiVisibility() {
   if (gate) gate.classList.toggle('open', !authed);
   const medNav = document.getElementById('navTabMedico');
   if (medNav) medNav.style.display = (authed && isDoctorUnlocked()) ? 'flex' : 'none';
+  const ctxBar = document.getElementById('doctorContextBar');
+  if (ctxBar) ctxBar.classList.toggle('show', authed && isDoctorUnlocked());
   if (!authed) {
     const clearIds = [
       'doctorAlertsBannerContainer', 'studyRemindersBannerContainer', 'nextControlBannerContainer',
@@ -4695,11 +4742,39 @@ function applyProfileToDom() {
   if (mEl) mEl.textContent = patientProfile.initials || 'VIP';
   if (nEl) nEl.textContent = patientProfile.name || 'Paciente VIP';
   const tEl = document.getElementById('docPatientTitle');
-  if (tEl) tEl.textContent = `${patientProfile.name}${patientProfile.age ? ' · ' + patientProfile.age : ''}${patientProfile.ci ? ' · C.I. ' + patientProfile.ci : ''}`;
+  if (tEl) tEl.textContent = `${patientProfile.name || 'Paciente VIP'}${patientProfile.age ? ' · ' + patientProfile.age : ''}${patientProfile.ci ? ' · C.I. ' + patientProfile.ci : ''}`;
   const dEl = document.getElementById('docPatientDiag');
-  if (dEl && patientProfile.diagnoses) dEl.textContent = patientProfile.diagnoses;
+  if (dEl) dEl.textContent = patientProfile.diagnoses || 'Sin diagnósticos cargados aún';
   const gEl = document.getElementById('docPatientGoals');
-  if (gEl && patientProfile.goals) gEl.textContent = '🎯 Metas: ' + patientProfile.goals;
+  if (gEl) gEl.textContent = patientProfile.goals ? ('🎯 Metas: ' + patientProfile.goals) : '🎯 Metas terapéuticas sin definir';
+  renderDoctorContextBar();
+}
+
+function renderDoctorContextBar() {
+  const bar = document.getElementById('doctorContextBar');
+  if (!bar) return;
+  const show = isLoggedIn() && isDoctorUnlocked();
+  bar.classList.toggle('show', show);
+  if (!show) return;
+  const sel = document.getElementById('globalPatientSelect');
+  if (sel) {
+    const list = doctorPatients.length ? doctorPatients : [{ patient_key: PATIENT_KEY, full_name: patientProfile.name || 'Paciente VIP', initials: patientProfile.initials || 'VIP' }];
+    sel.innerHTML = list.map(p => `<option value="${escapeHtml(p.patient_key)}" ${p.patient_key === PATIENT_KEY ? 'selected' : ''}>${escapeHtml(p.full_name)}</option>`).join('');
+  }
+  const lbl = document.getElementById('docCtxLabel');
+  const btn = document.getElementById('docCtxToggleBtn');
+  if (currentTab === 'medico') {
+    if (lbl) lbl.textContent = '🩺 Paciente:';
+    if (btn) btn.textContent = '👁️ Vista paciente';
+  } else {
+    if (lbl) lbl.textContent = '👁️ Viendo app de:';
+    if (btn) btn.textContent = '🩺 Panel Médico';
+  }
+}
+
+function toggleDoctorPreviewTab() {
+  if (!isDoctorUnlocked()) return;
+  switchTab(currentTab === 'medico' ? 'crono' : 'medico');
 }
 
 async function loadDoctorPatients() {
@@ -4712,6 +4787,7 @@ async function loadDoctorPatients() {
     if (r.ok) {
       doctorPatients = await r.json();
       renderDoctorPatientChips();
+  renderDoctorContextBar();
     }
   } catch (e) {}
 }
@@ -4748,6 +4824,7 @@ function switchActivePatient(newKey) {
     };
   }
   state = loadState();
+  selectedSite = null;
   clinicalOrders = [];
   studyUploads = [];
   labHistory = [];
@@ -4756,6 +4833,10 @@ function switchActivePatient(newKey) {
   signedUrlCache = {};
   doctorAlerts = [];
   adverseReports = [];
+  ['injWeightInput','injNoteInput','labLdl','labProlactin','labVitD','labHba1c','labFerritin','labTesto','labPcr','labTsh','labNoteInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
   applyProfileToDom();
   renderAll();
   runSync(true);
@@ -4876,7 +4957,10 @@ function shareCurrentPatientLink() {
 
 async function persistPatientProtocol(alertMessage) {
   const pr = ensurePatientProtocol();
+  const dp = doctorPatients.find(p => p.patient_key === PATIENT_KEY);
+  if (dp) dp.protocol_json = pr;
   try { localStorage.setItem(`vip_prof_${PATIENT_KEY}`, JSON.stringify(patientProfile)); } catch (e) {}
+  syncNativeAlarms();
   renderAll();
   try {
     await refreshDoctorTokenIfNeeded();
@@ -4999,9 +5083,9 @@ function openWeeklyConfigModal() {
         <label class="switch"><input type="checkbox" id="wkEnabled" ${w.enabled ? 'checked' : ''} /><span class="slider"></span></label>
       </div>
       <label style="font-weight:800;display:block;margin:8px 0 3px">Nombre y dosis semanal</label>
-      <input type="text" id="wkName" value="${w.name || 'Tirzepatida 10 mg SC'}" placeholder="Ej: Tirzepatida 10 mg SC / Semaglutida 1 mg SC" style="width:100%;margin-bottom:8px" />
+      <input type="text" id="wkName" value="${escapeHtml(w.name || '')}" placeholder="Ej: Tirzepatida 7.5 mg SC / Semaglutida 1 mg SC" style="width:100%;margin-bottom:8px" />
       <label style="font-weight:800;display:block;margin-bottom:3px">Etiqueta corta de dosis</label>
-      <input type="text" id="wkDose" value="${w.doseLabel || '10 mg'}" placeholder="Ej: 10 mg" style="width:100%;margin-bottom:12px" />
+      <input type="text" id="wkDose" value="${escapeHtml(w.doseLabel || '')}" placeholder="Ej: 7.5 mg" style="width:100%;margin-bottom:12px" />
     </div>
     <div style="display:flex;gap:10px">
       <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
@@ -5763,10 +5847,12 @@ function exportClinicalReport() {
   const today = getTodayKey();
   const chk = state.checkins[today];
   const lastInj = state.injections[0];
+  const wk = getWeeklyConfig();
+  const patLabel = `${patientProfile.name || 'Paciente VIP'}${patientProfile.age ? ' (' + patientProfile.age + (patientProfile.ci ? ' · C.I. ' + patientProfile.ci : '') + ')' : ''}`;
   const lines = [
     `🩺 *INFORME DE ADHERENCIA VIP — ChronoMed*`,
     `👨‍⚕️ Dr. Felipe Melgarejo González · Medicina Interna · Reg. Prof. 23.499`,
-    `👤 Paciente: ${patientProfile.name}${patientProfile.age ? " (" + patientProfile.age + (patientProfile.ci ? " · C.I. " + patientProfile.ci : "") + ")" : ""}`,
+    `👤 Paciente: ${patLabel}`,
     `📅 Fecha: ${formatHumanDate(today)}`,
     `📊 Adherencia 7 días: *${s7.pct}%* (${s7.totalTaken}/${s7.totalExpected} tomas) · Racha: ${streak} días`,
     ``,
@@ -5781,8 +5867,8 @@ function exportClinicalReport() {
     lines.push(`*Telemetría clínica de hoy:*`);
     lines.push(`• APAP: ${chk.apapUsed !== false ? 'Usado ✓' : 'No usado ⚠️'}${chk.apapIah !== '' && chk.apapIah != null ? ` · IAH ${chk.apapIah}/h (meta <5)` : ''}${chk.apapLeak !== '' && chk.apapLeak != null ? ` · Fuga ${chk.apapLeak} L/m (meta <24)` : ''}`);
     if (chk.rbdEpisode) lines.push(`• 🌙 Episodio REM/RBD: pesadillas o movimientos bruscos registrados`);
-    lines.push(`• SPI nocturno: ${chk.spiScore}/10 ${chk.spiAfterMelatonin ? '(⚠️ empeoró tras Melatonina 10 mg)' : ''}`);
-    lines.push(`• Tolerancia GI almuerzo: ${chk.giTolerance}${chk.dizziness ? ' · ⚠️ Mareos/hipotensión' : ''}`);
+    lines.push(`• SPI nocturno: ${chk.spiScore}/10 ${chk.spiAfterMelatonin ? '(⚠️ empeoró tras medicación nocturna)' : ''}`);
+    lines.push(`• Tolerancia GI: ${chk.giTolerance}${chk.dizziness ? ' · ⚠️ Mareos/hipotensión' : ''}`);
     lines.push(`• Hidratación: ${((Number(chk.waterMl)||0)/1000).toFixed(2)} / 2.5 L · Alcohol: ${chk.noAlcohol ? '0% ✓' : `⚠️ ${chk.alcoholUnits||1}× ${chk.alcoholType||'Alcohol'}`} · Ejercicio: ${chk.exerciseDone ? 'Sí ✓' : 'No'}`);
     lines.push(`• Sueño: ${chk.sleepScore}/5 · Energía: ${chk.energyScore}/5`);
     if (chk.weightKg) lines.push(`• Peso: ${chk.weightKg} kg`);
@@ -5791,14 +5877,15 @@ function exportClinicalReport() {
     if (chk.notes) lines.push(`• Nota paciente: ${chk.notes}`);
     lines.push(``);
   }
-  const doneStudies = PENDING_STUDIES.filter(st => (state.studies && state.studies[st.id]) === 'realizado').length;
-  lines.push(`*📋 Estudios pendientes:* ${doneStudies}/${PENDING_STUDIES.length} realizados`);
+  const activeSt = getActiveStudies();
+  const doneStudies = activeSt.filter(st => (state.studies && state.studies[st.id]) === 'realizado').length;
+  lines.push(`*📋 Estudios pendientes:* ${doneStudies}/${activeSt.length} realizados`);
   if (lastInj) {
-    lines.push(`*💉 Última Tirzepatida 10 mg SC:* ${formatHumanDate(lastInj.day_key)} (${lastInj.site})${lastInj.weight_kg ? ' · ' + lastInj.weight_kg + ' kg' : ''}`);
+    lines.push(`*💉 Última aplicación (${lastInj.med_name || wk.name || 'Semanal'}):* ${formatHumanDate(lastInj.day_key)} (${lastInj.site})${lastInj.weight_kg ? ' · ' + lastInj.weight_kg + ' kg' : ''}`);
   }
   const text = lines.join('\n');
   if (isNative()) {
-    try { window.AndroidBridge.shareText('Informe Adherencia VIP - ' + patientProfile.name, text); return; } catch (e) {}
+    try { window.AndroidBridge.shareText(`Informe Adherencia VIP - ${patientProfile.name || 'Paciente'}`, text); return; } catch (e) {}
   }
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('Informe copiado al portapapeles'));
 }
@@ -5946,6 +6033,15 @@ function renderSemanal() {
   const recSite = getRecommendedSite();
   if (!selectedSite) selectedSite = recSite;
 
+  const regCard = document.getElementById('weeklyRegisterCard');
+  const regBtn = document.getElementById('btnRegisterWeeklyInj');
+  const histTitle = document.getElementById('weeklyHistoryTitle');
+  const wkName = (wk.name || 'Inyectable semanal SC').trim();
+
+  if (regCard) regCard.style.display = wk.enabled ? 'block' : 'none';
+  if (regBtn) regBtn.textContent = `💉 Registrar ${wkName} hoy`;
+  if (histTitle) histTitle.textContent = wk.enabled ? `📅 Historial semanal · ${wkName}` : '📅 Historial semanal';
+
   if (!wk.enabled) {
     document.getElementById('tirzepatideHero').innerHTML = `
       <div class="hero-adherence" style="display:block">
@@ -5958,7 +6054,7 @@ function renderSemanal() {
     document.getElementById('tirzepatideHero').innerHTML = `
       <div class="hero-adherence" style="display:block">
         <div class="hero-greeting">Inyectable Semanal Subcutáneo</div>
-        <div style="font-size:1.25rem;font-weight:900;margin:4px 0">${wk.name || 'Tirzepatida 10 mg SC'}</div>
+        <div style="font-size:1.25rem;font-weight:900;margin:4px 0">${escapeHtml(wkName)}</div>
         <div style="font-size:0.86rem;opacity:0.9;margin-bottom:10px">
           ${daysUntil === 0 ? '⏰ <strong>Toca aplicación HOY (' + daysNames[wd] + ')</strong>' : `Próxima aplicación fija: <strong>${daysNames[wd]}</strong> (en ${daysUntil} ${daysUntil===1?'día':'días'})`}
         </div>
@@ -5988,7 +6084,7 @@ function renderSemanal() {
           ${i.note ? `<div style="font-size:0.78rem;color:var(--text-3)">${escapeHtml(i.note)}</div>` : ''}
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
-          <span class="block-progress-pill done">${escapeHtml((getWeeklyConfig().doseLabel || '10 mg'))} ✓</span>
+          <span class="block-progress-pill done">${escapeHtml(i.med_name || wk.doseLabel || wkName)} ✓</span>
           <button class="mini-skip-link" style="color:var(--danger)" onclick="confirmDeleteInjection('${i.injection_id}')">Eliminar</button>
         </div>
       </div>
@@ -6084,6 +6180,7 @@ function renderMedico() {
   applyProfileToDom();
   renderDocNextControlBar();
   renderDoctorPatientChips();
+  renderDoctorContextBar();
   renderDoctorAlertsSection();
   renderDoctorEvolutions();
   renderDoctorPrivateNotes();
@@ -6133,17 +6230,18 @@ function renderMedico() {
   if (unreviewedAdv > 0) {
     alerts.push(`<div class="alert-banner danger">🚨 <strong>${unreviewedAdv} reporte(s) de efectos adversos sin revisar</strong> (ver abajo con foto/detalle).</div>`);
   }
+  const wkRadar = getWeeklyConfig();
   if (dizCount > 0) {
-    alerts.push(`<div class="alert-banner danger">💫 <strong>Mareos / Hipotensión (${dizCount}d):</strong> antecedente previo con Tirzepatida 12.5 mg. Verificar hidratación (2,5 L/día), PA ortostática y dosis actual de Tirzepatida 10 mg.</div>`);
+    alerts.push(`<div class="alert-banner danger">💫 <strong>Mareos / Hipotensión (${dizCount}d):</strong> verificar hidratación (2,5 L/día), PA ortostática y tolerancia al protocolo actual${wkRadar.enabled ? ' (' + escapeHtml(wkRadar.name) + ')' : ''}.</div>`);
   }
   if (spiMelCount > 0) {
-    alerts.push(`<div class="alert-banner danger">🦵 <strong>SPI / Melatonina (${spiMelCount} noche/s):</strong> SPI ≥ 5 o empeoramiento tras Melatonina 10 mg. Evaluar descenso a 3–5 mg y controlar ferritina.</div>`);
+    alerts.push(`<div class="alert-banner danger">🦵 <strong>SPI / Nocturno (${spiMelCount} noche/s):</strong> SPI ≥ 5 o empeoramiento nocturno. Evaluar ajuste de melatonina y controlar ferritina.</div>`);
   }
   if (apapHighIah > 0 || apapHighLeak > 0) {
-    alerts.push(`<div class="alert-banner warn">😷 <strong>APAP fuera de meta:</strong> ${apapHighIah ? `${apapHighIah} noche(s) con IAH ≥ 5/h` : ''}${apapHighIah && apapHighLeak ? ' · ' : ''}${apapHighLeak ? `${apapHighLeak} noche(s) con fuga ≥ 24 L/min` : ''}. Revisar ajuste de mascarilla facial.</div>`);
+    alerts.push(`<div class="alert-banner warn">😷 <strong>APAP fuera de meta:</strong> ${apapHighIah ? `${apapHighIah} noche(s) con IAH ≥ 5/h` : ''}${apapHighIah && apapHighLeak ? ' · ' : ''}${apapHighLeak ? `${apapHighLeak} noche(s) con fuga ≥ 24 L/min` : ''}. Revisar ajuste de mascarilla.</div>`);
   }
   if (rbdCount > 0) {
-    alerts.push(`<div class="alert-banner warn">🌙 <strong>Sospecha RBD (${rbdCount} noche/s):</strong> pesadillas o movimientos bruscos registrados. Priorizar Polisomnografía con EMG submentoniano/tibial.</div>`);
+    alerts.push(`<div class="alert-banner warn">🌙 <strong>Episodios REM / RBD (${rbdCount} noche/s):</strong> pesadillas o movimientos bruscos registrados. Evaluar Polisomnografía.</div>`);
   }
   if (giBadCount > 0) {
     alerts.push(`<div class="alert-banner warn">🍽️ <strong>Tolerancia GI (${giBadCount}d):</strong> reflujo/pesadez moderada-severa. Reforzar toma a mitad del almuerzo.</div>`);
@@ -6184,28 +6282,37 @@ function renderMedico() {
   const labHints = [];
   const ldl = parseFloat(state.labs.ldl);
   if (!isNaN(ldl)) {
-    if (ldl >= 55) labHints.push(`<div class="alert-banner danger">🫀 <strong>LDL ${ldl} mg/dL (Meta &lt; 55 · muy alto riesgo CV):</strong> activar <strong>Ezetimibe 10 mg</strong> asociado a Atorvastatina 40 mg.</div>`);
+    if (ldl >= 55) labHints.push(`<div class="alert-banner danger">🫀 <strong>LDL ${ldl} mg/dL (Meta &lt; 55 mg/dL):</strong> evaluar intensificación hipolipemiante (ej. asociar Ezetimibe 10 mg).</div>`);
     else labHints.push(`<div class="alert-banner ok">✓ LDL ${ldl} mg/dL en meta estricta (&lt; 55 mg/dL).</div>`);
   }
   const prl = parseFloat(state.labs.prolactin);
   if (!isNaN(prl)) {
-    if (prl >= 20) labHints.push(`<div class="alert-banner warn">🧠 <strong>Prolactina ${prl} ng/dL (Meta &lt; 20):</strong> reevaluar reinicio/ajuste de Cabergolina 0.5 mg junto a RMN de silla turca 3T y SPI.</div>`);
+    if (prl >= 20) labHints.push(`<div class="alert-banner warn">🧠 <strong>Prolactina ${prl} ng/dL (Meta &lt; 20):</strong> evaluar conducta según perfil hormonal e imágenes.</div>`);
     else labHints.push(`<div class="alert-banner ok">✓ Prolactina ${prl} ng/dL en meta (&lt; 20).</div>`);
   }
   const vd = parseFloat(state.labs.vitD);
   if (!isNaN(vd) && vd <= 30) {
-    labHints.push(`<div class="alert-banner warn">☀️ <strong>25-OH Vitamina D ${vd} ng/mL (Meta &gt; 30):</strong> sostener Vit D3 5.000 UI a mitad del almuerzo.</div>`);
+    labHints.push(`<div class="alert-banner warn">☀️ <strong>25-OH Vitamina D ${vd} ng/mL (Meta &gt; 30):</strong> sostener o ajustar suplementación de Vitamina D3 con comida principal.</div>`);
   }
   const fer = parseFloat(state.labs.ferritin);
   if (!isNaN(fer) && fer < 75) {
-    labHints.push(`<div class="alert-banner warn">🧪 <strong>Ferritina ${fer} ng/mL (&lt; 75–100 · SPI):</strong> considerar hierro en ayunas días alternos, <strong>SEPARADO de la Cúrcuma del almuerzo</strong> (quelación intestinal).</div>`);
+    labHints.push(`<div class="alert-banner warn">🧪 <strong>Ferritina ${fer} ng/mL (&lt; 75–100):</strong> evaluar suplementación de hierro en ayunas (separada de Cúrcuma si toma).</div>`);
   }
   const a1c = parseFloat(state.labs.hba1c);
   if (!isNaN(a1c)) {
     if (a1c < 5.7) labHints.push(`<div class="alert-banner ok">✓ HbA1c ${a1c}% en meta (&lt; 5.7%).</div>`);
-    else labHints.push(`<div class="alert-banner warn">🩸 HbA1c ${a1c}% (Meta &lt; 5.7%): revisar adherencia a Metformina LP y Tirzepatida.</div>`);
+    else labHints.push(`<div class="alert-banner warn">🩸 HbA1c ${a1c}% (Meta &lt; 5.7%): revisar adherencia al plan metabólico y nutricional.</div>`);
   }
   document.getElementById('labInsightsBox').innerHTML = labHints.join('');
+
+  // Show protocol-specific quick switches only when applicable to this patient's protocol
+  const prMeds = ensurePatientProtocol().meds || [];
+  const hasMag = prMeds.some(m => m.id === 'mag_noche' || /magnesio|magtein/i.test(m.name || '')) || !!state.protocolFlags.magAfternoon;
+  const hasStat = prMeds.some(m => m.id === 'atorvastatina' || /statina/i.test(m.name || '')) || !!state.protocolFlags.ezetimibe;
+  const hasMel = prMeds.some(m => m.id === 'melatonina' || /melatonina/i.test(m.name || '')) || !!state.protocolFlags.lowMelatonin;
+  if (document.getElementById('rowFlagMag')) document.getElementById('rowFlagMag').style.display = hasMag ? 'flex' : 'none';
+  if (document.getElementById('rowFlagEze')) document.getElementById('rowFlagEze').style.display = hasStat ? 'flex' : 'none';
+  if (document.getElementById('rowFlagMel')) document.getElementById('rowFlagMel').style.display = hasMel ? 'flex' : 'none';
 
   document.getElementById('chkMagAfternoon').checked = !!state.protocolFlags.magAfternoon;
   document.getElementById('chkEzetimibe').checked = !!state.protocolFlags.ezetimibe;
@@ -6226,11 +6333,14 @@ function syncNativeAlarms() {
     title: `${b.icon} ChronoMed VIP · ${b.title.split('·')[0].trim()}`,
     body: `Franja ${b.window} — tocá para registrar tu bloque de cronoterapia.`
   }));
-  arr.push({
-    hour: 9, minute: 30, weekday: state.settings.weeklyDay || 1,
-    title: '💉 Tirzepatida 10 mg SC (Semanal)',
-    body: `Hoy corresponde tu aplicación semanal. Sitio sugerido: ${getRecommendedSite()}.`
-  });
+  const wkAlarm = getWeeklyConfig();
+  if (wkAlarm && wkAlarm.enabled) {
+    arr.push({
+      hour: 9, minute: 30, weekday: state.settings.weeklyDay || 1,
+      title: `💉 ${wkAlarm.name || 'Aplicación Semanal'} (Semanal)`,
+      body: `Hoy corresponde tu aplicación semanal. Sitio sugerido: ${getRecommendedSite()}.`
+    });
+  }
   const pendingDailyStudies = clinicalOrders.filter(o => o.order_type !== 'rx' && o.daily_reminder && !o.patient_done_at && !o.doctor_verified && !o.deleted);
   if (pendingDailyStudies.length > 0 && !isDoctorUnlocked()) {
     arr.push({
@@ -6709,7 +6819,7 @@ async function applyProtocolTemplate(mode) {
     (tpl.meds || []).forEach(m => { if (!existingIds.has(m.id)) pr.meds.push(m); });
   }
   closeModal();
-  await savePatientProtocol(`Se aplicó la plantilla clínica "${tpl.label}" a tu protocolo.`);
+  await persistPatientProtocol(`Se aplicó la plantilla clínica "${tpl.label}" a tu protocolo.`);
   showToast(`✓ Plantilla "${tpl.label}" aplicada`);
 }
 
@@ -7102,6 +7212,7 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
   document.querySelectorAll('.bottom-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderDoctorContextBar();
   if (tab === 'crono') renderCrono();
   else if (tab === 'semanal') renderSemanal();
   else if (tab === 'checkin') renderCheckin();

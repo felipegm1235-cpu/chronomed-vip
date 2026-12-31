@@ -1,1 +1,1 @@
-{"version":"5.1.1","notes":"Bloqueo total de pantalla de login (cero contenido clínico visible ni desplazable antes de autenticar)"}
+{"version":"5.2.0","notes":"Auditoría completa multi-paciente: dosis semanal 100% dinámica, aislamiento total de caché por paciente, barra superior de cambio rápido de paciente para el médico y corrección de plantillas"}
