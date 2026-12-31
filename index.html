@@ -943,14 +943,107 @@
     margin-bottom: 6px;
   }
   .study-reminder-banner {
-    background: linear-gradient(135deg, #2B1F09 0%, #44310D 100%);
+    position: relative;
+    background: linear-gradient(135deg, #2F1906 0%, #522808 100%);
     color: #FFFBEB;
-    border: 2px solid #F59E0B;
+    border: 2.5px solid #F59E0B;
     border-radius: 20px;
     padding: 15px 16px;
     margin-bottom: 14px;
-    box-shadow: var(--shadow-lg);
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28);
+    animation: studyAttentionPop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) both, studyGlowPulse 2.6s ease-in-out 0.6s infinite;
   }
+  .study-banner-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 251, 235, 0.28);
+    background: rgba(0, 0, 0, 0.28);
+    color: #FFFBEB;
+    font-size: 0.9rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-ver-pedido-hot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #F59E0B 0%, #FCD34D 100%);
+    color: #0D151C;
+    font-weight: 900;
+    font-size: 0.82rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.48);
+    animation: verPedidoNudge 2.2s ease-in-out infinite;
+  }
+  @keyframes studyAttentionPop {
+    0% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    65% { opacity: 1; transform: translateY(2px) scale(1.015); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes studyGlowPulse {
+    0%, 100% { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28); }
+    50% { box-shadow: 0 8px 28px rgba(245, 158, 11, 0.55); }
+  }
+  @keyframes verPedidoNudge {
+    0%, 82%, 100% { transform: scale(1); }
+    88% { transform: scale(1.05); }
+    94% { transform: scale(0.98); }
+  }
+  .pillbox-shortcut-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(13, 21, 28, 0.96), rgba(24, 43, 58, 0.96));
+    color: #FFFFFF;
+    border: 1.5px solid var(--gold);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: var(--shadow-sm);
+  }
+  .pillbox-turn {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-2);
+    padding: 10px 12px;
+    margin-bottom: 9px;
+  }
+  .pillbox-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 0;
+    border-top: 1px dashed var(--border);
+    cursor: pointer;
+  }
+  .pillbox-item:first-child { border-top: none; }
+  .pillbox-item.checked { opacity: 0.5; text-decoration: line-through; }
+  .water-nudge {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    font-size: 0.77rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  .water-nudge.warn { background: var(--warn-bg); color: #B45309; border: 1px solid var(--warn); }
+  .water-nudge.ok { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
   .study-reminder-badge {
     display: inline-block;
     background: rgba(245, 158, 11, 0.24);
@@ -1771,7 +1864,17 @@
           <button class="water-btn" onclick="addWater(500)">+ 500 ml (botella)</button>
           <button class="water-btn" style="flex:0.5;background:var(--surface-2);border-color:var(--border);color:var(--text-3)" onclick="addWater(-250)">−250</button>
         </div>
+        <div id="waterSmartNudge"></div>
       </div>
+
+      <!-- DAILY PILLBOX ORGANIZER SHORTCUT -->
+      <button type="button" class="pillbox-shortcut-btn" onclick="openPillboxModal()">
+        <div>
+          <div style="font-size:0.7rem;font-weight:800;color:var(--gold-bright);letter-spacing:0.06em;text-transform:uppercase">Atajo rápido · Pastillero Diario</div>
+          <div style="font-size:0.94rem;font-weight:900;margin-top:1px">💊 Ver lista simple por turnos para armar mi pastillero</div>
+        </div>
+        <span style="font-size:1.15rem;color:var(--gold-bright);font-weight:900">→</span>
+      </button>
 
       <!-- OPTIONAL DAILY PROTEIN GOAL (LEAN-MASS PRESERVATION ON GLP-1) -->
       <div class="protein-card" id="proteinCard" style="display:none">
@@ -2461,7 +2564,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.5.2';
+const APP_VERSION  = '5.6.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -2564,6 +2667,8 @@ let signedUrlCache = {};
 let doctorBranding = { letterhead_b64: '', signature_b64: '' };
 let currentOpenDocTitle = 'Documento_ChronoMed_VIP';
 let currentOpenDocSpec = null;
+let dismissedStudyBannerIds = new Set();
+let pillboxCheckedIds = new Set();
 let notifiedAlertIds = new Set();
 
 const ADVERSE_CATS = [
@@ -2741,7 +2846,7 @@ function getActiveMeds() {
   return list;
 }
 
-const SITES = ['Abdomen Derecho', 'Abdomen Izquierdo', 'Muslo Derecho', 'Muslo Izquierdo'];
+const SITES = ['Abdomen Superior Derecho', 'Abdomen Inferior Derecho', 'Abdomen Superior Izquierdo', 'Abdomen Inferior Izquierdo'];
 const SKIP_REASONS = [
   'Molestia gástrica / reflujo',
   'Mareos / presión baja',
@@ -3398,6 +3503,7 @@ function addWater(deltaMl) {
   syncCheckinObj(k, c);
   saveState();
   renderWaterBar();
+  if (c.waterMl >= 2000) syncNativeAlarms();
   if (c.waterMl === 2500) showToast('💧 ¡Meta diaria de 2,5 L alcanzada!');
 }
 
@@ -3409,7 +3515,119 @@ function renderWaterBar() {
   const fill = document.getElementById('waterBarFill');
   if (lbl) lbl.textContent = `${(ml / 1000).toFixed(2).replace(/0$/, '')} / 2.5 L`;
   if (fill) fill.style.width = `${pct}%`;
+
+  const nudgeEl = document.getElementById('waterSmartNudge');
+  if (nudgeEl) {
+    const hr = new Date().getHours();
+    let msg = '';
+    let cls = 'warn';
+    if (ml >= 2500) {
+      msg = `✅ ¡Meta diaria alcanzada (${(ml / 1000).toFixed(2).replace(/0$/, '')} L)! Excelente protección contra mareos.`;
+      cls = 'ok';
+    } else if (hr >= 19 && ml < 2000) {
+      msg = `💧 Alerta hidratación: llevás ${ml} ml de 2.500 ml hoy. Sumá 1–2 vasos antes de la cena para evitar mareos mañana.`;
+    } else if (hr >= 15 && ml < 1500) {
+      msg = `💧 Vas atrasado con el agua (${ml} ml a media tarde · meta 2,5 L). Tomá un vaso ahora para sostener tu presión y tolerancia.`;
+    } else if (hr >= 11 && ml < 750) {
+      msg = `💧 Recordatorio inteligente: llevás solo ${ml} ml cerca del mediodía. Ideal llegar a 1 L antes del almuerzo.`;
+    }
+    nudgeEl.innerHTML = msg ? `<div class="water-nudge ${cls}">${msg}</div>` : '';
+  }
   renderProteinBar();
+}
+
+function openPillboxModal() {
+  const meds = getActiveMeds();
+  const blocksHtml = BLOCKS.map(b => {
+    const bMeds = meds.filter(m => m.block === b.id);
+    if (!bMeds.length) return '';
+    return `
+      <div class="pillbox-turn">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <div style="font-weight:900;font-size:0.88rem">${b.icon} ${b.title.split('·')[0].trim().toUpperCase()} <span style="font-weight:700;font-size:0.75rem;color:var(--text-3)">(${b.window})</span></div>
+          <span style="font-size:0.72rem;font-weight:800;color:var(--gold)">${bMeds.length} ${bMeds.length === 1 ? 'ítem' : 'ítems'}</span>
+        </div>
+        ${bMeds.map(m => {
+          const checked = pillboxCheckedIds.has(m.id);
+          return `
+            <div class="pillbox-item ${checked ? 'checked' : ''}" onclick="togglePillboxCheck('${m.id}')">
+              <span style="font-size:1.1rem">${checked ? '☑️' : '⬜'}</span>
+              <div style="flex:1">
+                <div style="font-weight:800;font-size:0.88rem">${escapeHtml(m.name)}</div>
+                <div style="font-size:0.76rem;color:var(--text-2)">${escapeHtml(m.dose)}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).filter(Boolean).join('');
+
+  const wk = getWeeklyConfig();
+  openModal(`
+    <h3 style="margin:0 0 4px;font-size:1.1rem;font-weight:900">💊 Lista para Armar mi Pastillero Diario</h3>
+    <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:10px">
+      Tocá cada medicamento a medida que lo colocás en tu pastillero (es solo guía visual para armarlo, no marca la toma del día).
+    </div>
+    <div style="max-height:60vh;overflow-y:auto">
+      ${blocksHtml || '<div style="font-size:0.84rem;color:var(--text-3)">Sin medicación diaria cargada.</div>'}
+      ${wk && wk.enabled ? `<div class="pillbox-turn" style="border-color:var(--gold)"><div style="font-weight:900;font-size:0.84rem;color:var(--gold)">💉 SEMANAL (no va al pastillero diario):</div><div style="font-size:0.82rem;margin-top:2px"><strong>${escapeHtml(wk.name)}</strong> (aplicación subcutánea en abdomen)</div></div>` : ''}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn-secondary" style="flex:0.8" onclick="pillboxCheckedIds.clear(); openPillboxModal()">↺ Limpiar</button>
+      <button class="btn-secondary" style="flex:1;border-color:var(--gold);color:var(--gold);font-weight:800" onclick="closeModal(); openPillboxPdf()">📄 PDF Pastillero</button>
+      <button class="btn-primary" style="flex:0.8" onclick="closeModal()">Listo</button>
+    </div>
+  `);
+}
+
+function togglePillboxCheck(medId) {
+  if (pillboxCheckedIds.has(medId)) pillboxCheckedIds.delete(medId);
+  else pillboxCheckedIds.add(medId);
+  haptic('light');
+  openPillboxModal();
+}
+
+async function openPillboxPdf() {
+  const meds = getActiveMeds();
+  const lines = [];
+  BLOCKS.forEach(b => {
+    const bMeds = meds.filter(m => m.block === b.id);
+    if (!bMeds.length) return;
+    lines.push(`-- ${b.title.split('·')[0].trim().toUpperCase()} (${b.window}) --`);
+    bMeds.forEach(m => lines.push(`- ${m.name}: ${m.dose}`));
+    lines.push('');
+  });
+  const wk = getWeeklyConfig();
+  if (wk && wk.enabled) {
+    lines.push(`-- SEMANAL (APLICACION SUBCUTANEA EN ABDOMEN) --`);
+    lines.push(`- ${wk.name}`);
+  }
+  const todayStr = new Date().toLocaleDateString('es-PY');
+  currentOpenDocTitle = `Guia_Pastillero_Diario_${(patientProfile.name || 'Paciente').replace(/[^a-zA-Z0-9]+/g, '_')}`;
+  const metaLines = [
+    `PACIENTE: ${(patientProfile.name || '').toUpperCase()}${patientProfile.age ? ' - ' + patientProfile.age.toUpperCase() : ''}`,
+    `FECHA: ${todayStr}`
+  ];
+  currentOpenDocSpec = {
+    patient_key: PATIENT_KEY,
+    file_name: currentOpenDocTitle,
+    meta_lines: metaLines,
+    title: 'GUIA DE ARMADO DE PASTILLERO DIARIO (POR TURNOS)',
+    body_text: lines.join('\n'),
+    motive_heading: '',
+    motive_text: ''
+  };
+  const brand = await ensureDoctorBrandingLoaded();
+  document.getElementById('officialPaperBody').innerHTML = `
+    ${brand.letterhead_b64 ? `<img src="${brand.letterhead_b64}" class="official-lh" alt="Membrete" />` : ''}
+    <div class="official-meta"><strong>PACIENTE:</strong> ${escapeHtml((patientProfile.name || '').toUpperCase())}<br/><strong>FECHA:</strong> ${todayStr}</div>
+    <div class="official-title">GUÍA DE ARMADO DE PASTILLERO DIARIO (POR TURNOS)</div>
+    <pre class="official-pre">${escapeHtml(lines.join('\n'))}</pre>
+    <div class="official-sig-wrap">${brand.signature_b64 ? `<img src="${brand.signature_b64}" alt="Firma" />` : ''}</div>
+    <div class="official-footer-bar"></div>
+  `;
+  document.getElementById('officialDocOverlay').classList.add('open');
 }
 
 function getProteinGoalG() {
@@ -3872,7 +4090,7 @@ function renderPatientOrders() {
               <div style="font-size:0.76rem;color:var(--text-2);margin-top:2px;font-weight:700">Fecha del pedido: ${escapeHtml(o.order_date || 'Vigente')}</div>
               ${statusPill ? `<div style="margin-top:6px">${statusPill}</div>` : ''}
             </div>
-            <button class="btn-secondary" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap;font-weight:800" onclick="openOfficialOrder('${o.order_id}', false)">📄 Ver / PDF</button>
+            <button class="btn-ver-pedido-hot" style="white-space:nowrap" onclick="openOfficialOrder('${o.order_id}', false)">📄 VER PEDIDO / PDF</button>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
             ${isPending ? `
@@ -3926,22 +4144,37 @@ function renderOrderUploadsHtml(orderId) {
   `;
 }
 
+function dismissStudyBannerSession(orderId) {
+  dismissedStudyBannerIds.add(orderId);
+  haptic('light');
+  renderStudyRemindersBanner();
+  showToast('Aviso oculto por ahora (volverá a aparecer al reabrir la app)');
+}
+
 function renderStudyRemindersBanner() {
   const cont = document.getElementById('studyRemindersBannerContainer');
   if (!cont) return;
-  const pending = clinicalOrders.filter(o => o.order_type !== 'rx' && o.daily_reminder && !o.patient_done_at && !o.doctor_verified && !o.deleted);
+  const pending = clinicalOrders.filter(o =>
+    o.order_type !== 'rx' &&
+    o.daily_reminder &&
+    !o.patient_done_at &&
+    !o.doctor_verified &&
+    !o.deleted &&
+    !dismissedStudyBannerIds.has(o.order_id)
+  );
   if (!pending.length) { cont.innerHTML = ''; return; }
   cont.innerHTML = pending.map(o => `
     <div class="study-reminder-banner">
-      <div class="study-reminder-badge">🔔 Recordatorio Diario · Estudio Pendiente</div>
-      <div style="font-size:1.02rem;font-weight:900;margin-bottom:3px">${escapeHtml(o.title)}</div>
-      <div style="font-size:0.82rem;opacity:0.92;line-height:1.42;margin-bottom:11px">
-        Fecha de indicación: <strong>${escapeHtml(o.order_date || 'Vigente')}</strong>. Este aviso se repetirá cada día hasta que confirmes que ya te lo realizaste y el Dr. Melgarejo lo verifique.
+      <button type="button" class="study-banner-close" title="Ocultar hasta la próxima vez" onclick="dismissStudyBannerSession('${o.order_id}')">✕</button>
+      <div class="study-reminder-badge">🚨 ESTUDIO PENDIENTE · RECORDATORIO DIARIO</div>
+      <div style="font-size:1.05rem;font-weight:900;margin-bottom:3px;padding-right:34px">${escapeHtml(o.title)}</div>
+      <div style="font-size:0.82rem;opacity:0.93;line-height:1.42;margin-bottom:12px">
+        Fecha de indicación: <strong>${escapeHtml(o.order_date || 'Vigente')}</strong>. Este aviso se repetirá cada día hasta que <strong>subas el resultado</strong> y el Dr. Melgarejo lo verifique.
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:7px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <button class="btn-ver-pedido-hot" onclick="openOfficialOrder('${o.order_id}', false)">📄 VER PEDIDO</button>
         <button class="btn-block-complete" style="min-height:38px;padding:0 13px;width:auto;font-size:0.8rem" onclick="confirmPatientMarkStudyDone('${o.order_id}')">✓ Ya me lo hice</button>
-        <button class="btn-secondary" style="background:rgba(255,255,255,0.14);color:#FFFBEB;border-color:rgba(255,255,255,0.28);padding:7px 11px;font-size:0.78rem" onclick="openStudyUploadModal('${o.order_id}')">📎 Subir resultado</button>
-        <button class="btn-secondary" style="background:rgba(255,255,255,0.1);color:#FFFBEB;border-color:rgba(255,255,255,0.22);padding:7px 11px;font-size:0.78rem" onclick="openOfficialOrder('${o.order_id}', false)">📄 Ver pedido</button>
+        <button class="btn-secondary" style="background:rgba(255,255,255,0.14);color:#FFFBEB;border-color:rgba(255,255,255,0.28);padding:7px 11px;font-size:0.78rem" onclick="openStudyUploadModal('${o.order_id}', true)">📎 Subir resultado</button>
       </div>
     </div>
   `).join('');
@@ -4012,20 +4245,8 @@ function renderDoctorOrders() {
 // --- PATIENT MARK DONE, DOCTOR VERIFY / REACTIVATE ALARM & STUDY FILE UPLOADS ---
 
 function confirmPatientMarkStudyDone(orderId) {
-  const o = clinicalOrders.find(x => x.order_id === orderId);
-  if (!o) return;
-  openModal(`
-    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">✓ Confirmar estudio realizado</h3>
-    <div style="font-size:0.86rem;color:var(--text-2);margin-bottom:14px">
-      ¿Ya te realizaste <strong>${escapeHtml(o.title)}</strong>?<br/><br/>
-      Al confirmar, pausamos tu recordatorio diario y avisamos al <strong>Dr. Felipe Melgarejo</strong> para que verifique tu estudio. También podés subir la foto o PDF del resultado ahora mismo.
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <button class="btn-block-complete" onclick="closeModal(); patientMarkOrderDone('${orderId}')">✓ Sí, ya me lo hice</button>
-      <button class="btn-primary" onclick="closeModal(); openStudyUploadModal('${orderId}')">📎 Ya me lo hice y quiero subir resultado ahora</button>
-      <button class="btn-secondary" onclick="closeModal()">Todavía no</button>
-    </div>
-  `);
+  // Strictly requires uploading the study result to mark as done & clear the daily reminder!
+  openStudyUploadModal(orderId, true);
 }
 
 async function patientMarkOrderDone(orderId) {
@@ -4158,15 +4379,18 @@ async function toggleOrderDailyReminder(orderId, enable) {
 
 let pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
 
-function openStudyUploadModal(orderId) {
+function openStudyUploadModal(orderId, requireForDone) {
   const o = clinicalOrders.find(x => x.order_id === orderId);
   if (!o) return;
   pendingStudyUpload = { orderId, fileName: '', mimeType: '', dataUrl: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
   const offerMarkDone = !isDoctorUnlocked() && !o.patient_done_at && !o.doctor_verified;
   openModal(`
-    <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:900">📎 Subir resultado de estudio</h3>
+    <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:900">${requireForDone ? '📎 Subí tu resultado para confirmar' : '📎 Subir resultado de estudio'}</h3>
     <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:10px">
-      Estudio: <strong>${escapeHtml(o.title)}</strong>. Podés sacar una foto clara o elegir una foto / PDF de hasta <strong>25 MB</strong> (almacenamiento privado encriptado).
+      Estudio: <strong>${escapeHtml(o.title)}</strong>.<br/>
+      ${requireForDone
+        ? 'Para confirmar que ya te lo realizaste y pausar el aviso diario, subí ahora la <strong>foto o PDF del resultado</strong> (hasta 25 MB). Si cerrás sin subirlo, el recordatorio seguirá activo.'
+        : 'Podés sacar una foto clara o elegir una foto / PDF de hasta <strong>25 MB</strong> (almacenamiento privado encriptado).'}
     </div>
     <div style="display:flex;gap:8px;margin-bottom:8px">
       <button type="button" class="btn-secondary" style="flex:1" onclick="triggerStudyCamera()">📸 Sacar foto</button>
@@ -4178,12 +4402,12 @@ function openStudyUploadModal(orderId) {
     ${offerMarkDone ? `
       <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;margin-bottom:12px;cursor:pointer">
         <input type="checkbox" id="chkUploadMarkDone" checked style="width:18px;height:18px" />
-        <span>Marcar también este estudio como "Ya me lo hice"</span>
+        <span>Confirmar estudio como "Ya me lo hice" al subir</span>
       </label>
     ` : ''}
     <div style="display:flex;gap:10px">
       <button class="btn-secondary" style="flex:1" onclick="pendingStudyUpload={orderId:'',fileName:'',mimeType:'',dataUrl:'',rawFile:null,fileSize:0,nativeStoragePath:''}; closeModal()">Cancelar</button>
-      <button class="btn-primary" id="btnSaveStudyUpload" style="flex:1.3" onclick="saveStudyUpload()">✓ Subir resultado</button>
+      <button class="btn-primary" id="btnSaveStudyUpload" style="flex:1.3" onclick="saveStudyUpload()">✓ Subir y confirmar</button>
     </div>
   `);
 }
@@ -4714,12 +4938,83 @@ function shareOfficialDocText() {
   }
 }
 
+let lastGeneratedPdf = null;
+
+async function shareGeneratedPdfWhatsApp() {
+  if (!lastGeneratedPdf) return;
+  const { signedUrl, downloadUrl, fileName } = lastGeneratedPdf;
+  // 1. Best UX on iPhone Safari & Android Chrome: Web Share API attaching the real .pdf File (opens WhatsApp, Archivos, Imprimir!)
+  if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare) {
+    try {
+      showToast('Preparando PDF para compartir...');
+      const r = await fetch(signedUrl);
+      const blob = await r.blob();
+      const file = new File([blob], fileName, { type: 'application/pdf' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: fileName.replace(/\.pdf$/i, ''),
+          text: `Documento oficial — Dr. Felipe Melgarejo González`
+        });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  // 2. Android APK: open native share sheet with direct PDF link (ready for WhatsApp!)
+  if (isNative() && typeof window.AndroidBridge.shareText === 'function') {
+    window.AndroidBridge.shareText(fileName, `📄 Documento médico oficial (PDF):\n${downloadUrl || signedUrl}`);
+    return;
+  }
+  // 3. Universal WhatsApp Web / App link fallback
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(`📄 Documento médico oficial (PDF):\n${downloadUrl || signedUrl}`)}`;
+  window.open(waUrl, '_blank');
+}
+
+function downloadGeneratedPdfNow() {
+  if (!lastGeneratedPdf) return;
+  const { downloadUrl, signedUrl, fileName } = lastGeneratedPdf;
+  const target = downloadUrl || signedUrl;
+  if (isNative() && typeof window.AndroidBridge.openStudyPdfUrl === 'function') {
+    window.AndroidBridge.openStudyPdfUrl(fileName, signedUrl);
+    return;
+  }
+  if (isNative()) {
+    window.location.href = target;
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = target;
+  a.download = fileName;
+  a.target = '_blank';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function openPdfReadyModal() {
+  if (!lastGeneratedPdf) return;
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:900">📄 PDF Oficial Listo</h3>
+    <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:12px">
+      Archivo: <strong>${escapeHtml(lastGeneratedPdf.fileName)}</strong>.<br/>
+      Elegí cómo querés usarlo ahora:
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn-block-complete" onclick="shareGeneratedPdfWhatsApp()">📲 Compartir PDF por WhatsApp / Guardar</button>
+      <button class="btn-primary" onclick="downloadGeneratedPdfNow()">💾 Descargar PDF en el teléfono</button>
+      <button class="btn-secondary" onclick="window.open('${lastGeneratedPdf.signedUrl}','_blank')">👁️ Abrir / Imprimir PDF</button>
+      <button class="btn-secondary" onclick="closeModal()">Cerrar</button>
+    </div>
+  `);
+}
+
 async function triggerOfficialPrint() {
   const btn = document.getElementById('btnOfficialPrintPdf');
   const origLabel = btn ? btn.textContent : '📄 Guardar PDF / Imprimir';
 
   // Primary universal path (works AUTOMATICALLY via OTA on EVERY device — Pixel APK old/new, iPhone Safari, Chrome, Mac!):
-  // Generates a real signed official Letter-size PDF on Supabase Edge Function with letterhead & signature.
   if (authSession && authSession.access_token && typeof fetch === 'function' && currentOpenDocSpec) {
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Generando PDF...'; }
     try {
@@ -4732,19 +5027,15 @@ async function triggerOfficialPrint() {
       if (resp.ok) {
         const data = await resp.json();
         if (data && data.signedUrl) {
+          const fname = data.fileName || (currentOpenDocTitle + '.pdf');
+          const dlUrl = data.downloadUrl || (data.signedUrl + (data.signedUrl.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(fname));
+          lastGeneratedPdf = { signedUrl: data.signedUrl, downloadUrl: dlUrl, fileName: fname };
           if (btn) { btn.disabled = false; btn.textContent = origLabel; }
-          showToast('📄 PDF oficial listo');
-          if (isNative() && typeof window.AndroidBridge.openStudyPdfUrl === 'function') {
-            window.AndroidBridge.openStudyPdfUrl(data.fileName || (currentOpenDocTitle + '.pdf'), data.signedUrl);
-            return;
-          }
-          if (isNative()) {
-            // Older Android APK: navigating to external host (supabase.co) triggers MainActivity ACTION_VIEW in system PDF/Chrome!
-            window.location.href = data.signedUrl;
-            return;
-          }
-          const opened = window.open(data.signedUrl, '_blank');
-          if (!opened) window.location.href = data.signedUrl;
+          haptic('success');
+          showToast('📄 PDF descargado · listo para WhatsApp o guardar');
+          // Auto-trigger download AND show 1-tap WhatsApp / Save sheet!
+          downloadGeneratedPdfNow();
+          setTimeout(() => openPdfReadyModal(), 450);
           return;
         }
       }
@@ -5761,8 +6052,6 @@ function removeProtocolMed(medId) {
 
 function openWeeklyConfigModal() {
   const w = getWeeklyConfig();
-  const sites = getActiveSites();
-  const abdOnly = !sites.some(s => /muslo/i.test(s));
   openModal(`
     <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">💉 Configurar inyectable semanal</h3>
     <div style="font-size:0.84rem">
@@ -5773,14 +6062,7 @@ function openWeeklyConfigModal() {
       <label style="font-weight:800;display:block;margin:8px 0 3px">Nombre y dosis semanal</label>
       <input type="text" id="wkName" value="${escapeHtml(w.name || '')}" placeholder="Ej: Tirzepatida 7.5 mg SC / Semaglutida 1 mg SC" style="width:100%;margin-bottom:8px" />
       <label style="font-weight:800;display:block;margin-bottom:3px">Etiqueta corta de dosis</label>
-      <input type="text" id="wkDose" value="${escapeHtml(w.doseLabel || '')}" placeholder="Ej: 7.5 mg" style="width:100%;margin-bottom:8px" />
-      <div class="setting-row" style="padding-bottom:8px">
-        <div>
-          <div style="font-weight:800;font-size:0.84rem">Rotación solo abdominal (sin muslos)</div>
-          <div style="font-size:0.72rem;color:var(--text-3)">Usa los 4 cuadrantes abdominales</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="wkAbdOnly" ${abdOnly ? 'checked' : ''} /><span class="slider"></span></label>
-      </div>
+      <input type="text" id="wkDose" value="${escapeHtml(w.doseLabel || '')}" placeholder="Ej: 7.5 mg" style="width:100%;margin-bottom:12px" />
     </div>
     <div style="display:flex;gap:10px">
       <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
@@ -5794,11 +6076,8 @@ function saveWeeklyConfig() {
   const enabled = document.getElementById('wkEnabled').checked;
   const name = (document.getElementById('wkName').value || 'Inyectable semanal SC').trim();
   const doseLabel = (document.getElementById('wkDose').value || '').trim();
-  const abdOnly = !!(document.getElementById('wkAbdOnly') && document.getElementById('wkAbdOnly').checked);
   pr.weekly = { enabled, name, doseLabel };
-  pr.injectionSites = abdOnly
-    ? ['Abdomen Superior Derecho', 'Abdomen Inferior Derecho', 'Abdomen Superior Izquierdo', 'Abdomen Inferior Izquierdo']
-    : ['Abdomen Derecho', 'Abdomen Izquierdo', 'Muslo Derecho', 'Muslo Izquierdo'];
+  pr.injectionSites = ['Abdomen Superior Derecho', 'Abdomen Inferior Derecho', 'Abdomen Superior Izquierdo', 'Abdomen Inferior Izquierdo'];
   selectedSite = null;
   closeModal();
   persistPatientProtocol(enabled ? `Esquema semanal actualizado: ${name}.` : 'Se desactivó el bloque de inyectable semanal.');
@@ -6367,7 +6646,7 @@ const DUAL_TUTORIAL = {
     {
       short: 'Semanal', icon: '💉', title: 'Inyectable Semanal y Corrección de Errores',
       actionLabel: 'Abrir Semanal →', actionTab: 'semanal',
-      body: `<div class="tut-box">En <strong>Semanal</strong> la app te sugiere automáticamente el próximo sitio de aplicación subcutánea (rotando abdomen y muslos) y registra tu peso semanal.</div>
+      body: `<div class="tut-box">En <strong>Semanal</strong> la app te sugiere automáticamente el próximo sitio de aplicación subcutánea (rotando los 4 cuadrantes del abdomen) y registra tu peso semanal.</div>
              <div class="tut-mock">
                <div><strong>¿Marcaste una aplicación sin querer?</strong></div>
                <div class="tut-mock-chips">
@@ -7256,6 +7535,11 @@ function renderMedico() {
     }).join(' | ');
     alerts.push(`<div class="alert-banner warn">🍽️ <strong>Tolerancia GI (${giDetails.length}d):</strong> ${detTxt}.</div>`);
   }
+  const lowWaterDays = recentChks.filter(([,c]) => Number(c.waterMl) > 0 && Number(c.waterMl) < 1500);
+  if (lowWaterDays.length >= 2) {
+    const avgW = (lowWaterDays.reduce((a, [,c]) => a + Number(c.waterMl), 0) / lowWaterDays.length / 1000).toFixed(2);
+    alerts.push(`<div class="alert-banner warn">💧 <strong>Baja hidratación (${lowWaterDays.length} días &lt; 1,5 L):</strong> promedio ${avgW} L / meta 2,5 L. Reforzar hidratación para prevenir mareos.</div>`);
+  }
   if (alcBreach > 0) {
     alerts.push(`<div class="alert-banner warn">🍷 <strong>Alcohol registrado (${alcBreach}d):</strong> ${alcSummary} — correlacionar con síntomas nocturnos de SPI y sueño.</div>`);
   }
@@ -7372,6 +7656,14 @@ function syncNativeAlarms() {
       body: pendingDailyStudies.length > 0
         ? `Tu próximo control es el ${formatIsoDatePy(patientProfile.nextControlDate)}. Asegurate de subir tus resultados pendientes.`
         : `Recordatorio: tu próximo control con el Dr. Felipe Melgarejo es el ${formatIsoDatePy(patientProfile.nextControlDate)}.`
+    });
+  }
+  const todayWaterMl = Number((getTodayCheckin() || {}).waterMl) || 0;
+  if (!isDoctorUnlocked() && todayWaterMl < 2000) {
+    arr.push({
+      hour: 16, minute: 30, weekday: -1,
+      title: '💧 Recordatorio de Hidratación · Meta 2,5 L',
+      body: '¿Cómo vas con el agua hoy? Tomá 1–2 vasos ahora para prevenir mareos y cuidar tu tolerancia.'
     });
   }
   try { window.AndroidBridge.syncAlarms(JSON.stringify(arr), !!state.settings.alarmsEnabled); } catch (e) {}
