@@ -1642,6 +1642,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v2.0
 // ============================================================
 
+const APP_VERSION  = '3.0.1';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -4016,7 +4017,30 @@ function renderAll() {
   if (currentTab === 'medico') renderMedico();
 }
 
-window.onAppResume = function() { renderAll(); syncNativeAlarms(); runSync(false); };
+async function checkForOtaUpdate() {
+  if (typeof fetch !== 'function' || location.protocol !== 'https:') return;
+  try {
+    const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const data = await r.json();
+    if (data && data.version && data.version !== APP_VERSION) {
+      showToast(`✨ Actualizando a v${data.version}...`);
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(reg => reg.update().catch(() => {})));
+      }
+      setTimeout(() => {
+        location.replace(`${location.pathname}?v=${encodeURIComponent(data.version)}`);
+      }, 600);
+    }
+  } catch (e) {}
+}
+
+window.onAppResume = function() { renderAll(); syncNativeAlarms(); runSync(false); checkForOtaUpdate(); };
 window.onAndroidBack = function() {
   const lb = document.getElementById('photoLightbox');
   if (lb && lb.classList.contains('open')) { closeLightbox(); return true; }
@@ -4047,6 +4071,7 @@ renderAll();
 syncNativeAlarms();
 checkIosInstallHint();
 runSync(false);
+setTimeout(checkForOtaUpdate, 1500);
 if (!state.settings.tutorialSeen) {
   setTimeout(() => openDualTutorial('patient', 0), 400);
 }
