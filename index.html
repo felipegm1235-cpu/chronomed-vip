@@ -1386,8 +1386,28 @@
     justify-content: center;
     padding: 20px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
   }
   .auth-gate.open { display: flex; }
+  body.locked-auth {
+    overflow: hidden !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    background: #0D151C !important;
+  }
+  body.locked-auth > header.app-header,
+  body.locked-auth > main.container,
+  body.locked-auth > nav.bottom-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body.locked-auth #unifiedAuthGate {
+    display: flex !important;
+  }
   .auth-box {
     width: 100%;
     max-width: 400px;
@@ -1523,7 +1543,7 @@
   }
 </style>
 </head>
-<body>
+<body class="locked-auth">
 
   <!-- LUXURY CONCIERGE HEADER -->
   <header class="app-header">
@@ -1585,12 +1605,9 @@
       <div id="blocksContainer"></div>
 
       <!-- SUSPENSIONES Y SEGURIDAD -->
-      <div class="card" id="suspensionsCard" style="border-color:var(--danger-border);background:var(--danger-bg)">
+      <div class="card" id="suspensionsCard" style="border-color:var(--danger-border);background:var(--danger-bg);display:none">
         <h3 class="card-title" style="color:var(--danger);margin-bottom:6px">⛔ Suspensiones y Alertas Activas</h3>
-        <div id="suspensionsBody" style="font-size:0.86rem;color:var(--text);line-height:1.5">
-          • <strong>Cabergolina 0.5 mg:</strong> SUSPENDIDA hasta reevaluar prolactina y evolución de SPI.<br/>
-          • <strong>Abstinencia total de alcohol:</strong> gatillo confirmado de Síndrome de Piernas Inquietas (SPI).
-        </div>
+        <div id="suspensionsBody" style="font-size:0.86rem;color:var(--text);line-height:1.5"></div>
       </div>
     </section>
 
@@ -1798,17 +1815,9 @@
         <div id="patientStudiesList"></div>
       </div>
 
-      <div class="card">
-        <h3 class="card-title">🎯 Tus Metas Clínicas (6 meses)</h3>
-        <div style="font-size:0.84rem;color:var(--text-2);line-height:1.65">
-          • <strong>Colesterol LDL:</strong> menor a <strong>55 mg/dL</strong><br/>
-          • <strong>Prolactina:</strong> menor a <strong>20 ng/dL</strong> · Testosterona normal<br/>
-          • <strong>Vitamina D (25-OH):</strong> mayor a <strong>30 ng/mL</strong><br/>
-          • <strong>Hemoglobina Glicada (HbA1c):</strong> mantener <strong>&lt; 5.7%</strong><br/>
-          • <strong>Peso corporal:</strong> descenso progresivo del <strong>10%</strong><br/>
-          • <strong>APAP nocturno:</strong> fuga <strong>&lt; 24 L/min</strong> e IAH <strong>&lt; 5 eventos/h</strong><br/>
-          • <strong>Hidratación:</strong> <strong>2,5 litros</strong> de líquido al día · <strong>0% alcohol</strong>
-        </div>
+      <div class="card" id="patientGoalsCard" style="display:none">
+        <h3 class="card-title">🎯 Tus Metas Clínicas</h3>
+        <div id="patientGoalsBody" style="font-size:0.84rem;color:var(--text-2);line-height:1.65"></div>
       </div>
 
       <div class="card">
@@ -2196,7 +2205,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.1.0';
+const APP_VERSION  = '5.1.1';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -2321,7 +2330,7 @@ const PROTOCOL_TEMPLATES = {
     label: '🧬 Cronoterapia Metabólica + GLP-1',
     weekly: { enabled: true, name: 'Tirzepatida 10 mg SC', doseLabel: '10 mg' },
     suspensions: [
-      'Cabergolina 0.5 mg: SUSPENDIDA hasta reevaluar prolactina y evolución de SPI.',
+      'Revisar suspensiones temporales según indicación médica.',
       'Abstinencia total de alcohol: gatillo confirmado de Síndrome de Piernas Inquietas (SPI).'
     ],
     meds: [
@@ -2385,26 +2394,29 @@ const PROTOCOL_TEMPLATES = {
 
 function ensurePatientProtocol() {
   if (!patientProfile.protocol || !Array.isArray(patientProfile.protocol.meds)) {
-    const def = JSON.parse(JSON.stringify(PROTOCOL_TEMPLATES.ivar_chrono));
-    def.studies = JSON.parse(JSON.stringify(PENDING_STUDIES));
-    patientProfile.protocol = def;
+    patientProfile.protocol = {
+      meds: [],
+      weekly: { enabled: false, name: '', doseLabel: '' },
+      suspensions: [],
+      studies: []
+    };
   }
   return patientProfile.protocol;
 }
 
 function getWeeklyConfig() {
   const pr = ensurePatientProtocol();
-  return pr.weekly || { enabled: true, name: 'Tirzepatida 10 mg SC', doseLabel: '10 mg' };
+  return pr.weekly || { enabled: false, name: '', doseLabel: '' };
 }
 
 function getActiveStudies() {
   const pr = ensurePatientProtocol();
-  return Array.isArray(pr.studies) ? pr.studies : PENDING_STUDIES;
+  return Array.isArray(pr.studies) ? pr.studies : [];
 }
 
 function getSuspensions() {
   const pr = ensurePatientProtocol();
-  return Array.isArray(pr.suspensions) ? pr.suspensions : PROTOCOL_TEMPLATES.ivar_chrono.suspensions;
+  return Array.isArray(pr.suspensions) ? pr.suspensions : [];
 }
 
 function getActiveMeds() {
@@ -3170,6 +3182,18 @@ function renderEstudios() {
   updatePushUiStatus();
   const el = document.getElementById('patientStudiesList');
   if (el) el.innerHTML = renderStudiesHtml();
+  const gCard = document.getElementById('patientGoalsCard');
+  const gBody = document.getElementById('patientGoalsBody');
+  if (gCard && gBody) {
+    const gTxt = (patientProfile.goals || '').trim();
+    if (gTxt) {
+      gCard.style.display = 'block';
+      gBody.innerHTML = gTxt.split('·').map(s => `• <strong>${escapeHtml(s.trim())}</strong>`).join('<br/>');
+    } else {
+      gCard.style.display = 'none';
+      gBody.innerHTML = '';
+    }
+  }
   const chk = document.getElementById('chkPatientAlarms');
   if (chk) chk.checked = !!state.settings.alarmsEnabled;
 }
@@ -4191,10 +4215,25 @@ function isLoggedIn() {
 }
 
 function applyAuthUiVisibility() {
+  const authed = isLoggedIn();
+  if (document.body) document.body.classList.toggle('locked-auth', !authed);
   const gate = document.getElementById('unifiedAuthGate');
-  if (gate) gate.classList.toggle('open', !isLoggedIn());
+  if (gate) gate.classList.toggle('open', !authed);
   const medNav = document.getElementById('navTabMedico');
-  if (medNav) medNav.style.display = isDoctorUnlocked() ? 'flex' : 'none';
+  if (medNav) medNav.style.display = (authed && isDoctorUnlocked()) ? 'flex' : 'none';
+  if (!authed) {
+    const clearIds = [
+      'doctorAlertsBannerContainer', 'studyRemindersBannerContainer', 'nextControlBannerContainer',
+      'heroContainer', 'blocksContainer', 'suspensionsBody', 'patientRxContainer',
+      'patientOfficialOrdersList', 'patientSharedEvolutionsList', 'patientLabTrendsBox',
+      'patientStudiesList', 'patientGoalsBody', 'doctorOrdersList', 'doctorEvolutionsList',
+      'doctorPrivateNotesList', 'protocolEditorList'
+    ];
+    clearIds.forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+    const sc = document.getElementById('suspensionsCard');
+    if (sc) sc.style.display = 'none';
+    return;
+  }
   if (!isDoctorUnlocked() && currentTab === 'medico') {
     switchTab('crono');
   }
@@ -7078,6 +7117,7 @@ function openModal(html) {
 function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
 
 function renderAll() {
+  if (!isLoggedIn()) return;
   applyTheme();
   renderCrono();
   if (currentTab === 'semanal') renderSemanal();
@@ -7122,21 +7162,21 @@ window.onAndroidBack = function() {
   return false;
 };
 
-// Boot
+// Boot — strict zero-render until authenticated!
 applyAuthUiVisibility();
-try { const cp = localStorage.getItem(`vip_prof_${PATIENT_KEY}`); if (cp) patientProfile = { ...patientProfile, ...JSON.parse(cp) }; } catch (e) {}
-applyProfileToDom();
-renderAll();
-syncNativeAlarms();
-checkIosInstallHint();
 if (isLoggedIn()) {
+  try { const cp = localStorage.getItem(`vip_prof_${PATIENT_KEY}`); if (cp) patientProfile = { ...patientProfile, ...JSON.parse(cp) }; } catch (e) {}
+  applyProfileToDom();
+  renderAll();
+  syncNativeAlarms();
+  checkIosInstallHint();
   runSync(false);
   if (isDoctorUnlocked()) loadDoctorPatients();
+  if (!state.settings.tutorialSeen) {
+    setTimeout(() => openDualTutorial(isDoctorUnlocked() ? 'doctor' : 'patient', 0), 400);
+  }
 }
 setTimeout(checkForOtaUpdate, 1500);
-if (isLoggedIn() && !state.settings.tutorialSeen) {
-  setTimeout(() => openDualTutorial(isDoctorUnlocked() ? 'doctor' : 'patient', 0), 400);
-}
 setInterval(() => { if (isLoggedIn()) runSync(false); }, 5000);
 
 // Register PWA Service Worker when served over HTTPS (iPhone / Web)
