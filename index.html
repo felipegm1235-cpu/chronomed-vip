@@ -1116,6 +1116,90 @@
     flex-shrink: 0;
     cursor: pointer;
   }
+  .scan-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--emerald-bg);
+    color: var(--emerald);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 11px;
+    padding: 7px 10px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    margin: 8px 0 6px;
+  }
+  .scan-pages-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scan-page-card {
+    position: relative;
+    flex: 0 0 88px;
+    width: 88px;
+    height: 118px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid var(--gold);
+    background: var(--surface-2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+  .scan-page-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    cursor: pointer;
+  }
+  .scan-page-badge {
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    background: rgba(11, 25, 44, 0.85);
+    color: #FFF;
+    font-size: 0.64rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .scan-page-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(220, 38, 38, 0.92);
+    color: #FFF;
+    font-size: 0.7rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .verified-lab-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--emerald);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+  }
+  .radar-study-card {
+    background: var(--warn-bg);
+    border: 1.5px solid rgba(245, 158, 11, 0.45);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
   .next-control-banner {
     background: linear-gradient(135deg, #0E2334 0%, #15384F 100%);
     color: #F0F9FF;
@@ -1996,7 +2080,7 @@
         <input type="file" id="webAdvCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleWebAdverseFile(this)" />
         <input type="file" id="webAdvGalInput" accept="image/*" style="display:none" onchange="handleWebAdverseFile(this)" />
         <input type="file" id="webStudyCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleWebStudyFile(this)" />
-        <input type="file" id="webStudyFileInput" accept="image/*,application/pdf" style="display:none" onchange="handleWebStudyFile(this)" />
+        <input type="file" id="webStudyFileInput" accept="image/*,application/pdf" multiple style="display:none" onchange="handleWebStudyFile(this)" />
         <input type="file" id="webEvolFileInput" accept="application/pdf,.doc,.docx,.txt,image/*" style="display:none" onchange="handleWebEvolFile(this)" />
         <div id="patientAdverseList" style="margin-top:12px"></div>
       </div>
@@ -2392,6 +2476,7 @@
 
       <div class="card">
         <h3 class="card-title">🧪 Laboratorios y Evolución Histórica</h3>
+        <div id="doctorVerifiedLabsArchive" style="margin-bottom:14px"></div>
         <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">
           Cargá resultados con fecha para construir curvas de tendencia frente a tus metas terapéuticas:
         </div>
@@ -2596,7 +2681,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.7.0';
+const APP_VERSION  = '5.8.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -4531,7 +4616,7 @@ async function doctorVerifyOrder(orderId) {
     syncNativeAlarms();
     renderAll();
     sendDoctorAlertDirect('Estudio verificado ✓', `El Dr. Felipe Melgarejo verificó "${o.title}". Tu recordatorio diario quedó desactivado.`, '');
-    showToast('✅ Estudio verificado y alarma desactivada');
+    showToast('✅ Confirmado y archivado en tu sección de Laboratorios');
   } catch (e) {
     showToast('Error al verificar estudio');
   }
@@ -4613,24 +4698,184 @@ async function toggleOrderDailyReminder(orderId, enable) {
   }
 }
 
-let pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
+let pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '', rawFile: null, fileSize: 0, nativeStoragePath: '', scanPages: [] };
+
+function resetPendingStudyUpload(orderId) {
+  pendingStudyUpload = {
+    orderId: orderId || '',
+    fileName: '',
+    mimeType: '',
+    dataUrl: '',
+    rawFile: null,
+    fileSize: 0,
+    nativeStoragePath: '',
+    scanPages: []
+  };
+}
+
+function dataUrlToUint8Array(dataUrl) {
+  const commaIdx = dataUrl.indexOf(',');
+  const b64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+  const binStr = atob(b64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+  return bytes;
+}
+
+function getJpegInfo(bytes, fallbackW, fallbackH) {
+  let w = fallbackW || 1000;
+  let h = fallbackH || 1400;
+  let components = 3;
+  if (bytes && bytes.length > 4 && bytes[0] === 0xFF && bytes[1] === 0xD8) {
+    let offset = 2;
+    while (offset + 8 < bytes.length) {
+      if (bytes[offset] !== 0xFF) break;
+      const marker = bytes[offset + 1];
+      offset += 2;
+      if (marker === 0xD8 || marker === 0xD9 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+      const segLen = (bytes[offset] << 8) | bytes[offset + 1];
+      if (segLen < 2) break;
+      if (marker === 0xC0 || marker === 0xC1 || marker === 0xC2 || marker === 0xC3) {
+        h = (bytes[offset + 3] << 8) | bytes[offset + 4];
+        w = (bytes[offset + 5] << 8) | bytes[offset + 6];
+        components = bytes[offset + 7] || 3;
+        break;
+      }
+      offset += segLen;
+    }
+  }
+  return { width: w, height: h, components };
+}
+
+function buildMultiPagePdfBlobFromJpegs(pages) {
+  const enc = new TextEncoder();
+  const parts = [];
+  let bytePos = 0;
+  const pushBytes = (u8) => { parts.push(u8); bytePos += u8.length; };
+  const pushStr = (s) => pushBytes(enc.encode(s));
+
+  const count = pages.length;
+  const totalObjs = 2 + count * 3;
+  const offsets = new Array(totalObjs + 1).fill(0);
+
+  // PDF 1.4 header + binary marker
+  pushBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+  // Obj 1: Catalog
+  offsets[1] = bytePos;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  // Obj 2: Pages
+  const kids = [];
+  for (let i = 0; i < count; i++) kids.push(`${3 + i * 3} 0 R`);
+  offsets[2] = bytePos;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${count} >>\nendobj\n`);
+
+  for (let i = 0; i < count; i++) {
+    const p = pages[i];
+    const jpgBytes = p.bytes ? p.bytes : dataUrlToUint8Array(p.dataUrl);
+    const info = getJpegInfo(jpgBytes, p.width, p.height);
+    const isLandscape = info.width > info.height;
+    const maxW = isLandscape ? 841.89 : 595.28;
+    const maxH = isLandscape ? 595.28 : 841.89;
+    const sc = Math.min(maxW / info.width, maxH / info.height);
+    const pw = Math.round(info.width * sc * 100) / 100;
+    const ph = Math.round(info.height * sc * 100) / 100;
+    const colorSpace = info.components === 1 ? '/DeviceGray' : '/DeviceRGB';
+
+    const pageId = 3 + i * 3;
+    const imgId = pageId + 1;
+    const contentId = pageId + 2;
+
+    offsets[pageId] = bytePos;
+    pushStr(
+      `${pageId} 0 obj\n` +
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] ` +
+      `/Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`
+    );
+
+    offsets[imgId] = bytePos;
+    pushStr(
+      `${imgId} 0 obj\n` +
+      `<< /Type /XObject /Subtype /Image /Width ${info.width} /Height ${info.height} ` +
+      `/ColorSpace ${colorSpace} /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`
+    );
+    pushBytes(jpgBytes);
+    pushStr('\nendstream\nendobj\n');
+
+    const cmd = `q\n${pw} 0 0 ${ph} 0 0 cm\n/Im0 Do\nQ\n`;
+    const cmdBytes = enc.encode(cmd);
+    offsets[contentId] = bytePos;
+    pushStr(`${contentId} 0 obj\n<< /Length ${cmdBytes.length} >>\nstream\n`);
+    pushBytes(cmdBytes);
+    pushStr('endstream\nendobj\n');
+  }
+
+  const xrefOffset = bytePos;
+  pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+  for (let id = 1; id <= totalObjs; id++) {
+    pushStr(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+function enhanceDocumentScanDataUrl(rawDataUrl) {
+  return new Promise((resolve) => {
+    if (!rawDataUrl || typeof Image === 'undefined' || typeof document === 'undefined') {
+      resolve({ dataUrl: rawDataUrl || '', width: 1000, height: 1400, sizeBytes: rawDataUrl ? Math.round((rawDataUrl.length * 3) / 4) : 0 });
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxDim = 1240;
+        let w = img.width || 1000;
+        let h = img.height || 1400;
+        if (w > maxDim || h > maxDim) {
+          const sc = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * sc));
+          h = Math.max(1, Math.round(h * sc));
+        }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        try { ctx.filter = 'contrast(1.16) brightness(1.04)'; } catch (e) {}
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = c.toDataURL('image/jpeg', 0.68);
+        const sizeBytes = Math.round(((compressed.split(',')[1] || '').length * 3) / 4);
+        resolve({ dataUrl: compressed, width: w, height: h, sizeBytes });
+      } catch (e) {
+        resolve({ dataUrl: rawDataUrl, width: img.width || 1000, height: img.height || 1400, sizeBytes: Math.round((rawDataUrl.length * 3) / 4) });
+      }
+    };
+    img.onerror = () => {
+      resolve({ dataUrl: rawDataUrl, width: 1000, height: 1400, sizeBytes: Math.round((rawDataUrl.length * 3) / 4) });
+    };
+    img.src = rawDataUrl;
+  });
+}
 
 function openStudyUploadModal(orderId, requireForDone) {
   const o = clinicalOrders.find(x => x.order_id === orderId);
   if (!o) return;
-  pendingStudyUpload = { orderId, fileName: '', mimeType: '', dataUrl: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
+  resetPendingStudyUpload(orderId);
   const offerMarkDone = !isDoctorUnlocked() && !o.patient_done_at && !o.doctor_verified;
   openModal(`
-    <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:900">${requireForDone ? '📎 Subí tu resultado para confirmar' : '📎 Subir resultado de estudio'}</h3>
+    <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:900">${requireForDone ? '📎 Escaneá o subí tu resultado' : '📎 Escáner y carga de estudio'}</h3>
     <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:10px">
       Estudio: <strong>${escapeHtml(o.title)}</strong>.<br/>
       ${requireForDone
-        ? 'Para confirmar que ya te lo realizaste y pausar el aviso diario, subí ahora la <strong>foto o PDF del resultado</strong> (hasta 25 MB). Si cerrás sin subirlo, el recordatorio seguirá activo.'
-        : 'Podés sacar una foto clara o elegir una foto / PDF de hasta <strong>25 MB</strong> (almacenamiento privado encriptado).'}
+        ? 'Podés <strong>escanear varias hojas seguidas en modo liviano</strong> (se unen automáticamente en <strong>1 solo PDF compacto</strong>) o subir un PDF/foto existente para pausar el aviso diario.'
+        : 'Escaneá <strong>1 o varias hojas</strong> (compresión inteligente de bajo espacio → 1 PDF único) o elegí un PDF/foto existente de hasta <strong>25 MB</strong>.'}
     </div>
     <div style="display:flex;gap:8px;margin-bottom:8px">
-      <button type="button" class="btn-secondary" style="flex:1" onclick="triggerStudyCamera()">📸 Sacar foto</button>
-      <button type="button" class="btn-secondary" style="flex:1" onclick="triggerStudyFilePicker()">📄 Elegir Foto o PDF</button>
+      <button type="button" class="btn-primary" style="flex:1.15;min-height:42px;font-size:0.82rem" onclick="triggerStudyCamera()">📸 Escanear hoja</button>
+      <button type="button" class="btn-secondary" style="flex:1;min-height:42px;font-size:0.82rem" onclick="triggerStudyFilePicker()">📄 Elegir Foto / PDF</button>
     </div>
     <div id="studyUploadPreviewSlot"></div>
     <label style="font-size:0.78rem;font-weight:800;display:block;margin:8px 0 4px">Nota breve (opcional)</label>
@@ -4642,7 +4887,7 @@ function openStudyUploadModal(orderId, requireForDone) {
       </label>
     ` : ''}
     <div style="display:flex;gap:10px">
-      <button class="btn-secondary" style="flex:1" onclick="pendingStudyUpload={orderId:'',fileName:'',mimeType:'',dataUrl:'',rawFile:null,fileSize:0,nativeStoragePath:''}; closeModal()">Cancelar</button>
+      <button class="btn-secondary" style="flex:1" onclick="resetPendingStudyUpload(''); closeModal()">Cancelar</button>
       <button class="btn-primary" id="btnSaveStudyUpload" style="flex:1.3" onclick="saveStudyUpload()">✓ Subir y confirmar</button>
     </div>
   `);
@@ -4690,55 +4935,73 @@ function triggerStudyFilePicker() {
 }
 
 function handleWebStudyFile(input) {
-  const file = input.files && input.files[0];
+  const files = Array.from(input.files || []);
   input.value = '';
-  if (!file) return;
-  const isPdf = (file.type && file.type.toLowerCase().includes('pdf')) || file.name.toLowerCase().endsWith('.pdf');
-  if (isPdf) {
-    if (file.size > 26214400) {
+  if (!files.length) return;
+  const pdfFile = files.find(f => (f.type && f.type.toLowerCase().includes('pdf')) || f.name.toLowerCase().endsWith('.pdf'));
+  if (pdfFile) {
+    if (pdfFile.size > 26214400) {
       showToast('El PDF supera 25 MB; dividilo en dos partes para subirlo');
       return;
     }
-    pendingStudyUpload.fileName = file.name;
+    pendingStudyUpload.scanPages = [];
+    pendingStudyUpload.fileName = pdfFile.name;
     pendingStudyUpload.mimeType = 'application/pdf';
-    pendingStudyUpload.rawFile = file;
-    pendingStudyUpload.fileSize = file.size;
+    pendingStudyUpload.rawFile = pdfFile;
+    pendingStudyUpload.fileSize = pdfFile.size;
     pendingStudyUpload.dataUrl = '';
     pendingStudyUpload.nativeStoragePath = '';
     renderStudyUploadPreview();
-  } else {
+    return;
+  }
+  // One or more images -> append each as an enhanced low-storage scanned page!
+  const imgFiles = files.filter(f => !f.type || f.type.startsWith('image/'));
+  imgFiles.forEach(file => {
     if (file.size > 26214400) {
-      showToast('La imagen supera 25 MB');
+      showToast('Una imagen supera 25 MB');
       return;
     }
     const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const maxDim = 1600;
-        let w = img.width, h = img.height;
-        if (w > maxDim || h > maxDim) {
-          const sc = Math.min(maxDim / w, maxDim / h);
-          w = Math.round(w * sc); h = Math.round(h * sc);
-        }
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
-        const dataUrl = c.toDataURL('image/jpeg', 0.86);
-        pendingStudyUpload.rawFile = null;
-        pendingStudyUpload.nativeStoragePath = '';
-        pendingStudyUpload.fileSize = Math.round((dataUrl.length * 3) / 4);
-        window.onNativeStudyFile(file.name || `Estudio_${Date.now()}.jpg`, 'image/jpeg', dataUrl);
-      };
-      img.src = ev.target.result;
+    reader.onload = async (ev) => {
+      await appendScannedStudyPage(ev.target.result, file.name);
     };
     reader.readAsDataURL(file);
+  });
+}
+
+async function appendScannedStudyPage(rawDataUrl, fileName) {
+  if (!rawDataUrl) return;
+  const page = await enhanceDocumentScanDataUrl(rawDataUrl);
+  pendingStudyUpload.rawFile = null;
+  pendingStudyUpload.nativeStoragePath = '';
+  pendingStudyUpload.dataUrl = '';
+  pendingStudyUpload.scanPages = pendingStudyUpload.scanPages || [];
+  pendingStudyUpload.scanPages.push(page);
+  const n = pendingStudyUpload.scanPages.length;
+  const totalBytes = pendingStudyUpload.scanPages.reduce((acc, p) => acc + (p.sizeBytes || 0), 0);
+  pendingStudyUpload.fileSize = totalBytes;
+  if (n >= 2) {
+    pendingStudyUpload.fileName = `Laboratorio_${n}_hojas_${getTodayKey()}.pdf`;
+    pendingStudyUpload.mimeType = 'application/pdf';
+  } else {
+    pendingStudyUpload.fileName = (fileName && /\.(jpe?g|png|webp)$/i.test(fileName))
+      ? fileName.replace(/\.(png|webp)$/i, '.jpg')
+      : `Laboratorio_Hoja1_${getTodayKey()}.jpg`;
+    pendingStudyUpload.mimeType = 'image/jpeg';
   }
+  renderStudyUploadPreview();
+  showToast(n === 1 ? '✓ Hoja 1 escaneada (modo liviano)' : `✓ Hoja ${n} agregada (se unirán en 1 solo PDF liviano)`);
 }
 
 window.onNativeStudyFile = function(fileName, mimeType, dataUrl) {
+  const isImg = !mimeType || String(mimeType).toLowerCase().startsWith('image/');
+  if (isImg && dataUrl) {
+    appendScannedStudyPage(dataUrl, fileName);
+    return;
+  }
+  pendingStudyUpload.scanPages = [];
   pendingStudyUpload.fileName = fileName || `Estudio_${Date.now()}`;
-  pendingStudyUpload.mimeType = mimeType || 'image/jpeg';
+  pendingStudyUpload.mimeType = mimeType || 'application/pdf';
   pendingStudyUpload.dataUrl = dataUrl || '';
   pendingStudyUpload.rawFile = null;
   pendingStudyUpload.nativeStoragePath = '';
@@ -4747,6 +5010,7 @@ window.onNativeStudyFile = function(fileName, mimeType, dataUrl) {
 };
 
 window.onNativeStorageUploaded = function(storagePath, fileName, mimeType, fileSize) {
+  pendingStudyUpload.scanPages = [];
   pendingStudyUpload.nativeStoragePath = storagePath || '';
   pendingStudyUpload.fileName = fileName || `Estudio_${Date.now()}`;
   pendingStudyUpload.mimeType = mimeType || 'application/pdf';
@@ -4754,12 +5018,62 @@ window.onNativeStorageUploaded = function(storagePath, fileName, mimeType, fileS
   pendingStudyUpload.dataUrl = '';
   pendingStudyUpload.rawFile = null;
   renderStudyUploadPreview();
-  showToast('✓ Archivo cargado en nube privada (tocá Subir resultado para confirmar)');
+  showToast('✓ Archivo cargado en nube privada (tocá Subir y confirmar)');
 };
+
+function removePendingScanPage(idx) {
+  if (!pendingStudyUpload.scanPages || idx < 0 || idx >= pendingStudyUpload.scanPages.length) return;
+  pendingStudyUpload.scanPages.splice(idx, 1);
+  const n = pendingStudyUpload.scanPages.length;
+  const totalBytes = pendingStudyUpload.scanPages.reduce((acc, p) => acc + (p.sizeBytes || 0), 0);
+  pendingStudyUpload.fileSize = totalBytes;
+  if (n >= 2) {
+    pendingStudyUpload.fileName = `Laboratorio_${n}_hojas_${getTodayKey()}.pdf`;
+    pendingStudyUpload.mimeType = 'application/pdf';
+  } else if (n === 1) {
+    pendingStudyUpload.fileName = `Laboratorio_Hoja1_${getTodayKey()}.jpg`;
+    pendingStudyUpload.mimeType = 'image/jpeg';
+  } else {
+    pendingStudyUpload.fileName = '';
+    pendingStudyUpload.mimeType = '';
+  }
+  renderStudyUploadPreview();
+}
+
+function openPendingScanLightbox(idx) {
+  const p = pendingStudyUpload.scanPages && pendingStudyUpload.scanPages[idx];
+  if (p && p.dataUrl) openLightbox(p.dataUrl, `Vista previa · Hoja ${idx + 1} (${formatBytesShort(p.sizeBytes || 0)})`);
+}
 
 function renderStudyUploadPreview() {
   const slot = document.getElementById('studyUploadPreviewSlot');
   if (!slot) return;
+  const pages = pendingStudyUpload.scanPages || [];
+  if (pages.length > 0) {
+    const totalBytes = pages.reduce((acc, p) => acc + (p.sizeBytes || 0), 0);
+    const summaryTxt = pages.length === 1
+      ? `📄 1 hoja escaneada · ~${formatBytesShort(totalBytes)} (bajo espacio)`
+      : `📚 ${pages.length} hojas escaneadas → 1 PDF liviano (~${formatBytesShort(totalBytes)})`;
+    slot.innerHTML = `
+      <div class="scan-summary-bar">
+        <span>${summaryTxt}</span>
+        <button type="button" class="btn-secondary" style="padding:3px 8px;font-size:0.7rem;color:var(--danger)" onclick="clearPendingStudyUpload()">Limpiar</button>
+      </div>
+      <div class="scan-pages-strip">
+        ${pages.map((p, idx) => `
+          <div class="scan-page-card">
+            <img src="${p.dataUrl}" alt="Hoja ${idx + 1}" onclick="openPendingScanLightbox(${idx})" />
+            <span class="scan-page-badge">Hoja ${idx + 1}</span>
+            <button type="button" class="scan-page-del" title="Quitar hoja" onclick="removePendingScanPage(${idx})">✕</button>
+          </div>
+        `).join('')}
+      </div>
+      <button type="button" class="btn-secondary" style="width:100%;margin-bottom:6px;border:1.5px dashed var(--gold);color:var(--gold);font-weight:900" onclick="triggerStudyCamera()">
+        ➕ Escanear siguiente hoja (Hoja ${pages.length + 1})
+      </button>
+    `;
+    return;
+  }
   if (!pendingStudyUpload.dataUrl && !pendingStudyUpload.rawFile && !pendingStudyUpload.nativeStoragePath) {
     slot.innerHTML = '';
     return;
@@ -4793,6 +5107,7 @@ function clearPendingStudyUpload() {
   pendingStudyUpload.rawFile = null;
   pendingStudyUpload.fileSize = 0;
   pendingStudyUpload.nativeStoragePath = '';
+  pendingStudyUpload.scanPages = [];
   renderStudyUploadPreview();
 }
 
@@ -4842,35 +5157,58 @@ async function hydrateStorageThumbnails() {
   ]);
   if (studyImgs.length) {
     renderPatientOrders();
-    if (isDoctorUnlocked()) renderDoctorOrders();
+    if (isDoctorUnlocked()) {
+      renderDoctorOrders();
+      renderMedico();
+    }
   }
   if (advImgs.length) renderAdverseLists();
 }
 
 async function saveStudyUpload() {
-  const hasPayload = !!(pendingStudyUpload.dataUrl || pendingStudyUpload.rawFile || pendingStudyUpload.nativeStoragePath);
+  const scanPages = pendingStudyUpload.scanPages || [];
+  const hasPayload = !!(scanPages.length > 0 || pendingStudyUpload.dataUrl || pendingStudyUpload.rawFile || pendingStudyUpload.nativeStoragePath);
   if (!pendingStudyUpload.orderId || !hasPayload) {
-    showToast('Primero elegí una foto o archivo PDF del estudio');
+    showToast('Primero escaneá al menos 1 hoja o elegí un PDF/foto del estudio');
     return;
   }
   const btn = document.getElementById('btnSaveStudyUpload');
-  if (btn) { btn.disabled = true; btn.textContent = 'Subiendo...'; }
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = scanPages.length >= 2 ? `Armando PDF (${scanPages.length} hojas)...` : 'Subiendo...';
+  }
 
   const note = (document.getElementById('studyUploadNoteInput')?.value || '').trim();
   const alsoDone = !!(document.getElementById('chkUploadMarkDone') && document.getElementById('chkUploadMarkDone').checked);
   const uploadId = `up_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-  const safeName = (pendingStudyUpload.fileName || `Estudio_${Date.now()}`).replace(/[^a-zA-Z0-9._-]/g, '_');
 
+  let finalMime = pendingStudyUpload.mimeType || 'application/pdf';
+  let finalFileName = pendingStudyUpload.fileName || `Estudio_${Date.now()}`;
   let storagePath = pendingStudyUpload.nativeStoragePath || '';
   let fileDataToStore = '';
   let finalFileSize = pendingStudyUpload.fileSize || 0;
+  let fallbackDataUrl = pendingStudyUpload.dataUrl || '';
 
   try {
     await refreshDoctorTokenIfNeeded();
     if (!storagePath) {
-      const blob = pendingStudyUpload.rawFile
-        ? pendingStudyUpload.rawFile
-        : dataUrlToBlob(pendingStudyUpload.dataUrl, pendingStudyUpload.mimeType);
+      let blob;
+      if (scanPages.length >= 2) {
+        finalMime = 'application/pdf';
+        finalFileName = `Laboratorio_${scanPages.length}_hojas_${getTodayKey()}.pdf`;
+        blob = buildMultiPagePdfBlobFromJpegs(scanPages);
+      } else if (scanPages.length === 1) {
+        finalMime = 'image/jpeg';
+        finalFileName = pendingStudyUpload.fileName || `Laboratorio_Hoja1_${getTodayKey()}.jpg`;
+        fallbackDataUrl = scanPages[0].dataUrl;
+        blob = dataUrlToBlob(scanPages[0].dataUrl, 'image/jpeg');
+      } else if (pendingStudyUpload.rawFile) {
+        blob = pendingStudyUpload.rawFile;
+      } else {
+        blob = dataUrlToBlob(pendingStudyUpload.dataUrl, finalMime);
+      }
+
+      const safeName = finalFileName.replace(/[^a-zA-Z0-9._-]/g, '_');
       finalFileSize = blob.size || finalFileSize;
       const candidatePath = `${PATIENT_KEY}/${uploadId}_${safeName}`;
       const encodedPath = candidatePath.split('/').map(encodeURIComponent).join('/');
@@ -4879,15 +5217,15 @@ async function saveStudyUpload() {
         headers: {
           'apikey': SUPABASE_KEY,
           'Authorization': `Bearer ${authSession.access_token}`,
-          'Content-Type': pendingStudyUpload.mimeType || 'application/octet-stream',
+          'Content-Type': finalMime,
           'x-upsert': 'true'
         },
         body: blob
       });
       if (upResp.ok) {
         storagePath = candidatePath;
-      } else if (pendingStudyUpload.dataUrl && pendingStudyUpload.dataUrl.length < 3500000) {
-        fileDataToStore = pendingStudyUpload.dataUrl;
+      } else if (fallbackDataUrl && fallbackDataUrl.length < 3500000) {
+        fileDataToStore = fallbackDataUrl;
       } else {
         throw new Error('Storage upload failed');
       }
@@ -4897,12 +5235,12 @@ async function saveStudyUpload() {
       patient_key: PATIENT_KEY,
       upload_id: uploadId,
       order_id: pendingStudyUpload.orderId,
-      file_name: pendingStudyUpload.fileName || safeName,
-      mime_type: pendingStudyUpload.mimeType || 'application/pdf',
+      file_name: finalFileName,
+      mime_type: finalMime,
       file_data: fileDataToStore,
       storage_path: storagePath || null,
       file_size: finalFileSize || null,
-      note,
+      note: note || (scanPages.length >= 2 ? `Escaneado en ${scanPages.length} hojas (PDF liviano)` : ''),
       uploaded_at: new Date().toISOString(),
       deleted: false
     };
@@ -4916,7 +5254,8 @@ async function saveStudyUpload() {
     studyUploads.unshift(row);
     const targetOrderId = pendingStudyUpload.orderId;
     const uploadedName = row.file_name;
-    pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
+    const pageCountSaved = scanPages.length;
+    resetPendingStudyUpload('');
     closeModal();
     haptic('success');
     hydrateStorageThumbnails();
@@ -4929,10 +5268,10 @@ async function saveStudyUpload() {
       await patientMarkOrderDone(targetOrderId);
     } else {
       renderAll();
-      showToast('📎 Resultado subido a nube privada');
+      showToast(pageCountSaved >= 2 ? `📚 PDF de ${pageCountSaved} hojas guardado (${formatBytesShort(finalFileSize)})` : '📎 Resultado subido a nube privada');
     }
   } catch (e) {
-    if (btn) { btn.disabled = false; btn.textContent = '✓ Subir resultado'; }
+    if (btn) { btn.disabled = false; btn.textContent = '✓ Subir y confirmar'; }
     showToast('Error al subir el estudio. Verificá tu conexión.');
   }
 }
@@ -5905,6 +6244,50 @@ function buildLabCurvesHtml() {
     }
   });
   return html || `<div style="font-size:0.8rem;color:var(--text-3)">Cargá tu primer control para ver las curvas.</div>`;
+}
+
+function renderDoctorVerifiedLabsArchive() {
+  const el = document.getElementById('doctorVerifiedLabsArchive');
+  if (!el) return;
+  const verified = clinicalOrders
+    .filter(o => o.order_type !== 'rx' && o.doctor_verified && !o.deleted)
+    .sort((a, b) => String(b.doctor_verified_at || b.order_date || '').localeCompare(String(a.doctor_verified_at || a.order_date || '')));
+  if (!verified.length) {
+    el.innerHTML = `
+      <div style="background:var(--surface-2);border:1px dashed var(--border);border-radius:12px;padding:10px 12px;font-size:0.78rem;color:var(--text-3)">
+        📂 <strong>Archivo de Laboratorios Confirmados (0):</strong> cuando confirmes un estudio desde tus Avisos / Radar Clínico, su informe y fotos/PDF escaneados quedarán archivados automáticamente acá.
+      </div>
+    `;
+    return;
+  }
+  const typeLabel = { lab: '🧪 Laboratorio', imaging: '🧲 Imagen', study: '📋 Estudio', indications: '📝 Indicaciones' };
+  el.innerHTML = `
+    <div style="font-size:0.76rem;font-weight:900;color:var(--emerald);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px">
+      📂 Archivo de Laboratorios y Estudios Confirmados (${verified.length})
+    </div>
+    ${verified.map(o => {
+      const verDate = o.doctor_verified_at ? new Date(o.doctor_verified_at).toLocaleDateString('es-PY') : '';
+      const upHtml = renderOrderUploadsHtml(o.order_id);
+      const safeTitleArg = escapeHtml(o.title).replace(/'/g, "\\'");
+      return `
+        <div class="verified-lab-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+            <div style="flex:1;min-width:0">
+              <div style="font-size:0.72rem;font-weight:800;color:var(--gold)">${typeLabel[o.order_type] || '🧪 Estudio'} · Indicado: ${escapeHtml(o.order_date || 'Vigente')}</div>
+              <div style="font-weight:900;font-size:0.92rem;margin-top:1px">${escapeHtml(o.title)}</div>
+            </div>
+            <span class="goal-pill met">✅ Confirmado${verDate ? ' · ' + verDate : ''}</span>
+          </div>
+          ${upHtml || `<div style="font-size:0.75rem;color:var(--text-3);margin-top:6px">Sin archivo adjunto todavía.</div>`}
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+            <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;color:var(--emerald);border-color:var(--emerald);font-weight:800" onclick="openQuickLabEntryModal('${o.order_id}', '${safeTitleArg}')">🧪 Cargar valores a curvas</button>
+            <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="openOfficialOrder('${o.order_id}', true)">📄 Pedido original</button>
+            <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="openStudyUploadModal('${o.order_id}', false)">📸 Agregar hojas/PDF</button>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
 }
 
 function renderLabHistorySection() {
@@ -7752,7 +8135,22 @@ function renderMedico() {
   }
   const studiesToVerify = clinicalOrders.filter(o => o.order_type !== 'rx' && o.patient_done_at && !o.doctor_verified && !o.deleted);
   if (studiesToVerify.length > 0) {
-    alerts.push(`<div class="alert-banner warn">🧪 <strong>Estudio(s) marcados como realizados (pendiente tu verificación):</strong> ${studiesToVerify.map(s => escapeHtml(s.title)).join(', ')}. Revisá los adjuntos abajo para verificar o reactivar la alarma diaria.</div>`);
+    studiesToVerify.forEach(s => {
+      const doneDate = s.patient_done_at ? new Date(s.patient_done_at).toLocaleDateString('es-PY') : '';
+      const upHtml = renderOrderUploadsHtml(s.order_id);
+      alerts.push(`
+        <div class="radar-study-card">
+          <div style="font-size:0.74rem;font-weight:900;color:var(--warn);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px">🧪 Laboratorio / Estudio realizado · Pendiente tu confirmación</div>
+          <div style="font-weight:900;font-size:0.95rem">${escapeHtml(s.title)}</div>
+          <div style="font-size:0.76rem;color:var(--text-2);margin-top:2px">Marcado por el paciente${doneDate ? ' el ' + doneDate : ''}. Revisá la imagen o PDF adjunto y confirmalo para archivarlo en tu sección de Laboratorios.</div>
+          ${upHtml || `<div style="font-size:0.76rem;color:var(--danger);font-weight:700;margin-top:6px">⚠️ Todavía no tiene imagen ni PDF adjunto.</div>`}
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:9px">
+            <button class="btn-block-complete" style="min-height:36px;padding:0 12px;width:auto;font-size:0.76rem" onclick="doctorVerifyOrder('${s.order_id}')">✅ Confirmar y archivar en Laboratorios</button>
+            <button class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;border-color:#F59E0B;color:#B45309;font-weight:800" onclick="openReactivateAlarmModal('${s.order_id}')">🔔 Reactivar alarma</button>
+          </div>
+        </div>
+      `);
+    });
   }
   const unreviewedAdv = adverseReports.filter(r => !r.doctor_reviewed).length;
   if (unreviewedAdv > 0) {
@@ -7809,6 +8207,9 @@ function renderMedico() {
 
   // Pending Studies Checklist
   document.getElementById('pendingStudiesList').innerHTML = renderStudiesHtml();
+
+  // Doctor Verified Labs Archive (confirmed studies with their scanned PDFs / images)
+  renderDoctorVerifiedLabsArchive();
 
   // Block breakdown
   document.getElementById('blockBreakdownBox').innerHTML = BLOCKS.filter(b => s7.byBlock[b.id].expected > 0).map(b => {
