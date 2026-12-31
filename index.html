@@ -1036,6 +1036,90 @@
     border-color: var(--gold);
     background: rgba(212, 175, 106, 0.08);
   }
+  .evol-item {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 9px;
+  }
+  .evol-item.shared {
+    border-color: var(--emerald-border);
+  }
+  .tut-progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .tut-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--emerald));
+    border-radius: 999px;
+    transition: width 0.28s ease;
+  }
+  .tut-topic-row {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .tut-topic-row::-webkit-scrollbar { display: none; }
+  .tut-topic-pill {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tut-topic-pill.active {
+    background: var(--obsidian);
+    color: var(--gold-bright);
+    border-color: var(--gold);
+  }
+  .tut-mock {
+    background: linear-gradient(135deg, rgba(13,21,28,0.95), rgba(24,43,58,0.95));
+    color: #F8FAFC;
+    border: 1px solid rgba(212,175,106,0.45);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin: 8px 0;
+    font-size: 0.78rem;
+    animation: tutFadeIn 0.24s ease;
+  }
+  .tut-mock-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .tut-mock-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.71rem;
+    font-weight: 800;
+    background: rgba(255,255,255,0.12);
+    color: #FFF;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .tut-mock-chip.ok { background: rgba(20,134,101,0.35); border-color: #34D399; color: #D1FAE5; }
+  .tut-mock-chip.gold { background: rgba(212,175,106,0.28); border-color: var(--gold-bright); color: #FEF3C7; }
+  .tut-mock-chip.warn { background: rgba(245,158,11,0.28); border-color: #F59E0B; color: #FEF3C7; }
+  @keyframes tutFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   .stock-row {
     display: flex;
     align-items: center;
@@ -1452,9 +1536,10 @@
         </div>
       </div>
       <div class="header-btns">
-        <button class="icon-btn" id="btnHelp" onclick="openDualTutorial('patient', 0)" title="Tutorial de uso">?</button>
+        <button class="icon-btn" id="btnHelp" onclick="openDualTutorial(isDoctorUnlocked() ? 'doctor' : 'patient', 0)" title="Tutorial interactivo">?</button>
         <button class="icon-btn" id="btnFont" onclick="toggleLargeText()" title="Texto grande">A+</button>
         <button class="icon-btn" id="btnDark" onclick="toggleDarkMode()" title="Modo oscuro">🌙</button>
+        <button class="icon-btn" id="btnSwitchAccount" onclick="confirmSignOut()" title="Cambiar usuario / Cerrar sesión">🚪</button>
       </div>
     </div>
     <div class="header-meta">
@@ -1476,7 +1561,6 @@
       <div id="doctorAlertsBannerContainer"></div>
       <div id="studyRemindersBannerContainer"></div>
       <div id="nextControlBannerContainer"></div>
-      <div id="lowStockBannerContainer"></div>
       <div id="heroContainer"></div>
 
       <!-- HYDRATION 2.5L DAILY GOAL (TIRZEPATIDA + ANTI-HIPOTENSIÓN) -->
@@ -1570,6 +1654,7 @@
         <input type="file" id="webAdvGalInput" accept="image/*" style="display:none" onchange="handleWebAdverseFile(this)" />
         <input type="file" id="webStudyCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleWebStudyFile(this)" />
         <input type="file" id="webStudyFileInput" accept="image/*,application/pdf" style="display:none" onchange="handleWebStudyFile(this)" />
+        <input type="file" id="webEvolFileInput" accept="application/pdf,.doc,.docx,.txt,image/*" style="display:none" onchange="handleWebEvolFile(this)" />
         <div id="patientAdverseList" style="margin-top:12px"></div>
       </div>
 
@@ -1695,12 +1780,9 @@
         <div id="patientOfficialOrdersList"></div>
       </div>
 
-      <div class="card">
-        <h3 class="card-title">📦 Stock y Reposición de Medicación</h3>
-        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
-          Controlá cuántas dosis te quedan. Se descuenta automáticamente al marcar cada toma y te avisa cuando quedan ≤ 7 días.
-        </div>
-        <div id="patientStockList"></div>
+      <div class="card" id="patientSharedEvolutionsCard" style="display:none">
+        <h3 class="card-title">📁 Informes de Consulta Compartidos</h3>
+        <div id="patientSharedEvolutionsList"></div>
       </div>
 
       <div class="card">
@@ -1830,6 +1912,18 @@
       <div class="card">
         <h3 class="card-title">🧠 Radar Clínico Automático</h3>
         <div id="clinicalRadarBox"></div>
+      </div>
+
+      <!-- CLINICAL CONSULTATION EVOLUTIONS ARCHIVE (FULL PDF / DOCX / IMAGES UP TO 50 MB PER FILE) -->
+      <div class="card" style="border-color:var(--gold)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <h3 class="card-title" style="margin:0">📁 Historia Clínica · Evoluciones de Consulta</h3>
+          <button class="btn-primary" style="width:auto;min-height:34px;padding:0 12px;font-size:0.76rem" onclick="openEvolutionModal(null)">+ Subir evolución</button>
+        </div>
+        <div style="font-size:0.76rem;color:var(--text-3);margin-bottom:9px">
+          Subí tus evoluciones clínicas completas de cada consulta (<strong>PDF, Word o Foto hasta 50 MB por archivo</strong>). Por defecto quedan <strong>🔒 privadas solo para vos</strong>, con opción de compartir copia con el paciente.
+        </div>
+        <div id="doctorEvolutionsList"></div>
       </div>
 
       <!-- PRIVATE DOCTOR-ONLY NOTES (STRICT RLS: INVISIBLE TO PATIENT) -->
@@ -2079,7 +2173,10 @@
         <button class="tut-mode-btn active" id="tModePatient" onclick="openDualTutorial('patient', 0)">👤 Guía Paciente</button>
         <button class="tut-mode-btn" id="tModeDoctor" onclick="openDualTutorial('doctor', 0)">🩺 Guía Médico</button>
       </div>
+      <div class="tut-progress-track"><div class="tut-progress-fill" id="tutProgressFill" style="width:15%"></div></div>
+      <div class="tut-topic-row" id="tutTopicRow"></div>
       <div class="tut-body" id="tutBody"></div>
+      <div id="tutActionWrap" style="margin:8px 0 4px"></div>
       <div class="tut-dots" id="tutDots"></div>
       <div style="display:flex;gap:10px">
         <button class="btn-secondary" id="tutPrevBtn" style="flex:0.8" onclick="stepDualTutorial(-1)">← Anterior</button>
@@ -2099,11 +2196,12 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.0.0';
+const APP_VERSION  = '5.1.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
 const STORAGE_BUCKET = 'study-results';
+const EVOL_BUCKET = 'clinical-evolutions';
 const VAPID_PUBLIC_KEY = 'BNwPFHWbsNIXYvZla7rai9zEOKGZenNE6RnH3LwsyQFF-9QWMI_yTnPwEsSOz4JwtIE0eAQ7cc0A_gLkKrK5qas';
 const KEY_STORAGE  = 'vip_chronomed_patient_key';
 const AUTH_STORAGE = 'vip_auth_session_v4';
@@ -2150,7 +2248,7 @@ let clinicalOrders = [];
 let studyUploads = [];
 let labHistory = [];
 let doctorPrivateNotes = [];
-let medStock = {};
+let clinicalEvolutions = [];
 let signedUrlCache = {};
 let doctorBranding = { letterhead_b64: '', signature_b64: '' };
 let currentOpenDocTitle = 'Documento_ChronoMed_VIP';
@@ -2526,7 +2624,7 @@ async function pullCloud(isManual) {
   if (!authSession || !authSession.access_token || !PATIENT_KEY || typeof fetch !== 'function' || syncInFlight) return;
   syncInFlight = true;
   try {
-    const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf, rOrders, rUploads, rLabs, rStock, rPriv] = await Promise.all([
+    const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf, rOrders, rUploads, rLabs, rEvols, rPriv] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=day_key,med_id,block_id,status,time_str,taken_at,reason,updated_at&order=updated_at.asc`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&order=day_key.desc&limit=30`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=taken_at.desc&limit=20`, { headers: sbHeaders() }),
@@ -2537,13 +2635,13 @@ async function pullCloud(isManual) {
       fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=order_type.asc,order_id.asc`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=uploaded_at.desc&limit=40`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_lab_results?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=lab_date.desc,created_at.desc&limit=30`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_med_stock?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_evolutions?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=consult_date.desc,created_at.desc&limit=40`, { headers: sbHeaders() }),
       isDoctorUnlocked()
         ? fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_private_notes?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=pinned.desc,created_at.desc&limit=30`, { headers: doctorHeaders() })
         : Promise.resolve({ ok: false })
     ]);
     if (!rLogs.ok) throw new Error('Sync fail');
-    const [logs, chks, injs, notes, alerts, advs, profs, orders, uploads, labsRows, stockRows, privRows] = await Promise.all([
+    const [logs, chks, injs, notes, alerts, advs, profs, orders, uploads, labsRows, evolRows, privRows] = await Promise.all([
       rLogs.json(), rChk.json(), rInj.json(), rNotes.json(),
       rAlerts.ok ? rAlerts.json() : [],
       rAdv.ok ? rAdv.json() : [],
@@ -2551,7 +2649,7 @@ async function pullCloud(isManual) {
       rOrders.ok ? rOrders.json() : [],
       rUploads.ok ? rUploads.json() : [],
       rLabs.ok ? rLabs.json() : [],
-      rStock.ok ? rStock.json() : [],
+      rEvols.ok ? rEvols.json() : [],
       rPriv.ok ? rPriv.json() : []
     ]);
     const pendingKeys = new Set((state.syncQueue || []).map(q => `${q.table}|${q.localKey}`));
@@ -2587,19 +2685,10 @@ async function pullCloud(isManual) {
       }
     }
 
-    if (Array.isArray(stockRows)) {
-      const nextStock = {};
-      stockRows.forEach(s => {
-        nextStock[s.med_id] = {
-          remaining_doses: Number(s.remaining_doses) || 0,
-          pack_size: Number(s.pack_size) || 30,
-          alert_days: Number(s.alert_days) || 7
-        };
-      });
-      if (JSON.stringify(nextStock) !== JSON.stringify(medStock)) {
-        medStock = nextStock;
-        changed = true;
-      }
+    if (Array.isArray(evolRows)) {
+      const prevEv = JSON.stringify(clinicalEvolutions);
+      clinicalEvolutions = evolRows;
+      if (JSON.stringify(clinicalEvolutions) !== prevEv) changed = true;
     }
 
     if (isDoctorUnlocked() && Array.isArray(privRows)) {
@@ -2740,7 +2829,6 @@ function toggleMed(medId) {
     enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${medId}`, {
       day_key: today, med_id: medId, block_id: med.block, status: 'undone', time_str: '', taken_at: 0, reason: null
     });
-    adjustMedStock(medId, 1);
     haptic('light');
   } else {
     const now = new Date();
@@ -2749,7 +2837,6 @@ function toggleMed(medId) {
     enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${medId}`, {
       day_key: today, med_id: medId, block_id: med.block, status: 'taken', time_str: rec.timeStr, taken_at: rec.takenAt, reason: null
     });
-    adjustMedStock(medId, -1);
     haptic('success');
   }
   saveState();
@@ -2770,7 +2857,6 @@ function completeBlock(blockId) {
       enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${m.id}`, {
         day_key: today, med_id: m.id, block_id: m.block, status: 'taken', time_str: ts, taken_at: now.getTime(), reason: null
       });
-      adjustMedStock(m.id, -1);
       count++;
     }
   });
@@ -2858,7 +2944,6 @@ function saveWeeklyInjection() {
   };
   state.injections.unshift(rec);
   enqueueSync('vip_weekly_injections', 'patient_key,injection_id', rec.injection_id, rec);
-  adjustMedStock('weekly_inj', -1);
   document.getElementById('injNoteInput').value = '';
   haptic('success');
   saveState();
@@ -3080,7 +3165,7 @@ function renderStudiesHtml() {
 
 function renderEstudios() {
   renderPatientOrders();
-  renderPatientStockList();
+  renderPatientSharedEvolutions();
   renderPatientLabTrends();
   updatePushUiStatus();
   const el = document.getElementById('patientStudiesList');
@@ -4186,7 +4271,7 @@ async function submitUnifiedLogin() {
     studyUploads = [];
     labHistory = [];
     doctorPrivateNotes = [];
-    medStock = {};
+    clinicalEvolutions = [];
     signedUrlCache = {};
     doctorAlerts = [];
     adverseReports = [];
@@ -4220,32 +4305,47 @@ async function loginDoctorAuth() {
 }
 
 function confirmSignOut() {
+  const who = (authSession && authSession.email)
+    ? `${authSession.email} (${authSession.role === 'doctor' ? 'Médico' : 'Paciente'})`
+    : 'Sesión actual';
   openModal(`
-    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">🚪 ¿Cerrar sesión en este teléfono?</h3>
-    <div style="font-size:0.86rem;color:var(--text-2);margin-bottom:14px">
-      Todos tus datos siguen guardados en la nube. Cerrar sesión permite ingresar con otro usuario o proteger el acceso si otra persona usará el teléfono.
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">🚪 Cambiar de usuario / Cerrar sesión</h3>
+    <div style="font-size:0.84rem;color:var(--text-2);margin-bottom:8px">
+      Cuenta conectada: <strong>${escapeHtml(who)}</strong>
+    </div>
+    <div style="font-size:0.82rem;color:var(--text-3);margin-bottom:14px">
+      Al cerrar sesión volverás a la pantalla de inicio de sesión para entrar con tu cuenta médica o con otro usuario VIP. Tus datos siguen guardados en la nube.
     </div>
     <div style="display:flex;gap:10px">
       <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
-      <button class="btn-primary" style="flex:1;background:var(--danger);color:#FFF;border:none" onclick="closeModal(); signOutNow()">Cerrar sesión</button>
+      <button class="btn-primary" style="flex:1.2;background:var(--danger);color:#FFF;border:none" onclick="closeModal(); signOutNow()">🔄 Cerrar sesión</button>
     </div>
   `);
 }
 
 function signOutNow() {
+  try { closeModal(); } catch (e) {}
+  try { closeDualTutorial(); } catch (e) {}
+  try { closeOfficialDoc(); } catch (e) {}
+  try { closeLightbox(); } catch (e) {}
   authSession = null;
   doctorPatients = [];
   clinicalOrders = [];
   studyUploads = [];
   labHistory = [];
   doctorPrivateNotes = [];
-  medStock = {};
+  clinicalEvolutions = [];
   signedUrlCache = {};
   doctorAlerts = [];
   adverseReports = [];
   try { localStorage.removeItem(AUTH_STORAGE); } catch (e) {}
+  const uIn = document.getElementById('gateUserInput');
+  const pIn = document.getElementById('gatePassInput');
+  if (uIn) uIn.value = '';
+  if (pIn) pIn.value = '';
   applyAuthUiVisibility();
-  showToast('Sesión cerrada');
+  showToast('Sesión cerrada · Ingresá con otro usuario');
+  setTimeout(() => { if (uIn) try { uIn.focus(); } catch (e) {} }, 120);
 }
 
 function lockDoctorMode() {
@@ -4613,7 +4713,7 @@ function switchActivePatient(newKey) {
   studyUploads = [];
   labHistory = [];
   doctorPrivateNotes = [];
-  medStock = {};
+  clinicalEvolutions = [];
   signedUrlCache = {};
   doctorAlerts = [];
   adverseReports = [];
@@ -4769,25 +4869,18 @@ function renderProtocolEditor() {
     cont.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3);padding:8px 0">Esquema vacío. Tocá <strong>+ Agregar molécula</strong> arriba para armarlo.</div>`;
     return;
   }
-  cont.innerHTML = meds.map(m => {
-    const st = medStock[m.id];
-    const stockBadge = st
-      ? `<span style="font-weight:800;color:${st.remaining_doses <= st.alert_days ? 'var(--danger)' : 'var(--emerald)'}"> · 📦 ${st.remaining_doses}d</span>`
-      : '';
-    return `
-      <div class="proto-med-item">
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:800">${escapeHtml(m.name)}</div>
-          <div style="font-size:0.74rem;color:var(--text-3)">${blockNames[m.block] || m.block} · ${escapeHtml(m.dose)} · ${m.type === 'rx' ? 'Fármaco' : 'Suplemento'}${stockBadge}</div>
-        </div>
-        <div style="display:flex;gap:4px;flex-shrink:0">
-          <button class="btn-secondary" style="padding:5px 7px;font-size:0.72rem" title="Stock" onclick="openStockModal('${m.id}', '${escapeHtml(m.name).replace(/'/g, "\\'")}', false)">📦</button>
-          <button class="btn-secondary" style="padding:5px 8px;font-size:0.73rem" onclick="openProtocolMedModal('${m.id}')">✏️</button>
-          <button class="btn-secondary" style="padding:5px 8px;font-size:0.73rem;color:var(--danger)" onclick="removeProtocolMed('${m.id}')">✕</button>
-        </div>
+  cont.innerHTML = meds.map(m => `
+    <div class="proto-med-item">
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:800">${escapeHtml(m.name)}</div>
+        <div style="font-size:0.74rem;color:var(--text-3)">${blockNames[m.block] || m.block} · ${escapeHtml(m.dose)} · ${m.type === 'rx' ? 'Fármaco' : 'Suplemento'}</div>
       </div>
-    `;
-  }).join('');
+      <div style="display:flex;gap:5px;flex-shrink:0">
+        <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="openProtocolMedModal('${m.id}')">✏️ Editar</button>
+        <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;color:var(--danger)" onclick="removeProtocolMed('${m.id}')">Quitar</button>
+      </div>
+    </div>
+  `).join('');
 }
 
 function openProtocolMedModal(editMedId) {
@@ -5349,8 +5442,14 @@ function renderAdverseLists() {
   if (dEl) dEl.innerHTML = htmlFor(true);
 }
 
-function openLightbox(reportId) {
-  const r = adverseReports.find(x => x.report_id === reportId);
+function openLightbox(srcOrId, customCaption) {
+  if (typeof srcOrId === 'string' && (srcOrId.startsWith('data:') || srcOrId.startsWith('http'))) {
+    document.getElementById('lightboxImg').src = srcOrId;
+    document.getElementById('lightboxCaption').textContent = customCaption || 'Imagen clínica';
+    document.getElementById('photoLightbox').classList.add('open');
+    return;
+  }
+  const r = adverseReports.find(x => x.report_id === srcOrId);
   if (!r || !r.photo_data) return;
   document.getElementById('lightboxImg').src = r.photo_data;
   document.getElementById('lightboxCaption').textContent = `${formatHumanDate(r.day_key)} · ${r.time_str} — ${r.category}${r.description ? ': ' + r.description : ''}`;
@@ -5359,55 +5458,178 @@ function openLightbox(reportId) {
 function closeLightbox() { document.getElementById('photoLightbox').classList.remove('open'); }
 
 // ============================================================
-// 7C. DUAL INTERACTIVE IN-APP TUTORIAL (PACIENTE + MÉDICO)
+// 7C. DYNAMIC INTERACTIVE DUAL TUTORIAL (PACIENTE + MÉDICO)
 // ============================================================
 
 const DUAL_TUTORIAL = {
   patient: [
     {
-      icon: '⏱️', title: 'Tu Protocolo de Cronoterapia VIP',
-      body: `<div class="tut-box"><strong>1 toque por franja horaria:</strong> en <strong>Crono</strong> tenés tu esquema organizado en Mañana, Almuerzo Liposoluble (a mitad de la comida), Tarde, Cena y Pre-Sueño. Tocá <strong>✓ Completar todo el bloque</strong> o marcá cada cápsula individual.</div>
-             <div class="tut-box">💧 <strong>Hidratación 2,5 L/día:</strong> usá los botones <strong>+250 ml</strong> y <strong>+500 ml</strong> arriba para prevenir mareos/hipotensión con Tirzepatida.</div>`
+      short: 'Inicio', icon: '🔐', title: 'Acceso Privado y Cambio de Cuenta',
+      actionLabel: 'Ir a mi Cronoterapia →', actionTab: 'crono',
+      body: `<div class="tut-box">Ingresás tu usuario y contraseña <strong>una sola vez</strong> y tu sesión queda guardada de forma segura. Nadie más puede ver tu historial.</div>
+             <div class="tut-mock">
+               <div><strong>Barra superior siempre visible:</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip gold">? Tutorial</span>
+                 <span class="tut-mock-chip">A+ Letra grande</span>
+                 <span class="tut-mock-chip">🌙 Modo noche</span>
+                 <span class="tut-mock-chip warn">🚪 Cambiar usuario</span>
+               </div>
+             </div>
+             <div class="tut-box">Tocá <strong>🚪</strong> arriba a la derecha cuando quieras cerrar sesión o cambiar a otro usuario en el mismo teléfono.</div>`
     },
     {
-      icon: '💉', title: 'Tirzepatida Semanal y Rotación',
-      body: `<div class="tut-box">En <strong>Semanal</strong> ves tu día fijo de aplicación y el <strong>sitio subcutáneo sugerido</strong> (Abdomen Der → Izq → Muslo Der → Izq) para rotar automáticamente cada semana y registrar tu peso.</div>`
+      short: 'Crono', icon: '⏱️', title: 'Cronoterapia en 1 Toque + Hidratación',
+      actionLabel: 'Abrir Crono ahora →', actionTab: 'crono',
+      body: `<div class="tut-box">Tus fármacos y suplementos están ordenados por franja horaria (Mañana, Almuerzo Liposoluble, Tarde, Cena y Pre-Sueño) según su momento óptimo de absorción.</div>
+             <div class="tut-mock">
+               <div><strong>Almuerzo · Bloque Liposoluble (12:30–13:30)</strong></div>
+               <div style="opacity:0.82;margin-top:3px">Tomar a mitad del almuerzo para evitar reflujo.</div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip ok">✓ Completar bloque (1 toque)</span>
+                 <span class="tut-mock-chip">💧 +250 ml / +500 ml</span>
+               </div>
+             </div>
+             <div class="tut-box">Si por algún motivo no tomaste una cápsula, tocá <strong>⊘ Omitir</strong> y elegí el motivo para que tu médico lo vea.</div>`
     },
     {
-      icon: '🧬', title: 'Check-in de 10 s y Efectos Adversos con Foto',
-      body: `<div class="tut-box">En <strong>Check-in</strong> cargás en segundos tu APAP (IAH/fuga), Piernas Inquietas (SPI), sueño y tolerancia gástrica.</div>
-             <div class="tut-box">🚨 <strong>Si sentís cualquier molestia o reacción:</strong> tocá <strong>Reportar efecto adverso / molestia</strong> — podés adjuntar una foto (cámara o galería) o quitarla antes de enviar. Le llega al instante al Dr. Melgarejo.</div>`
+      short: 'Semanal', icon: '💉', title: 'Inyectable Semanal y Corrección de Errores',
+      actionLabel: 'Abrir Semanal →', actionTab: 'semanal',
+      body: `<div class="tut-box">En <strong>Semanal</strong> la app te sugiere automáticamente el próximo sitio de aplicación subcutánea (rotando abdomen y muslos) y registra tu peso semanal.</div>
+             <div class="tut-mock">
+               <div><strong>¿Marcaste una aplicación sin querer?</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip ok">📍 Rotación automática</span>
+                 <span class="tut-mock-chip warn">🗑️ Eliminar si hubo error</span>
+               </div>
+             </div>`
     },
     {
-      icon: '📋', title: 'Tus Estudios, Metas y Avisos en Vivo',
-      body: `<div class="tut-box">En <strong>Estudios</strong> tenés tu checklist de laboratorios, imágenes y vacunas (tocá el botón para pasar de <em>Pendiente → Agendado → Realizado</em>).</div>
-             <div class="tut-box">📩 <strong>Ajustes en tiempo real:</strong> cuando tu médico ajuste una dosis o envíe una indicación, aparecerá una tarjeta dorada arriba de <strong>Crono</strong> para que confirmes con un toque.</div>`
+      short: 'Check-in', icon: '🧬', title: 'Check-in, Alcohol Interactivo y Fotos',
+      actionLabel: 'Ir a Check-in →', actionTab: 'checkin',
+      body: `<div class="tut-box">En 10 segundos registrás APAP (IAH/fuga), Piernas Inquietas (SPI), sueño, peso, glucemia y presión arterial. Si tomaste alcohol, podés indicar exactamente <strong>tipo y cantidad de tragos</strong>.</div>
+             <div class="tut-mock">
+               <div><strong>🚨 ¿Sentiste una molestia o reacción?</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip warn">📸 Sacar foto o Galería</span>
+                 <span class="tut-mock-chip">✕ Quitar foto antes de enviar</span>
+               </div>
+             </div>
+             <div class="tut-box">Le llega al instante al Dr. Melgarejo con notificación y podés eliminar reportes erróneos si hace falta.</div>`
     },
     {
-      icon: '✨', title: 'Comodidad y Actualizaciones Automáticas',
-      body: `<div class="tut-box">• Botón <strong>A+</strong> (arriba): agranda letras y botones.<br/>• Botón <strong>🌙</strong> (arriba): modo noche oscuro.<br/>• Botón <strong>?</strong> (arriba): volvé a abrir esta guía cuando quieras.<br/>• La app se actualiza sola en segundo plano tanto en iPhone como en Android.</div>`
+      short: 'Recetas', icon: '💊', title: 'Recetas Oficiales con Reimpresión Controlada',
+      actionLabel: 'Ver mis Recetas →', actionTab: 'estudios',
+      body: `<div class="tut-box">En <strong>📋 Estudios</strong> tenés tu receta firmada con membrete oficial del Dr. Felipe Melgarejo lista para guardar en PDF o imprimir.</div>
+             <div class="tut-mock">
+               <div><strong>Control de seguridad de recetas:</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip ok">🖨️ Emitir Receta Oficial</span>
+                 <span class="tut-mock-chip gold">📩 Pedir autorización de reimpresión</span>
+               </div>
+             </div>
+             <div class="tut-box">Cuando ya la emitiste, con 1 toque le pedís autorización a tu médico para reimprimirla y te avisa apenas la habilita.</div>`
+    },
+    {
+      short: 'Estudios', icon: '📎', title: 'Aviso Diario y Subida de Resultados (25 MB)',
+      actionLabel: 'Abrir Estudios y subir →', actionTab: 'estudios',
+      body: `<div class="tut-box">Cuando el doctor activa un <strong>aviso diario</strong> en un laboratorio o estudio, la app te lo recuerda cada día hasta que confirmes que ya te lo hiciste y él lo verifique.</div>
+             <div class="tut-mock">
+               <div><strong>🔔 Recordatorio Diario · Laboratorio</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip">📄 Ver pedido PDF</span>
+                 <span class="tut-mock-chip gold">📎 Subir Foto/PDF (hasta 25 MB c/u)</span>
+                 <span class="tut-mock-chip ok">✓ Ya me lo hice</span>
+               </div>
+             </div>
+             <div class="tut-box">También podés ver la <strong>cuenta regresiva a tu próximo control</strong> y tus curvas evolutivas de laboratorio.</div>`
+    },
+    {
+      short: 'Push', icon: '📲', title: 'Alarmas, Push en iPhone y Actualizaciones',
+      actionLabel: 'Configurar avisos →', actionTab: 'estudios',
+      body: `<div class="tut-box">• <strong>En iPhone:</strong> abrí el link en Safari → <em>Compartir (↑) → Agregar a pantalla de inicio</em> → luego tocá <strong>📲 Activar Push</strong> en Estudios para recibir avisos del médico en pantalla bloqueada.<br/>• <strong>En Android:</strong> las alarmas exactas y notificaciones ya vienen integradas en la app.<br/>• <strong>Actualizaciones OTA:</strong> la app siempre se actualiza sola al abrirla.</div>`
     }
   ],
   doctor: [
     {
-      icon: '🔐', title: 'Login Médico Real (Supabase Auth JWT)',
-      body: `<div class="tut-box">• Entrá en <strong>🩺 Médico</strong> con tu correo y contraseña médica (protegido a nivel servidor con JWT + RLS — ningún paciente ni tercero puede acceder a tu directorio).<br/>• Podés cambiar tu contraseña cuando quieras con <strong>🔐 Cambiar clave</strong> y cerrar sesión con <strong>🔒</strong>.</div>`
+      short: 'Acceso', icon: '🔐', title: 'Cuenta Médica Multi-Paciente y Cambio Rápido',
+      actionLabel: 'Ir al Panel Médico →', actionTab: 'medico',
+      body: `<div class="tut-box">Tu cuenta médica (protegida por JWT + RLS en servidor) ve <strong>todos tus pacientes VIP</strong> desde la barra superior de chips, mientras cada paciente solo ve sus propios datos.</div>
+             <div class="tut-mock">
+               <div><strong>Tip rápido para probar como paciente y volver a tu cuenta:</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip warn">🚪 Botón Salir arriba a la derecha</span>
+                 <span class="tut-mock-chip gold">➕ Nuevo VIP con usuario propio</span>
+               </div>
+             </div>`
     },
     {
-      icon: '👨‍⚕️', title: 'Multi-Paciente y Editor de Protocolo en Vivo',
-      body: `<div class="tut-box">• Tocá <strong>➕ Nuevo Paciente VIP</strong> y elegí una plantilla clínica (<em>Metabólico+GLP-1, Cardiometabólico, Longevidad/Sueño o En blanco</em>).<br/>• En <strong>💊 Editor de Protocolo</strong> podés sumar/quitar moléculas, ajustar el inyectable semanal y agregar estudios para cada paciente — el cambio llega en segundos con aviso al paciente.</div>`
+      short: 'Protocolo', icon: '💊', title: 'Edición de Dosis en Vivo y Plantillas',
+      actionLabel: 'Abrir Editor de Protocolo →', actionTab: 'medico',
+      body: `<div class="tut-box">Desde <strong>💊 Editor de Protocolo en Vivo</strong> podés tocar <strong>✏️ Editar</strong> en cualquier fármaco o suplemento para cambiar la dosis sin borrar nada, o usar <strong>📋 Plantillas</strong> para cargar un paciente nuevo en 30 segundos.</div>
+             <div class="tut-mock">
+               <div><strong>Sincronización instantánea:</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip ok">✏️ Editar dosis en vivo</span>
+                 <span class="tut-mock-chip gold">📩 Aviso + Push automático al paciente</span>
+               </div>
+             </div>`
     },
     {
-      icon: '📈', title: 'Mapa de Calor 28d y Gráficos Clínicos 30d',
-      body: `<div class="tut-box">En <strong>📈 Evolución Clínica</strong> ves el calendario de adherencia (verde/dorado/rojo para detectar caídas de fin de semana) y curvas de <strong>Peso (−10%)</strong>, <strong>SPI nocturno</strong>, <strong>IAH</strong> y <strong>Fuga del APAP</strong> con sus líneas meta.</div>`
+      short: 'Evoluciones', icon: '📁', title: 'Historia Clínica · Evoluciones Completas (50 MB)',
+      actionLabel: 'Subir una evolución →', actionTab: 'medico',
+      body: `<div class="tut-box">En <strong>📁 Historia Clínica · Evoluciones de Consulta</strong> podés subir el archivo completo de cada consulta (<strong>PDF, Word .docx, TXT o Foto hasta 50 MB por archivo</strong>) junto con la fecha y un resumen.</div>
+             <div class="tut-mock">
+               <div><strong>Control total de privacidad por archivo:</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip gold">🔒 Privada (solo médico por defecto)</span>
+                 <span class="tut-mock-chip ok">👤 Compartir copia con paciente (opcional)</span>
+               </div>
+             </div>`
     },
     {
-      icon: '📢', title: 'Ajustes en Vivo, Confirmación y Fotos',
-      body: `<div class="tut-box">• Cada ajuste o mensaje enviado aparece arriba en la app del paciente y te muestra <strong>✓ Confirmado por paciente (hora)</strong> cuando lo acepta.<br/>• Los reportes de efectos adversos llegan con su foto en alta calidad y alerta en el <strong>Radar Clínico</strong>.</div>`
+      short: 'Estudios', icon: '🧪', title: 'Pedidos Exactos, Verificación y Reactivar Alarma',
+      actionLabel: 'Ver Pedidos y Recetas →', actionTab: 'medico',
+      body: `<div class="tut-box">Tus pedidos y recetas se guardan con tu <strong>texto y motivo exactos</strong> (nunca se autogeneran). Podés activar <strong>🔔 Aviso diario</strong> en cualquier estudio.</div>
+             <div class="tut-mock">
+               <div><strong>Circuito cerrado de verificación:</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip">📄 Revisar Foto/PDF adjunto</span>
+                 <span class="tut-mock-chip ok">✅ Verificar realizado</span>
+                 <span class="tut-mock-chip warn">🔔 Reactivar alarma diaria</span>
+                 <span class="tut-mock-chip gold">🧪 Cargar valores</span>
+               </div>
+             </div>
+             <div class="tut-box">En recetas (RX), controlás cuántas emisiones quedan y autorizás <strong>+1 reimpresión</strong> en 1 toque.</div>`
     },
     {
-      icon: '🚀', title: 'Actualizaciones Automáticas (OTA)',
-      body: `<div class="tut-box">Tanto la <strong>Web/iPhone PWA</strong> como la <strong>App Android (APK)</strong> se actualizan automáticamente desde el servidor HTTPS con soporte offline, sin tener que reinstalar nada en los teléfonos de tus pacientes.</div>`
+      short: 'Labs', icon: '📈', title: 'Curvas de Laboratorios y Radar Clínico',
+      actionLabel: 'Ver Laboratorios →', actionTab: 'medico',
+      body: `<div class="tut-box">Cada control cargado con fecha construye <strong>curvas evolutivas automáticas</strong> (LDL &lt;55, Ferritina &gt;75, HbA1c &lt;5.7, Prolactina &lt;20, Vit D &gt;30, PCR-us, TSH) y dispara alertas clínicas en tiempo real.</div>
+             <div class="tut-mock">
+               <div><strong>Radar Clínico Automático detecta:</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip warn">🚨 Efectos adversos</span>
+                 <span class="tut-mock-chip gold">🧪 Estudios por verificar</span>
+                 <span class="tut-mock-chip">🍷 Alcohol (tipo y cantidad)</span>
+                 <span class="tut-mock-chip">😷 APAP / SPI / Mareos</span>
+               </div>
+             </div>`
+    },
+    {
+      short: 'Informe PDF', icon: '📄', title: 'Resumen Clínico PDF (30 días) con Membrete',
+      actionLabel: 'Generar Informe PDF →', actionTab: 'medico',
+      body: `<div class="tut-box">Con el botón <strong>📄 Informe PDF</strong> generás en 1 segundo un resumen completo de los últimos 30 días con tu <strong>membrete, firma y sello</strong>: adherencia por franja, check-ins, laboratorios, estudios y esquema vigente.</div>`
+    },
+    {
+      short: 'Control', icon: '📅', title: 'Próximo Control y Notas Privadas del Médico',
+      actionLabel: 'Agendar Próximo Control →', actionTab: 'medico',
+      body: `<div class="tut-box">• <strong>📅 Próximo control:</strong> le muestra cuenta regresiva al paciente y le avisa 7 días antes si le faltan estudios.<br/>• <strong>🔒 Notas Privadas del Médico:</strong> espacio encriptado con fijado (📌) para tus evoluciones internas, 100% invisible para el paciente.</div>`
+    },
+    {
+      short: 'Push/OTA', icon: '🚀', title: 'Notificaciones Push Reales y Updates OTA',
+      actionLabel: 'Ir a Ajustes Médicos →', actionTab: 'medico',
+      body: `<div class="tut-box">• Activá <strong>📲 Push</strong> en tu iPhone/Web para enterarte al instante cuando un paciente sube un laboratorio, marca un estudio hecho o reporta una molestia.<br/>• Cada mejora que publicamos llega automáticamente a todos los teléfonos sin reinstalar.</div>`
     }
   ]
 };
@@ -5432,6 +5654,14 @@ function closeDualTutorial() {
   }
 }
 
+function jumpDualTutorial(idx) {
+  const list = DUAL_TUTORIAL[tutMode];
+  if (idx < 0 || idx >= list.length) return;
+  tutIdx = idx;
+  haptic('light');
+  renderDualTutorial();
+}
+
 function stepDualTutorial(delta) {
   const list = DUAL_TUTORIAL[tutMode];
   const next = tutIdx + delta;
@@ -5446,18 +5676,46 @@ function stepDualTutorial(delta) {
   renderDualTutorial();
 }
 
+function runTutorialAction(tab) {
+  closeDualTutorial();
+  if (tab === 'medico' && !isDoctorUnlocked()) {
+    showToast('Iniciá sesión con tu cuenta médica para ver el Panel Médico');
+    return;
+  }
+  if (tab) switchTab(tab);
+}
+
 function renderDualTutorial() {
   const list = DUAL_TUTORIAL[tutMode];
   const s = list[tutIdx];
-  document.getElementById('tutStepLabel').textContent = `Paso ${tutIdx + 1} de ${list.length}`;
+  document.getElementById('tutStepLabel').textContent = `${tutMode === 'doctor' ? '🩺 Médico' : '👤 Paciente'} · Paso ${tutIdx + 1} de ${list.length}`;
+  const pct = Math.round(((tutIdx + 1) / list.length) * 100);
+  const pFill = document.getElementById('tutProgressFill');
+  if (pFill) pFill.style.width = `${pct}%`;
+
+  const topicRow = document.getElementById('tutTopicRow');
+  if (topicRow) {
+    topicRow.innerHTML = list.map((item, i) => `
+      <button type="button" class="tut-topic-pill ${i === tutIdx ? 'active' : ''}" onclick="jumpDualTutorial(${i})">${item.icon} ${item.short || (i + 1)}</button>
+    `).join('');
+  }
+
   document.getElementById('tutBody').innerHTML = `
-    <div style="text-align:center;font-size:2.2rem;margin:4px 0 6px">${s.icon}</div>
-    <h3 style="text-align:center;margin:0 0 10px;font-size:1.15rem;font-weight:900">${s.title}</h3>
+    <div style="text-align:center;font-size:2.1rem;margin:2px 0 4px">${s.icon}</div>
+    <h3 style="text-align:center;margin:0 0 8px;font-size:1.1rem;font-weight:900">${s.title}</h3>
     ${s.body}
   `;
-  document.getElementById('tutDots').innerHTML = list.map((_,i) => `<div class="tut-dot ${i===tutIdx?'active':''}"></div>`).join('');
+
+  const actWrap = document.getElementById('tutActionWrap');
+  if (actWrap) {
+    actWrap.innerHTML = s.actionLabel
+      ? `<button type="button" class="btn-secondary" style="width:100%;font-size:0.8rem;font-weight:800;border-color:var(--gold);color:var(--gold)" onclick="runTutorialAction('${s.actionTab || ''}')">🚀 ${s.actionLabel}</button>`
+      : '';
+  }
+
+  document.getElementById('tutDots').innerHTML = list.map((_, i) => `<div class="tut-dot ${i === tutIdx ? 'active' : ''}" onclick="jumpDualTutorial(${i})" style="cursor:pointer"></div>`).join('');
   document.getElementById('tutPrevBtn').style.visibility = tutIdx === 0 ? 'hidden' : 'visible';
-  document.getElementById('tutNextBtn').textContent = tutIdx === list.length - 1 ? '✓ ¡Listo!' : 'Siguiente →';
+  document.getElementById('tutNextBtn').textContent = tutIdx === list.length - 1 ? '✓ ¡Finalizar!' : 'Siguiente →';
 }
 
 function exportClinicalReport() {
@@ -5524,7 +5782,6 @@ function renderCrono() {
   renderDoctorAlertsBanner();
   renderStudyRemindersBanner();
   renderNextControlBanner();
-  renderLowStockBanner();
   renderWaterBar();
 
   // Hero Ring
@@ -5789,6 +6046,7 @@ function renderMedico() {
   renderDocNextControlBar();
   renderDoctorPatientChips();
   renderDoctorAlertsSection();
+  renderDoctorEvolutions();
   renderDoctorPrivateNotes();
   renderAdverseLists();
   renderDoctorOrders();
@@ -5831,10 +6089,6 @@ function renderMedico() {
   const studiesToVerify = clinicalOrders.filter(o => o.order_type !== 'rx' && o.patient_done_at && !o.doctor_verified && !o.deleted);
   if (studiesToVerify.length > 0) {
     alerts.push(`<div class="alert-banner warn">🧪 <strong>Estudio(s) marcados como realizados (pendiente tu verificación):</strong> ${studiesToVerify.map(s => escapeHtml(s.title)).join(', ')}. Revisá los adjuntos abajo para verificar o reactivar la alarma diaria.</div>`);
-  }
-  const lowStockItems = getLowStockAlerts();
-  if (lowStockItems.length > 0) {
-    alerts.push(`<div class="alert-banner warn">📦 <strong>Stock bajo de medicación:</strong> ${lowStockItems.map(i => `${escapeHtml(i.name)} (${i.remaining} ${i.isWeekly ? 'aplic.' : 'dosis'})`).join(' · ')}. Evaluar reposición o nueva receta.</div>`);
   }
   const unreviewedAdv = adverseReports.filter(r => !r.doctor_reviewed).length;
   if (unreviewedAdv > 0) {
@@ -6072,150 +6326,316 @@ async function saveNextControlDate(clearIt) {
   }
 }
 
-// --- MEDICATION STOCK & REFILL TRACKER ---
+// --- CLINICAL CONSULTATION EVOLUTIONS ARCHIVE (PDF / DOCX / TXT / IMAGES UP TO 50 MB PER FILE) ---
 
-function getTrackedStockItems() {
-  const items = getActiveMeds().map(m => ({ id: m.id, name: m.name, isWeekly: false }));
-  const wk = getWeeklyConfig();
-  if (wk && wk.enabled) {
-    items.unshift({ id: 'weekly_inj', name: wk.name || 'Inyectable Semanal', isWeekly: true });
+let pendingEvolutionFile = { fileName: '', mimeType: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
+
+function renderDoctorEvolutions() {
+  const cont = document.getElementById('doctorEvolutionsList');
+  if (!cont) return;
+  const list = clinicalEvolutions.filter(e => !e.deleted);
+  if (!list.length) {
+    cont.innerHTML = `<div style="font-size:0.8rem;color:var(--text-3)">Todavía no subiste archivos de evolución clínica para este paciente. Tocá <strong>+ Subir evolución</strong> para archivar tu consulta completa (PDF, Word o Foto hasta 50 MB c/u).</div>`;
+    return;
   }
-  return items;
-}
-
-function getLowStockAlerts() {
-  const out = [];
-  getTrackedStockItems().forEach(it => {
-    const s = medStock[it.id];
-    if (!s) return;
-    const rem = Number(s.remaining_doses) || 0;
-    const daysLeft = it.isWeekly ? rem * 7 : rem;
-    const threshold = Number(s.alert_days) || 7;
-    if (daysLeft <= threshold) {
-      out.push({ id: it.id, name: it.name, remaining: rem, daysLeft, isWeekly: it.isWeekly, packSize: s.pack_size || (it.isWeekly ? 4 : 30) });
-    }
-  });
-  return out;
-}
-
-async function persistMedStockRow(medId, st) {
-  if (!authSession || !authSession.access_token || !PATIENT_KEY) return;
-  try {
-    await fetch(`${SUPABASE_URL}/rest/v1/vip_med_stock?on_conflict=patient_key,med_id`, {
-      method: 'POST',
-      headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-      body: JSON.stringify({
-        patient_key: PATIENT_KEY,
-        med_id: medId,
-        remaining_doses: st.remaining_doses,
-        pack_size: st.pack_size,
-        alert_days: st.alert_days,
-        updated_at: new Date().toISOString()
-      })
-    });
-  } catch (e) {}
-}
-
-function adjustMedStock(medId, delta) {
-  const s = medStock[medId];
-  if (!s) return;
-  const next = Math.max(0, Number(s.remaining_doses) + delta);
-  s.remaining_doses = next;
-  persistMedStockRow(medId, s);
-}
-
-function openStockModal(medId, medName, isWeekly) {
-  const s = medStock[medId] || { remaining_doses: isWeekly ? 4 : 30, pack_size: isWeekly ? 4 : 30, alert_days: 7 };
-  openModal(`
-    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">📦 Stock · ${escapeHtml(medName)}</h3>
-    <div style="font-size:0.8rem;color:var(--text-2);margin-bottom:10px">
-      Al marcar cada toma diaria/semanal, se descuenta automáticamente. Cuando falten pocos días, la app te avisa para reponer o pedir receta.
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:0.82rem">
-      <div>
-        <label style="font-weight:800;display:block;margin-bottom:3px">${isWeekly ? 'Aplicaciones restantes' : 'Dosis/días restantes'}</label>
-        <input type="number" min="0" id="stRemInput" value="${s.remaining_doses}" style="width:100%" />
-      </div>
-      <div>
-        <label style="font-weight:800;display:block;margin-bottom:3px">Tamaño de caja/frasco</label>
-        <input type="number" min="1" id="stPackInput" value="${s.pack_size}" style="width:100%" />
-      </div>
-    </div>
-    <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:3px">Avisar cuando queden ≤ (días)</label>
-    <input type="number" min="1" max="30" id="stAlertInput" value="${s.alert_days}" style="width:100%;margin-bottom:12px" />
-    <div style="display:flex;gap:10px">
-      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
-      <button class="btn-primary" style="flex:1.2" onclick="saveMedStockModal('${medId}')">✓ Guardar stock</button>
-    </div>
-  `);
-}
-
-async function saveMedStockModal(medId) {
-  const rem = Math.max(0, Number(document.getElementById('stRemInput')?.value) || 0);
-  const pack = Math.max(1, Number(document.getElementById('stPackInput')?.value) || 30);
-  const alertDays = Math.max(1, Number(document.getElementById('stAlertInput')?.value) || 7);
-  medStock[medId] = { remaining_doses: rem, pack_size: pack, alert_days: alertDays };
-  closeModal();
-  haptic('success');
-  renderAll();
-  await persistMedStockRow(medId, medStock[medId]);
-  showToast('📦 Stock actualizado');
-}
-
-async function refillMedStock(medId) {
-  const s = medStock[medId];
-  if (!s) return;
-  s.remaining_doses = Number(s.remaining_doses || 0) + Number(s.pack_size || 30);
-  haptic('success');
-  renderAll();
-  await persistMedStockRow(medId, s);
-  showToast(`✓ Reposición sumada (+${s.pack_size})`);
-}
-
-function renderLowStockBanner() {
-  const cont = document.getElementById('lowStockBannerContainer');
-  if (!cont) return;
-  const lows = getLowStockAlerts();
-  if (!lows.length) { cont.innerHTML = ''; return; }
-  const rxOrder = clinicalOrders.find(o => o.order_type === 'rx' && !o.deleted);
-  cont.innerHTML = `
-    <div class="low-stock-banner">
-      <div style="font-weight:900;font-size:0.9rem;color:var(--warn);margin-bottom:4px">📦 Stock bajo · Próximo a agotarse</div>
-      ${lows.map(i => `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:0.82rem">
-          <span><strong>${escapeHtml(i.name)}</strong>: quedan <strong>${i.remaining}</strong> ${i.isWeekly ? (i.remaining===1?'aplicación':'aplicaciones') : 'dosis'}</span>
-          <button class="btn-secondary" style="padding:4px 9px;font-size:0.74rem;white-space:nowrap" onclick="refillMedStock('${i.id}')">+ Reponer (+${i.packSize})</button>
-        </div>
-      `).join('')}
-      ${rxOrder && (Number(rxOrder.prints_remaining) || 0) <= 0 ? `
-        <button class="btn-secondary" style="width:100%;margin-top:7px;font-size:0.78rem;font-weight:800" onclick="requestRxReprint('${rxOrder.order_id}')">💊 Solicitar autorización de receta al Dr. Melgarejo</button>
-      ` : ''}
-    </div>
-  `;
-}
-
-function renderPatientStockList() {
-  const cont = document.getElementById('patientStockList');
-  if (!cont) return;
-  const items = getTrackedStockItems();
-  cont.innerHTML = items.map(it => {
-    const s = medStock[it.id];
-    const isLow = s && ((it.isWeekly ? s.remaining_doses * 7 : s.remaining_doses) <= s.alert_days);
+  cont.innerHTML = list.map(ev => {
+    const sizeStr = ev.file_size ? ` · ${formatBytesShort(ev.file_size)}` : '';
+    const isShared = !!ev.visible_to_patient;
     return `
-      <div class="stock-row">
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:800;font-size:0.86rem">${it.isWeekly ? '💉 ' : ''}${escapeHtml(it.name)}</div>
-          <div style="font-size:0.74rem;color:${isLow ? 'var(--danger)' : 'var(--text-3)'};font-weight:${isLow ? '800' : '600'}">
-            ${s ? `Quedan ${s.remaining_doses} ${it.isWeekly ? 'aplic.' : 'dosis'} (caja de ${s.pack_size})` : 'Sin configurar aún'}
+      <div class="evol-item ${isShared ? 'shared' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:0.72rem;font-weight:800;color:var(--gold)">📅 ${escapeHtml(formatIsoDatePy(ev.consult_date))} · ${isShared ? '👤 Compartida con paciente' : '🔒 Privada (solo médico)'}</div>
+            <div style="font-weight:900;font-size:0.9rem;margin-top:2px">${escapeHtml(ev.title)}</div>
+            ${ev.summary_text ? `<div style="font-size:0.8rem;color:var(--text-2);margin-top:4px;white-space:pre-wrap;line-height:1.4">${escapeHtml(ev.summary_text)}</div>` : ''}
+            ${ev.file_name ? `<div style="font-size:0.74rem;color:var(--text-3);margin-top:4px">📄 <strong>${escapeHtml(ev.file_name)}</strong>${sizeStr}</div>` : ''}
           </div>
         </div>
-        <div style="display:flex;gap:5px;flex-shrink:0">
-          ${s ? `<button class="btn-secondary" style="padding:5px 8px;font-size:0.74rem" onclick="refillMedStock('${it.id}')">+${s.pack_size}</button>` : ''}
-          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="openStockModal('${it.id}', '${escapeHtml(it.name).replace(/'/g, "\\'")}', ${it.isWeekly})">${s ? '✏️' : 'Configurar'}</button>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+          ${ev.storage_path ? `<button class="btn-block-complete" style="min-height:34px;padding:0 11px;width:auto;font-size:0.75rem" onclick="openEvolutionFile('${ev.evolution_id}')">📄 Abrir archivo</button>` : ''}
+          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="toggleEvolutionVisibility('${ev.evolution_id}')">${isShared ? '🔒 Hacer privada' : '👤 Compartir con paciente'}</button>
+          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="openEvolutionModal('${ev.evolution_id}')">✏️ Editar</button>
+          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;color:var(--danger)" onclick="confirmDeleteEvolution('${ev.evolution_id}')">✕</button>
         </div>
       </div>
     `;
   }).join('');
+}
+
+function renderPatientSharedEvolutions() {
+  const card = document.getElementById('patientSharedEvolutionsCard');
+  const cont = document.getElementById('patientSharedEvolutionsList');
+  if (!card || !cont) return;
+  const shared = clinicalEvolutions.filter(e => !e.deleted && e.visible_to_patient);
+  if (!shared.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  cont.innerHTML = shared.map(ev => `
+    <div class="evol-item shared">
+      <div style="font-size:0.72rem;font-weight:800;color:var(--gold)">📅 ${escapeHtml(formatIsoDatePy(ev.consult_date))}</div>
+      <div style="font-weight:900;font-size:0.9rem;margin-top:2px">${escapeHtml(ev.title)}</div>
+      ${ev.summary_text ? `<div style="font-size:0.8rem;color:var(--text-2);margin-top:4px;white-space:pre-wrap">${escapeHtml(ev.summary_text)}</div>` : ''}
+      ${ev.storage_path ? `<button class="btn-secondary" style="margin-top:8px;padding:6px 11px;font-size:0.77rem;font-weight:800" onclick="openEvolutionFile('${ev.evolution_id}')">📄 Abrir documento (${escapeHtml(ev.file_name || 'Archivo')})</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function openEvolutionModal(editId) {
+  const ex = editId ? clinicalEvolutions.find(e => e.evolution_id === editId) : null;
+  pendingEvolutionFile = { fileName: '', mimeType: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">📁 ${ex ? 'Editar evolución clínica' : 'Subir evolución clínica completa'}</h3>
+    <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:10px">
+      Adjuntá tu archivo de consulta (PDF, Word .docx, TXT o Foto hasta <strong>50 MB por archivo</strong>) y/o resumen clínico.
+    </div>
+    <div style="max-height:66vh;overflow-y:auto;font-size:0.82rem">
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <div style="flex:0.9">
+          <label style="font-weight:800;display:block;margin-bottom:3px">Fecha consulta</label>
+          <input type="date" id="evDateInput" value="${ex ? escapeHtml(String(ex.consult_date).slice(0,10)) : getTodayKey()}" style="width:100%" />
+        </div>
+        <div style="flex:1.4">
+          <label style="font-weight:800;display:block;margin-bottom:3px">Título de la consulta</label>
+          <input type="text" id="evTitleInput" value="${ex ? escapeHtml(ex.title) : ''}" placeholder="Ej: Evolución Medicina Interna" style="width:100%" />
+        </div>
+      </div>
+      <label style="font-weight:800;display:block;margin-bottom:3px">Resumen / notas clave (opcional)</label>
+      <textarea id="evSummaryInput" rows="3" placeholder="Impresión diagnóstica, ajustes del día, conducta..." style="width:100%;margin-bottom:8px;font-family:inherit;padding:9px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)">${ex ? escapeHtml(ex.summary_text) : ''}</textarea>
+      <label style="font-weight:800;display:block;margin-bottom:4px">Archivo completo de evolución (hasta 50 MB)</label>
+      <button type="button" class="btn-secondary" style="width:100%;margin-bottom:6px" onclick="triggerEvolutionFilePicker()">📎 ${ex && ex.file_name ? 'Reemplazar archivo (' + escapeHtml(ex.file_name) + ')' : 'Elegir PDF, Word (.docx) o Foto'}</button>
+      <div id="evolFilePreviewSlot"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;margin:10px 0 12px;cursor:pointer">
+        <input type="checkbox" id="evVisibleChk" ${ex && ex.visible_to_patient ? 'checked' : ''} style="width:18px;height:18px" />
+        <span>👤 Compartir copia con el paciente (si lo dejás destildado es 🔒 solo médico)</span>
+      </label>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" id="btnSaveEvolution" style="flex:1.2" onclick="saveClinicalEvolution('${ex ? ex.evolution_id : ''}')">✓ Guardar evolución</button>
+    </div>
+  `);
+}
+
+function triggerEvolutionFilePicker() {
+  if (isNative() && typeof window.AndroidBridge.pickEvolutionFileForStorage === 'function' && authSession && authSession.access_token) {
+    const evId = `ev_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+    window.AndroidBridge.pickEvolutionFileForStorage(
+      `${SUPABASE_URL}/storage/v1/object/${EVOL_BUCKET}/`,
+      `${PATIENT_KEY}/${evId}_`,
+      authSession.access_token,
+      SUPABASE_KEY
+    );
+  } else {
+    const el = document.getElementById('webEvolFileInput');
+    if (el) el.click();
+  }
+}
+
+function handleWebEvolFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (file.size > 52428800) {
+    showToast('El archivo supera 50 MB');
+    return;
+  }
+  pendingEvolutionFile = {
+    fileName: file.name,
+    mimeType: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'),
+    rawFile: file,
+    fileSize: file.size,
+    nativeStoragePath: ''
+  };
+  renderEvolFilePreview();
+}
+
+window.onNativeEvolutionUploaded = function(storagePath, fileName, mimeType, fileSize) {
+  pendingEvolutionFile = {
+    fileName: fileName || 'Evolucion.pdf',
+    mimeType: mimeType || 'application/pdf',
+    rawFile: null,
+    fileSize: Number(fileSize) || 0,
+    nativeStoragePath: storagePath || ''
+  };
+  renderEvolFilePreview();
+  showToast('✓ Archivo cargado (tocá Guardar evolución)');
+};
+
+function renderEvolFilePreview() {
+  const slot = document.getElementById('evolFilePreviewSlot');
+  if (!slot) return;
+  if (!pendingEvolutionFile.fileName) { slot.innerHTML = ''; return; }
+  const sz = pendingEvolutionFile.fileSize ? ` (${formatBytesShort(pendingEvolutionFile.fileSize)})` : '';
+  slot.innerHTML = `
+    <div class="study-upload-item" style="margin:6px 0;border-color:var(--gold)">
+      <div class="study-pdf-chip">DOC</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:800;font-size:0.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(pendingEvolutionFile.fileName)}</div>
+        <div style="font-size:0.72rem;color:var(--emerald);font-weight:700">✓ Listo para archivar${sz}</div>
+      </div>
+      <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:0.72rem;color:var(--danger)" onclick="pendingEvolutionFile={fileName:'',mimeType:'',rawFile:null,fileSize:0,nativeStoragePath:''}; renderEvolFilePreview();">✕</button>
+    </div>
+  `;
+}
+
+async function saveClinicalEvolution(existingId) {
+  const consult_date = (document.getElementById('evDateInput')?.value || getTodayKey()).trim();
+  const title = (document.getElementById('evTitleInput')?.value || '').trim();
+  const summary_text = (document.getElementById('evSummaryInput')?.value || '').trim();
+  const visible_to_patient = !!(document.getElementById('evVisibleChk') && document.getElementById('evVisibleChk').checked);
+  if (!title) { showToast('Ingresá un título para la evolución'); return; }
+
+  const btn = document.getElementById('btnSaveEvolution');
+  if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+
+  const ex = existingId ? clinicalEvolutions.find(e => e.evolution_id === existingId) : null;
+  const evolution_id = existingId || `ev_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+
+  let storage_path = (ex && ex.storage_path) || null;
+  let file_name = (ex && ex.file_name) || '';
+  let mime_type = (ex && ex.mime_type) || '';
+  let file_size = (ex && ex.file_size) || null;
+
+  try {
+    await refreshDoctorTokenIfNeeded();
+    if (pendingEvolutionFile.nativeStoragePath) {
+      storage_path = pendingEvolutionFile.nativeStoragePath;
+      file_name = pendingEvolutionFile.fileName;
+      mime_type = pendingEvolutionFile.mimeType;
+      file_size = pendingEvolutionFile.fileSize;
+    } else if (pendingEvolutionFile.rawFile) {
+      const safeName = pendingEvolutionFile.fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const candidatePath = `${PATIENT_KEY}/${evolution_id}_${safeName}`;
+      const encodedPath = candidatePath.split('/').map(encodeURIComponent).join('/');
+      const upResp = await fetch(`${SUPABASE_URL}/storage/v1/object/${EVOL_BUCKET}/${encodedPath}`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${authSession.access_token}`,
+          'Content-Type': pendingEvolutionFile.mimeType || 'application/octet-stream',
+          'x-upsert': 'true'
+        },
+        body: pendingEvolutionFile.rawFile
+      });
+      if (!upResp.ok) throw new Error('Storage upload failed');
+      storage_path = candidatePath;
+      file_name = pendingEvolutionFile.fileName;
+      mime_type = pendingEvolutionFile.mimeType;
+      file_size = pendingEvolutionFile.fileSize;
+    }
+
+    const row = {
+      patient_key: PATIENT_KEY,
+      evolution_id,
+      consult_date,
+      title,
+      summary_text,
+      file_name,
+      mime_type,
+      storage_path,
+      file_size,
+      visible_to_patient,
+      deleted: false,
+      updated_at: new Date().toISOString()
+    };
+
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_evolutions?on_conflict=patient_key,evolution_id`, {
+      method: 'POST',
+      headers: doctorHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify(row)
+    });
+    if (!resp.ok) throw new Error('Save evolution failed');
+    const idx = clinicalEvolutions.findIndex(x => x.evolution_id === evolution_id);
+    if (idx >= 0) clinicalEvolutions[idx] = { ...clinicalEvolutions[idx], ...row };
+    else clinicalEvolutions.unshift({ ...row, created_at: new Date().toISOString() });
+    clinicalEvolutions.sort((a, b) => String(b.consult_date).localeCompare(String(a.consult_date)));
+    pendingEvolutionFile = { fileName: '', mimeType: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
+    closeModal();
+    haptic('success');
+    renderDoctorEvolutions();
+    renderPatientSharedEvolutions();
+    showToast('📁 Evolución clínica archivada');
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '✓ Guardar evolución'; }
+    showToast('Error al subir evolución. Verificá tu conexión.');
+  }
+}
+
+async function openEvolutionFile(evolutionId) {
+  const ev = clinicalEvolutions.find(x => x.evolution_id === evolutionId);
+  if (!ev || !ev.storage_path) return;
+  showToast('Abriendo documento clínico...');
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const encodedPath = ev.storage_path.split('/').map(encodeURIComponent).join('/');
+    const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${EVOL_BUCKET}/${encodedPath}`, {
+      method: 'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({ expiresIn: 3600 })
+    });
+    if (!resp.ok) throw new Error('Sign failed');
+    const data = await resp.json();
+    const signed = data && (data.signedURL || data.signedUrl);
+    const fullUrl = signed.startsWith('http') ? signed : `${SUPABASE_URL}/storage/v1${signed}`;
+    if ((ev.mime_type || '').startsWith('image/')) {
+      openLightbox(fullUrl, `${ev.title} (${formatIsoDatePy(ev.consult_date)})`);
+      return;
+    }
+    if (isNative() && typeof window.AndroidBridge.openStudyPdfUrl === 'function' && (ev.mime_type || '').includes('pdf')) {
+      window.AndroidBridge.openStudyPdfUrl(ev.file_name || 'Evolucion.pdf', fullUrl);
+      return;
+    }
+    const opened = window.open(fullUrl, '_blank');
+    if (!opened) location.href = fullUrl;
+  } catch (e) {
+    showToast('No se pudo abrir el archivo');
+  }
+}
+
+async function toggleEvolutionVisibility(evolutionId) {
+  const ev = clinicalEvolutions.find(x => x.evolution_id === evolutionId);
+  if (!ev) return;
+  ev.visible_to_patient = !ev.visible_to_patient;
+  renderDoctorEvolutions();
+  renderPatientSharedEvolutions();
+  try {
+    await refreshDoctorTokenIfNeeded();
+    await fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_evolutions?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&evolution_id=eq.${encodeURIComponent(evolutionId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ visible_to_patient: ev.visible_to_patient })
+    });
+    showToast(ev.visible_to_patient ? '👤 Evolución compartida con el paciente' : '🔒 Evolución marcada solo para el médico');
+  } catch (e) {}
+}
+
+function confirmDeleteEvolution(evolutionId) {
+  const ev = clinicalEvolutions.find(x => x.evolution_id === evolutionId);
+  if (!ev) return;
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.06rem;font-weight:900">🗑️ ¿Eliminar evolución clínica?</h3>
+    <div style="font-size:0.84rem;color:var(--text-2);margin-bottom:14px">
+      Se quitará <strong>${escapeHtml(ev.title)}</strong> del listado.
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1;background:var(--danger);color:#FFF;border:none" onclick="closeModal(); deleteClinicalEvolution('${evolutionId}')">Eliminar</button>
+    </div>
+  `);
+}
+
+async function deleteClinicalEvolution(evolutionId) {
+  clinicalEvolutions = clinicalEvolutions.filter(x => x.evolution_id !== evolutionId);
+  renderDoctorEvolutions();
+  renderPatientSharedEvolutions();
+  try {
+    await refreshDoctorTokenIfNeeded();
+    await fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_evolutions?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&evolution_id=eq.${encodeURIComponent(evolutionId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ deleted: true })
+    });
+    showToast('Evolución eliminada');
+  } catch (e) {}
 }
 
 // --- APPLY PROTOCOL TEMPLATE TO CURRENT PATIENT ---
