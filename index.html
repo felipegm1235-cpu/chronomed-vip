@@ -1003,6 +1003,95 @@
     flex-shrink: 0;
     cursor: pointer;
   }
+  .next-control-banner {
+    background: linear-gradient(135deg, #0E2334 0%, #15384F 100%);
+    color: #F0F9FF;
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    border-radius: 18px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .next-control-banner.urgent {
+    background: linear-gradient(135deg, #3B1D0A 0%, #5B2B0F 100%);
+    border-color: #F59E0B;
+    color: #FFFBEB;
+  }
+  .low-stock-banner {
+    background: var(--warn-bg);
+    color: var(--text);
+    border: 1.5px solid var(--warn);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .priv-note-item {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 13px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .priv-note-item.pinned {
+    border-color: var(--gold);
+    background: rgba(212, 175, 106, 0.08);
+  }
+  .stock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+  }
+  .stock-row:first-child { border-top: none; }
+  .lab-hist-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+  }
+  .pdf-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .pdf-kpi-cell {
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+    background: #F8FAFC;
+  }
+  .pdf-section-h {
+    font-size: 0.85rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0F172A;
+    border-bottom: 1.5px solid #0F172A;
+    padding-bottom: 3px;
+    margin: 14px 0 7px;
+  }
+  .pdf-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+    margin-bottom: 10px;
+  }
+  .pdf-tbl th, .pdf-tbl td {
+    border: 1px solid #CBD5E1;
+    padding: 5px 7px;
+    text-align: left;
+  }
+  .pdf-tbl th {
+    background: #F1F5F9;
+    font-weight: 800;
+  }
 
   /* Adverse Report + Photo Preview */
   .photo-preview-box {
@@ -1386,6 +1475,8 @@
       </div>
       <div id="doctorAlertsBannerContainer"></div>
       <div id="studyRemindersBannerContainer"></div>
+      <div id="nextControlBannerContainer"></div>
+      <div id="lowStockBannerContainer"></div>
       <div id="heroContainer"></div>
 
       <!-- HYDRATION 2.5L DAILY GOAL (TIRZEPATIDA + ANTI-HIPOTENSIÓN) -->
@@ -1605,6 +1696,19 @@
       </div>
 
       <div class="card">
+        <h3 class="card-title">📦 Stock y Reposición de Medicación</h3>
+        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
+          Controlá cuántas dosis te quedan. Se descuenta automáticamente al marcar cada toma y te avisa cuando quedan ≤ 7 días.
+        </div>
+        <div id="patientStockList"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">📈 Evolución de tus Laboratorios</h3>
+        <div id="patientLabTrendsBox"></div>
+      </div>
+
+      <div class="card">
         <h3 class="card-title">📋 Checklist de Seguimiento (Estado)</h3>
         <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
           Tocá cada ítem para actualizar su estado (Pendiente → Agendado → Realizado).
@@ -1634,6 +1738,8 @@
           </div>
           <label class="switch"><input type="checkbox" id="chkPatientAlarms" onchange="toggleAlarms(this.checked)" /><span class="slider"></span></label>
         </div>
+        <button class="btn-secondary" style="width:100%;margin-top:8px" id="btnPatientWebPush" onclick="enableWebPushNotifications()">📲 Activar Notificaciones Push (iPhone / Web)</button>
+        <div id="patientPushStatus" style="font-size:0.74rem;color:var(--text-3);margin-top:4px;text-align:center"></div>
         <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="testNotification()">🔔 Probar recordatorio</button>
         <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="openDualTutorial('patient', 0)">📖 Ver tutorial completo para el paciente</button>
         <button class="btn-secondary" style="width:100%;margin-top:8px;color:var(--danger)" onclick="confirmSignOut()">🚪 Cerrar sesión en este teléfono</button>
@@ -1674,10 +1780,13 @@
           </div>
         </div>
         <div class="patient-chip-row" id="doctorPatientChips"></div>
-        <div style="display:flex;gap:7px;margin-bottom:10px">
-          <button class="sync-pill" style="flex:1;justify-content:center;background:rgba(212,175,106,0.2);color:var(--gold-bright);border-color:var(--gold-bright)" onclick="openNewPatientModal()">➕ Nuevo Paciente VIP</button>
-          <button class="sync-pill" style="flex:1;justify-content:center" onclick="shareCurrentPatientLink()">🔗 Enviar enlace VIP</button>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
+          <button class="sync-pill" style="flex:1;justify-content:center;background:rgba(212,175,106,0.2);color:var(--gold-bright);border-color:var(--gold-bright)" onclick="openNewPatientModal()">➕ Nuevo VIP</button>
+          <button class="sync-pill" style="flex:1;justify-content:center" onclick="openNextControlModal()">📅 Próximo control</button>
+          <button class="sync-pill" style="flex:1;justify-content:center" onclick="openClinicalSummaryPdf()">📄 Informe PDF</button>
+          <button class="sync-pill" style="flex:1;justify-content:center" onclick="shareCurrentPatientLink()">🔗 Enlace</button>
         </div>
+        <div id="docNextControlBar" style="margin-bottom:8px"></div>
         <div style="font-size:1.12rem;font-weight:900;margin:3px 0" id="docPatientTitle">Paciente VIP</div>
         <div style="font-size:0.78rem;opacity:0.88;line-height:1.45" id="docPatientDiag">
           Cargando perfil clínico privado...
@@ -1723,6 +1832,18 @@
         <div id="clinicalRadarBox"></div>
       </div>
 
+      <!-- PRIVATE DOCTOR-ONLY NOTES (STRICT RLS: INVISIBLE TO PATIENT) -->
+      <div class="card" style="border-color:rgba(212,175,106,0.55)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <h3 class="card-title" style="margin:0">🔒 Notas Privadas del Médico</h3>
+          <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openPrivateNoteModal(null)">+ Nueva nota</button>
+        </div>
+        <div style="font-size:0.76rem;color:var(--text-3);margin-bottom:8px">
+          Solo visibles para tu usuario médico (bloqueadas por seguridad en servidor para el paciente).
+        </div>
+        <div id="doctorPrivateNotesList"></div>
+      </div>
+
       <div class="card">
         <h3 class="card-title">📊 Adherencia por Franja Horaria (7 días)</h3>
         <div id="blockBreakdownBox"></div>
@@ -1755,7 +1876,10 @@
       <div class="card" style="border-color:var(--emerald-border)">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
           <h3 class="card-title" style="margin:0">💊 Editor de Protocolo en Vivo</h3>
-          <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openProtocolMedModal(null)">+ Agregar molécula</button>
+          <div style="display:flex;gap:5px">
+            <button class="btn-secondary" style="padding:6px 9px;font-size:0.74rem" onclick="openApplyTemplateModal()">📋 Plantillas</button>
+            <button class="btn-secondary" style="padding:6px 9px;font-size:0.74rem" onclick="openProtocolMedModal(null)">+ Molécula</button>
+          </div>
         </div>
         <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
           Personalizá fármacos, suplementos, inyectable semanal y estudios de <strong>este paciente</strong>. Se sincroniza al instante y avisa al paciente.
@@ -1776,11 +1900,19 @@
       </div>
 
       <div class="card">
-        <h3 class="card-title">🧪 Laboratorios y Metas Terapéuticas</h3>
+        <h3 class="card-title">🧪 Laboratorios y Evolución Histórica</h3>
         <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">
-          Cargá resultados del último control para verificar metas y activar alertas clínicas:
+          Cargá resultados con fecha para construir curvas de tendencia frente a tus metas terapéuticas:
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Fecha del laboratorio</label>
+            <input type="date" id="labDateInput" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Nota / Laboratorio</label>
+            <input type="text" id="labNoteInput" placeholder="Ej: Control Dic 2026" style="width:100%" />
+          </div>
           <div>
             <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">LDL (mg/dL · meta &lt;55)</label>
             <input type="number" step="1" id="labLdl" placeholder="meta <55" style="width:100%" />
@@ -1794,20 +1926,30 @@
             <input type="number" step="0.1" id="labVitD" placeholder="ng/mL" style="width:100%" />
           </div>
           <div>
-            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">HbA1c % (basal 4.94)</label>
-            <input type="number" step="0.01" id="labHba1c" placeholder="meta <5.7" style="width:100%" />
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">HbA1c % (meta &lt;5.7)</label>
+            <input type="number" step="0.01" id="labHba1c" placeholder="%" style="width:100%" />
           </div>
           <div>
             <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Ferritina (SPI &gt;75–100)</label>
             <input type="number" step="1" id="labFerritin" placeholder="ng/mL" style="width:100%" />
           </div>
           <div>
-            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Testosterona (basal 620)</label>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Testosterona (ng/dL)</label>
             <input type="number" step="1" id="labTesto" placeholder="ng/dL" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">PCR-us (mg/L)</label>
+            <input type="number" step="0.01" id="labPcr" placeholder="mg/L" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">TSH (uUI/mL)</label>
+            <input type="number" step="0.01" id="labTsh" placeholder="uUI/mL" style="width:100%" />
           </div>
         </div>
         <div id="labInsightsBox" style="margin-bottom:10px"></div>
-        <button class="btn-secondary" style="width:100%" onclick="saveClinicalLabs()">💾 Guardar laboratorios (sincroniza)</button>
+        <button class="btn-primary" style="width:100%;margin-bottom:12px" onclick="saveClinicalLabs()">💾 Guardar control en historial</button>
+        <div id="labHistoryChartsBox"></div>
+        <div id="labHistoryTableBox"></div>
       </div>
 
       <div class="card">
@@ -1847,9 +1989,17 @@
           </div>
           <button class="btn-secondary" onclick="openChangePasswordModal()">🔐 Cambiar clave</button>
         </div>
-        <div style="display:flex;gap:8px;margin-top:12px">
-          <button class="btn-secondary" style="flex:1" onclick="testNotification()">🔔 Probar aviso</button>
-          <button class="btn-primary" style="flex:1.4" onclick="exportClinicalReport()">📤 Exportar informe</button>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem">Notificaciones Push (iPhone / Web)</div>
+            <div style="font-size:0.76rem;color:var(--text-3)" id="doctorPushStatus">Recibí avisos cuando un paciente reporte molestias o suba estudios</div>
+          </div>
+          <button class="btn-secondary" id="btnDoctorWebPush" onclick="enableWebPushNotifications()">📲 Activar Push</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+          <button class="btn-primary" style="flex:1.4" onclick="openClinicalSummaryPdf()">📄 Resumen Clínico PDF</button>
+          <button class="btn-secondary" style="flex:1" onclick="exportClinicalReport()">📤 Texto WhatsApp</button>
+          <button class="btn-secondary" style="flex:1" onclick="testPushOrNotif()">🔔 Probar aviso</button>
         </div>
       </div>
       </div>
@@ -1949,10 +2099,12 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '4.1.0';
+const APP_VERSION  = '5.0.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
+const STORAGE_BUCKET = 'study-results';
+const VAPID_PUBLIC_KEY = 'BNwPFHWbsNIXYvZla7rai9zEOKGZenNE6RnH3LwsyQFF-9QWMI_yTnPwEsSOz4JwtIE0eAQ7cc0A_gLkKrK5qas';
 const KEY_STORAGE  = 'vip_chronomed_patient_key';
 const AUTH_STORAGE = 'vip_auth_session_v4';
 
@@ -1996,6 +2148,10 @@ let doctorAlerts = [];
 let adverseReports = [];
 let clinicalOrders = [];
 let studyUploads = [];
+let labHistory = [];
+let doctorPrivateNotes = [];
+let medStock = {};
+let signedUrlCache = {};
 let doctorBranding = { letterhead_b64: '', signature_b64: '' };
 let currentOpenDocTitle = 'Documento_ChronoMed_VIP';
 let notifiedAlertIds = new Set();
@@ -2108,6 +2264,17 @@ const PROTOCOL_TEMPLATES = {
       { id: 'omega3', block: 'almuerzo', name: 'Omega-3 Triple Strength', dose: '2 cápsulas almuerzo', type: 'sup' },
       { id: 'mag_noche', block: 'presueno', name: 'Magnesio L-Treonato', dose: '2 cápsulas pre-sueño', type: 'sup' },
       { id: 'glicina', block: 'presueno', name: 'Glicina en polvo 3 g', dose: '1 cucharadita en agua', type: 'sup' }
+    ]
+  },
+  glp1_simple: {
+    label: '💉 Inicio GLP-1 (Tirzepatida / Semaglutida)',
+    weekly: { enabled: true, name: 'Tirzepatida 2.5 mg SC', doseLabel: '2.5 mg' },
+    suspensions: ['Hidratación mínima 2,5 L/día · Priorizar proteína en cada comida · Evitar comidas muy grasas la noche previa.'],
+    meds: [
+      { id: 'electrolitos', block: 'manana', name: 'Hidratación + Electrolitos', dose: '1 vaso grande al despertar', type: 'sup' },
+      { id: 'vit_d3', block: 'almuerzo', name: 'Vitamina D3 5.000 UI', dose: '1 cápsula a mitad del almuerzo', type: 'sup' },
+      { id: 'omega3', block: 'almuerzo', name: 'Omega-3 Alta Pureza', dose: '1–2 cápsulas a mitad del almuerzo', type: 'sup' },
+      { id: 'mag_noche', block: 'presueno', name: 'Magnesio Glicinato / Citrato', dose: '1–2 cápsulas noche', type: 'sup' }
     ]
   },
   blank: {
@@ -2359,25 +2526,33 @@ async function pullCloud(isManual) {
   if (!authSession || !authSession.access_token || !PATIENT_KEY || typeof fetch !== 'function' || syncInFlight) return;
   syncInFlight = true;
   try {
-    const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf, rOrders, rUploads] = await Promise.all([
+    const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf, rOrders, rUploads, rLabs, rStock, rPriv] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=day_key,med_id,block_id,status,time_str,taken_at,reason,updated_at&order=updated_at.asc`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&order=day_key.desc&limit=30`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=taken_at.desc&limit=20`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=note_key,payload`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=created_at.desc&limit=15`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=reported_at.desc&limit=20`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json&limit=1`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json,next_control_date,next_control_note&limit=1`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=order_type.asc,order_id.asc`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=uploaded_at.desc&limit=40`, { headers: sbHeaders() })
+      fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=uploaded_at.desc&limit=40`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_lab_results?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=lab_date.desc,created_at.desc&limit=30`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_med_stock?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*`, { headers: sbHeaders() }),
+      isDoctorUnlocked()
+        ? fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_private_notes?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=pinned.desc,created_at.desc&limit=30`, { headers: doctorHeaders() })
+        : Promise.resolve({ ok: false })
     ]);
     if (!rLogs.ok) throw new Error('Sync fail');
-    const [logs, chks, injs, notes, alerts, advs, profs, orders, uploads] = await Promise.all([
+    const [logs, chks, injs, notes, alerts, advs, profs, orders, uploads, labsRows, stockRows, privRows] = await Promise.all([
       rLogs.json(), rChk.json(), rInj.json(), rNotes.json(),
       rAlerts.ok ? rAlerts.json() : [],
       rAdv.ok ? rAdv.json() : [],
       rProf.ok ? rProf.json() : [],
       rOrders.ok ? rOrders.json() : [],
-      rUploads.ok ? rUploads.json() : []
+      rUploads.ok ? rUploads.json() : [],
+      rLabs.ok ? rLabs.json() : [],
+      rStock.ok ? rStock.json() : [],
+      rPriv.ok ? rPriv.json() : []
     ]);
     const pendingKeys = new Set((state.syncQueue || []).map(q => `${q.table}|${q.localKey}`));
 
@@ -2393,18 +2568,60 @@ async function pullCloud(isManual) {
     }
 
     if (Array.isArray(uploads)) {
-      const prevUp = JSON.stringify(studyUploads.map(u => u.upload_id + '|' + u.updated_at));
+      const prevUp = JSON.stringify(studyUploads.map(u => u.upload_id + '|' + u.updated_at + '|' + (u.storage_path || '')));
       studyUploads = uploads;
-      if (JSON.stringify(studyUploads.map(u => u.upload_id + '|' + u.updated_at)) !== prevUp) changed = true;
+      if (JSON.stringify(studyUploads.map(u => u.upload_id + '|' + u.updated_at + '|' + (u.storage_path || ''))) !== prevUp) {
+        changed = true;
+        hydrateStorageThumbnails();
+      }
+    }
+
+    if (Array.isArray(labsRows)) {
+      const prevLabs = JSON.stringify(labHistory);
+      labHistory = labsRows;
+      if (JSON.stringify(labHistory) !== prevLabs) {
+        changed = true;
+        if (labHistory[0] && labHistory[0].values_json) {
+          state.labs = Object.assign({}, state.labs || {}, labHistory[0].values_json);
+        }
+      }
+    }
+
+    if (Array.isArray(stockRows)) {
+      const nextStock = {};
+      stockRows.forEach(s => {
+        nextStock[s.med_id] = {
+          remaining_doses: Number(s.remaining_doses) || 0,
+          pack_size: Number(s.pack_size) || 30,
+          alert_days: Number(s.alert_days) || 7
+        };
+      });
+      if (JSON.stringify(nextStock) !== JSON.stringify(medStock)) {
+        medStock = nextStock;
+        changed = true;
+      }
+    }
+
+    if (isDoctorUnlocked() && Array.isArray(privRows)) {
+      const prevPriv = JSON.stringify(doctorPrivateNotes);
+      doctorPrivateNotes = privRows;
+      if (JSON.stringify(doctorPrivateNotes) !== prevPriv) changed = true;
     }
 
     if (Array.isArray(profs) && profs[0]) {
       const pr = profs[0];
-      const nextP = { name: pr.full_name, initials: pr.initials || 'VIP', age: pr.age_text || '', ci: pr.ci_text || '', diagnoses: pr.diagnoses || '', goals: pr.goals || '', protocol: pr.protocol_json || {} };
+      const nextP = {
+        name: pr.full_name, initials: pr.initials || 'VIP', age: pr.age_text || '',
+        ci: pr.ci_text || '', diagnoses: pr.diagnoses || '', goals: pr.goals || '',
+        protocol: pr.protocol_json || {},
+        nextControlDate: pr.next_control_date || '',
+        nextControlNote: pr.next_control_note || ''
+      };
       if (JSON.stringify(nextP) !== JSON.stringify(patientProfile)) {
         patientProfile = nextP;
         try { localStorage.setItem(`vip_prof_${PATIENT_KEY}`, JSON.stringify(patientProfile)); } catch (e) {}
         changed = true;
+        syncNativeAlarms();
       }
     }
 
@@ -2523,6 +2740,7 @@ function toggleMed(medId) {
     enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${medId}`, {
       day_key: today, med_id: medId, block_id: med.block, status: 'undone', time_str: '', taken_at: 0, reason: null
     });
+    adjustMedStock(medId, 1);
     haptic('light');
   } else {
     const now = new Date();
@@ -2531,6 +2749,7 @@ function toggleMed(medId) {
     enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${medId}`, {
       day_key: today, med_id: medId, block_id: med.block, status: 'taken', time_str: rec.timeStr, taken_at: rec.takenAt, reason: null
     });
+    adjustMedStock(medId, -1);
     haptic('success');
   }
   saveState();
@@ -2551,6 +2770,7 @@ function completeBlock(blockId) {
       enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${m.id}`, {
         day_key: today, med_id: m.id, block_id: m.block, status: 'taken', time_str: ts, taken_at: now.getTime(), reason: null
       });
+      adjustMedStock(m.id, -1);
       count++;
     }
   });
@@ -2638,6 +2858,7 @@ function saveWeeklyInjection() {
   };
   state.injections.unshift(rec);
   enqueueSync('vip_weekly_injections', 'patient_key,injection_id', rec.injection_id, rec);
+  adjustMedStock('weekly_inj', -1);
   document.getElementById('injNoteInput').value = '';
   haptic('success');
   saveState();
@@ -2859,6 +3080,9 @@ function renderStudiesHtml() {
 
 function renderEstudios() {
   renderPatientOrders();
+  renderPatientStockList();
+  renderPatientLabTrends();
+  updatePushUiStatus();
   const el = document.getElementById('patientStudiesList');
   if (el) el.innerHTML = renderStudiesHtml();
   const chk = document.getElementById('chkPatientAlarms');
@@ -2965,6 +3189,13 @@ function renderPatientOrders() {
   }
 }
 
+function formatBytesShort(bytes) {
+  const b = Number(bytes) || 0;
+  if (!b) return '';
+  if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
+  return Math.max(1, Math.round(b / 1024)) + ' KB';
+}
+
 function renderOrderUploadsHtml(orderId) {
   const list = studyUploads.filter(u => u.order_id === orderId && !u.deleted);
   if (!list.length) return '';
@@ -2974,15 +3205,19 @@ function renderOrderUploadsHtml(orderId) {
       ${list.map(u => {
         const isImg = (u.mime_type || '').startsWith('image/');
         const whenStr = u.uploaded_at ? new Date(u.uploaded_at).toLocaleDateString('es-PY') : '';
+        const sizeStr = u.file_size ? ` · ${formatBytesShort(u.file_size)}` : '';
+        const imgSrc = u.file_data || (u.storage_path && signedUrlCache[u.storage_path]?.url) || '';
         return `
           <div class="study-upload-item">
             ${isImg
-              ? `<img src="${u.file_data}" class="study-upload-thumb" onclick="openUploadLightbox('${u.upload_id}')" alt="${escapeHtml(u.file_name)}" />`
+              ? (imgSrc
+                  ? `<img src="${imgSrc}" class="study-upload-thumb" onclick="openUploadLightbox('${u.upload_id}')" alt="${escapeHtml(u.file_name)}" />`
+                  : `<div class="study-pdf-chip" style="background:var(--surface);color:var(--gold);border-color:var(--gold)" onclick="openUploadLightbox('${u.upload_id}')">IMG</div>`)
               : `<div class="study-pdf-chip" onclick="openUploadedPdf('${u.upload_id}')">PDF</div>`
             }
             <div style="flex:1;min-width:0;cursor:pointer" onclick="${isImg ? `openUploadLightbox('${u.upload_id}')` : `openUploadedPdf('${u.upload_id}')`}">
               <div style="font-weight:800;font-size:0.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.file_name)}</div>
-              <div style="font-size:0.72rem;color:var(--text-3)">${whenStr}${u.note ? ' · ' + escapeHtml(u.note) : ''}</div>
+              <div style="font-size:0.72rem;color:var(--text-3)">${whenStr}${sizeStr}${u.note ? ' · ' + escapeHtml(u.note) : ''}</div>
               <div style="font-size:0.72rem;font-weight:800;color:var(--gold)">${isImg ? '🔍 Tocar para ampliar foto' : '📄 Tocar para abrir / descargar PDF'}</div>
             </div>
             <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:0.72rem;color:var(--danger)" title="Eliminar adjunto" onclick="confirmDeleteStudyUpload('${u.upload_id}')">✕</button>
@@ -3065,6 +3300,7 @@ function renderDoctorOrders() {
               : `<button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="toggleOrderDailyReminder('${o.order_id}', false)">🔕 Pausar alarma</button>`
             }
             <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openStudyUploadModal('${o.order_id}')">📎 Adjuntar</button>
+            <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem;color:var(--emerald);border-color:var(--emerald)" onclick="openQuickLabEntryModal('${o.order_id}', '${escapeHtml(o.title).replace(/'/g, "\\'")}')">🧪 Cargar valores</button>
           `}
           <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openOfficialOrder('${o.order_id}', true)">📄 Ver / PDF</button>
           <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openOrderEditorModal('${o.order_id}')">✏️ Editar</button>
@@ -3108,6 +3344,7 @@ async function patientMarkOrderDone(orderId) {
     haptic('success');
     syncNativeAlarms();
     renderAll();
+    fireWebPush('doctor', '🧪 Estudio marcado como realizado', `${patientProfile.name} confirmó que ya se realizó "${o ? o.title : 'su estudio'}". Tocá para verificar.`);
     showToast('✓ Confirmado · Aviso pausado hasta verificación del Dr. Melgarejo');
   } catch (e) {
     showToast('Error de conexión al confirmar estudio');
@@ -3221,17 +3458,17 @@ async function toggleOrderDailyReminder(orderId, enable) {
   }
 }
 
-let pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '' };
+let pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
 
 function openStudyUploadModal(orderId) {
   const o = clinicalOrders.find(x => x.order_id === orderId);
   if (!o) return;
-  pendingStudyUpload = { orderId, fileName: '', mimeType: '', dataUrl: '' };
+  pendingStudyUpload = { orderId, fileName: '', mimeType: '', dataUrl: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
   const offerMarkDone = !isDoctorUnlocked() && !o.patient_done_at && !o.doctor_verified;
   openModal(`
     <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:900">📎 Subir resultado de estudio</h3>
     <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:10px">
-      Estudio: <strong>${escapeHtml(o.title)}</strong>. Podés sacar una foto clara del informe o elegir una foto / PDF desde tu teléfono.
+      Estudio: <strong>${escapeHtml(o.title)}</strong>. Podés sacar una foto clara o elegir una foto / PDF de hasta <strong>25 MB</strong> (almacenamiento privado encriptado).
     </div>
     <div style="display:flex;gap:8px;margin-bottom:8px">
       <button type="button" class="btn-secondary" style="flex:1" onclick="triggerStudyCamera()">📸 Sacar foto</button>
@@ -3239,7 +3476,7 @@ function openStudyUploadModal(orderId) {
     </div>
     <div id="studyUploadPreviewSlot"></div>
     <label style="font-size:0.78rem;font-weight:800;display:block;margin:8px 0 4px">Nota breve (opcional)</label>
-    <input type="text" id="studyUploadNoteInput" placeholder="Ej: Lab Díaz Gill · Hoja 1 de 2" style="width:100%;margin-bottom:10px" />
+    <input type="text" id="studyUploadNoteInput" placeholder="Ej: Lab Díaz Gill · Informe completo" style="width:100%;margin-bottom:10px" />
     ${offerMarkDone ? `
       <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;margin-bottom:12px;cursor:pointer">
         <input type="checkbox" id="chkUploadMarkDone" checked style="width:18px;height:18px" />
@@ -3247,7 +3484,7 @@ function openStudyUploadModal(orderId) {
       </label>
     ` : ''}
     <div style="display:flex;gap:10px">
-      <button class="btn-secondary" style="flex:1" onclick="pendingStudyUpload={orderId:'',fileName:'',mimeType:'',dataUrl:''}; closeModal()">Cancelar</button>
+      <button class="btn-secondary" style="flex:1" onclick="pendingStudyUpload={orderId:'',fileName:'',mimeType:'',dataUrl:'',rawFile:null,fileSize:0,nativeStoragePath:''}; closeModal()">Cancelar</button>
       <button class="btn-primary" id="btnSaveStudyUpload" style="flex:1.3" onclick="saveStudyUpload()">✓ Subir resultado</button>
     </div>
   `);
@@ -3263,7 +3500,16 @@ function triggerStudyCamera() {
 }
 
 function triggerStudyFilePicker() {
-  if (isNative() && typeof window.AndroidBridge.pickStudyFile === 'function') {
+  if (isNative() && typeof window.AndroidBridge.pickStudyFileForStorage === 'function' && authSession && authSession.access_token) {
+    const uploadId = `up_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const storagePrefix = `${PATIENT_KEY}/${uploadId}_`;
+    window.AndroidBridge.pickStudyFileForStorage(
+      `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/`,
+      storagePrefix,
+      authSession.access_token,
+      SUPABASE_KEY
+    );
+  } else if (isNative() && typeof window.AndroidBridge.pickStudyFile === 'function') {
     window.AndroidBridge.pickStudyFile();
   } else {
     const el = document.getElementById('webStudyFileInput');
@@ -3277,19 +3523,27 @@ function handleWebStudyFile(input) {
   if (!file) return;
   const isPdf = (file.type && file.type.toLowerCase().includes('pdf')) || file.name.toLowerCase().endsWith('.pdf');
   if (isPdf) {
-    if (file.size > 3800000) {
-      showToast('El PDF supera 3,8 MB; subí una foto o un PDF más liviano');
+    if (file.size > 26214400) {
+      showToast('El PDF supera 25 MB; dividilo en dos partes para subirlo');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = ev => window.onNativeStudyFile(file.name, 'application/pdf', ev.target.result);
-    reader.readAsDataURL(file);
+    pendingStudyUpload.fileName = file.name;
+    pendingStudyUpload.mimeType = 'application/pdf';
+    pendingStudyUpload.rawFile = file;
+    pendingStudyUpload.fileSize = file.size;
+    pendingStudyUpload.dataUrl = '';
+    pendingStudyUpload.nativeStoragePath = '';
+    renderStudyUploadPreview();
   } else {
+    if (file.size > 26214400) {
+      showToast('La imagen supera 25 MB');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = ev => {
       const img = new Image();
       img.onload = () => {
-        const maxDim = 1280;
+        const maxDim = 1600;
         let w = img.width, h = img.height;
         if (w > maxDim || h > maxDim) {
           const sc = Math.min(maxDim / w, maxDim / h);
@@ -3298,7 +3552,11 @@ function handleWebStudyFile(input) {
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
         c.getContext('2d').drawImage(img, 0, 0, w, h);
-        window.onNativeStudyFile(file.name || `Estudio_${Date.now()}.jpg`, 'image/jpeg', c.toDataURL('image/jpeg', 0.85));
+        const dataUrl = c.toDataURL('image/jpeg', 0.86);
+        pendingStudyUpload.rawFile = null;
+        pendingStudyUpload.nativeStoragePath = '';
+        pendingStudyUpload.fileSize = Math.round((dataUrl.length * 3) / 4);
+        window.onNativeStudyFile(file.name || `Estudio_${Date.now()}.jpg`, 'image/jpeg', dataUrl);
       };
       img.src = ev.target.result;
     };
@@ -3310,14 +3568,32 @@ window.onNativeStudyFile = function(fileName, mimeType, dataUrl) {
   pendingStudyUpload.fileName = fileName || `Estudio_${Date.now()}`;
   pendingStudyUpload.mimeType = mimeType || 'image/jpeg';
   pendingStudyUpload.dataUrl = dataUrl || '';
+  pendingStudyUpload.rawFile = null;
+  pendingStudyUpload.nativeStoragePath = '';
+  pendingStudyUpload.fileSize = dataUrl ? Math.round((dataUrl.length * 3) / 4) : 0;
   renderStudyUploadPreview();
+};
+
+window.onNativeStorageUploaded = function(storagePath, fileName, mimeType, fileSize) {
+  pendingStudyUpload.nativeStoragePath = storagePath || '';
+  pendingStudyUpload.fileName = fileName || `Estudio_${Date.now()}`;
+  pendingStudyUpload.mimeType = mimeType || 'application/pdf';
+  pendingStudyUpload.fileSize = Number(fileSize) || 0;
+  pendingStudyUpload.dataUrl = '';
+  pendingStudyUpload.rawFile = null;
+  renderStudyUploadPreview();
+  showToast('✓ Archivo cargado en nube privada (tocá Subir resultado para confirmar)');
 };
 
 function renderStudyUploadPreview() {
   const slot = document.getElementById('studyUploadPreviewSlot');
   if (!slot) return;
-  if (!pendingStudyUpload.dataUrl) { slot.innerHTML = ''; return; }
-  if ((pendingStudyUpload.mimeType || '').startsWith('image/')) {
+  if (!pendingStudyUpload.dataUrl && !pendingStudyUpload.rawFile && !pendingStudyUpload.nativeStoragePath) {
+    slot.innerHTML = '';
+    return;
+  }
+  const sizeBadge = pendingStudyUpload.fileSize ? ` (${formatBytesShort(pendingStudyUpload.fileSize)})` : '';
+  if ((pendingStudyUpload.mimeType || '').startsWith('image/') && pendingStudyUpload.dataUrl) {
     slot.innerHTML = `
       <div class="photo-preview-box">
         <img src="${pendingStudyUpload.dataUrl}" alt="Vista previa del estudio" />
@@ -3327,10 +3603,10 @@ function renderStudyUploadPreview() {
   } else {
     slot.innerHTML = `
       <div class="study-upload-item" style="margin:8px 0;border-color:var(--gold)">
-        <div class="study-pdf-chip">PDF</div>
+        <div class="study-pdf-chip">${(pendingStudyUpload.mimeType || '').startsWith('image/') ? 'IMG' : 'PDF'}</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:800;font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(pendingStudyUpload.fileName)}</div>
-          <div style="font-size:0.72rem;color:var(--emerald);font-weight:700">✓ Archivo PDF listo para subir</div>
+          <div style="font-size:0.72rem;color:var(--emerald);font-weight:700">✓ Listo para guardar en nube privada${sizeBadge}</div>
         </div>
         <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;color:var(--danger)" onclick="clearPendingStudyUpload()">✕ Quitar</button>
       </div>
@@ -3342,11 +3618,59 @@ function clearPendingStudyUpload() {
   pendingStudyUpload.fileName = '';
   pendingStudyUpload.mimeType = '';
   pendingStudyUpload.dataUrl = '';
+  pendingStudyUpload.rawFile = null;
+  pendingStudyUpload.fileSize = 0;
+  pendingStudyUpload.nativeStoragePath = '';
   renderStudyUploadPreview();
 }
 
+function dataUrlToBlob(dataUrl, fallbackMime) {
+  const commaIdx = dataUrl.indexOf(',');
+  const meta = commaIdx >= 0 ? dataUrl.slice(0, commaIdx) : '';
+  const b64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+  const mimeMatch = meta.match(/data:([^;]+)/);
+  const mime = (mimeMatch && mimeMatch[1]) || fallbackMime || 'application/octet-stream';
+  const binStr = atob(b64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+async function getSignedStorageUrl(storagePath) {
+  if (!storagePath) return '';
+  const cached = signedUrlCache[storagePath];
+  if (cached && cached.exp > Date.now()) return cached.url;
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const encodedPath = storagePath.split('/').map(encodeURIComponent).join('/');
+    const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${STORAGE_BUCKET}/${encodedPath}`, {
+      method: 'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({ expiresIn: 3600 })
+    });
+    if (!resp.ok) return '';
+    const data = await resp.json();
+    const signed = data && (data.signedURL || data.signedUrl);
+    if (!signed) return '';
+    const fullUrl = signed.startsWith('http') ? signed : `${SUPABASE_URL}/storage/v1${signed}`;
+    signedUrlCache[storagePath] = { url: fullUrl, exp: Date.now() + 50 * 60 * 1000 };
+    return fullUrl;
+  } catch (e) {
+    return '';
+  }
+}
+
+async function hydrateStorageThumbnails() {
+  const imgs = studyUploads.filter(u => !u.deleted && u.storage_path && !u.file_data && (u.mime_type || '').startsWith('image/') && !signedUrlCache[u.storage_path]);
+  if (!imgs.length) return;
+  await Promise.all(imgs.slice(0, 10).map(u => getSignedStorageUrl(u.storage_path)));
+  renderPatientOrders();
+  if (isDoctorUnlocked()) renderDoctorOrders();
+}
+
 async function saveStudyUpload() {
-  if (!pendingStudyUpload.orderId || !pendingStudyUpload.dataUrl) {
+  const hasPayload = !!(pendingStudyUpload.dataUrl || pendingStudyUpload.rawFile || pendingStudyUpload.nativeStoragePath);
+  if (!pendingStudyUpload.orderId || !hasPayload) {
     showToast('Primero elegí una foto o archivo PDF del estudio');
     return;
   }
@@ -3356,20 +3680,54 @@ async function saveStudyUpload() {
   const note = (document.getElementById('studyUploadNoteInput')?.value || '').trim();
   const alsoDone = !!(document.getElementById('chkUploadMarkDone') && document.getElementById('chkUploadMarkDone').checked);
   const uploadId = `up_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-  const row = {
-    patient_key: PATIENT_KEY,
-    upload_id: uploadId,
-    order_id: pendingStudyUpload.orderId,
-    file_name: pendingStudyUpload.fileName,
-    mime_type: pendingStudyUpload.mimeType,
-    file_data: pendingStudyUpload.dataUrl,
-    note,
-    uploaded_at: new Date().toISOString(),
-    deleted: false
-  };
+  const safeName = (pendingStudyUpload.fileName || `Estudio_${Date.now()}`).replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  let storagePath = pendingStudyUpload.nativeStoragePath || '';
+  let fileDataToStore = '';
+  let finalFileSize = pendingStudyUpload.fileSize || 0;
 
   try {
     await refreshDoctorTokenIfNeeded();
+    if (!storagePath) {
+      const blob = pendingStudyUpload.rawFile
+        ? pendingStudyUpload.rawFile
+        : dataUrlToBlob(pendingStudyUpload.dataUrl, pendingStudyUpload.mimeType);
+      finalFileSize = blob.size || finalFileSize;
+      const candidatePath = `${PATIENT_KEY}/${uploadId}_${safeName}`;
+      const encodedPath = candidatePath.split('/').map(encodeURIComponent).join('/');
+      const upResp = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${encodedPath}`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${authSession.access_token}`,
+          'Content-Type': pendingStudyUpload.mimeType || 'application/octet-stream',
+          'x-upsert': 'true'
+        },
+        body: blob
+      });
+      if (upResp.ok) {
+        storagePath = candidatePath;
+      } else if (pendingStudyUpload.dataUrl && pendingStudyUpload.dataUrl.length < 3500000) {
+        fileDataToStore = pendingStudyUpload.dataUrl;
+      } else {
+        throw new Error('Storage upload failed');
+      }
+    }
+
+    const row = {
+      patient_key: PATIENT_KEY,
+      upload_id: uploadId,
+      order_id: pendingStudyUpload.orderId,
+      file_name: pendingStudyUpload.fileName || safeName,
+      mime_type: pendingStudyUpload.mimeType || 'application/pdf',
+      file_data: fileDataToStore,
+      storage_path: storagePath || null,
+      file_size: finalFileSize || null,
+      note,
+      uploaded_at: new Date().toISOString(),
+      deleted: false
+    };
+
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads`, {
       method: 'POST',
       headers: sbHeaders({ 'Prefer': 'return=minimal' }),
@@ -3378,15 +3736,21 @@ async function saveStudyUpload() {
     if (!resp.ok) throw new Error('Upload insert failed');
     studyUploads.unshift(row);
     const targetOrderId = pendingStudyUpload.orderId;
-    pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '' };
+    const uploadedName = row.file_name;
+    pendingStudyUpload = { orderId: '', fileName: '', mimeType: '', dataUrl: '', rawFile: null, fileSize: 0, nativeStoragePath: '' };
     closeModal();
     haptic('success');
+    hydrateStorageThumbnails();
+
+    if (!isDoctorUnlocked()) {
+      fireWebPush('doctor', '📎 Nuevo resultado de estudio subido', `${patientProfile.name} subió "${uploadedName}". Tocá para revisar y verificar.`);
+    }
 
     if (alsoDone) {
       await patientMarkOrderDone(targetOrderId);
     } else {
       renderAll();
-      showToast('📎 Resultado subido y disponible para el Dr. Melgarejo');
+      showToast('📎 Resultado subido a nube privada');
     }
   } catch (e) {
     if (btn) { btn.disabled = false; btn.textContent = '✓ Subir resultado'; }
@@ -3394,26 +3758,40 @@ async function saveStudyUpload() {
   }
 }
 
-function openUploadLightbox(uploadId) {
+async function openUploadLightbox(uploadId) {
   const u = studyUploads.find(x => x.upload_id === uploadId);
-  if (!u || !u.file_data) return;
-  openLightbox(u.file_data, `${u.file_name}${u.note ? ' — ' + u.note : ''}`);
+  if (!u) return;
+  let src = u.file_data || '';
+  if (!src && u.storage_path) {
+    showToast('Cargando imagen privada...');
+    src = await getSignedStorageUrl(u.storage_path);
+  }
+  if (!src) { showToast('No se pudo abrir la imagen'); return; }
+  openLightbox(src, `${u.file_name}${u.note ? ' — ' + u.note : ''}`);
 }
 
-function openUploadedPdf(uploadId) {
+async function openUploadedPdf(uploadId) {
   const u = studyUploads.find(x => x.upload_id === uploadId);
-  if (!u || !u.file_data) return;
+  if (!u) return;
+  if (u.storage_path) {
+    showToast('Abriendo PDF privado...');
+    const signedUrl = await getSignedStorageUrl(u.storage_path);
+    if (!signedUrl) { showToast('No se pudo generar enlace seguro del PDF'); return; }
+    if (isNative() && typeof window.AndroidBridge.openStudyPdfUrl === 'function') {
+      window.AndroidBridge.openStudyPdfUrl(u.file_name || 'Resultado.pdf', signedUrl);
+      return;
+    }
+    const opened = window.open(signedUrl, '_blank');
+    if (!opened) location.href = signedUrl;
+    return;
+  }
+  if (!u.file_data) return;
   if (isNative() && typeof window.AndroidBridge.openStudyPdf === 'function') {
     window.AndroidBridge.openStudyPdf(u.file_name || 'Resultado.pdf', u.file_data);
     return;
   }
   try {
-    const commaIdx = u.file_data.indexOf(',');
-    const b64 = commaIdx >= 0 ? u.file_data.slice(commaIdx + 1) : u.file_data;
-    const binStr = atob(b64);
-    const bytes = new Uint8Array(binStr.length);
-    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const blob = dataUrlToBlob(u.file_data, 'application/pdf');
     const url = URL.createObjectURL(blob);
     const opened = window.open(url, '_blank');
     if (!opened) {
@@ -3515,6 +3893,7 @@ async function requestRxReprint(orderId) {
     if (o) o.reprint_requested = true;
     haptic('success');
     renderPatientOrders();
+    fireWebPush('doctor', '💊 Solicitud de reimpresión de receta', `${patientProfile.name} solicitó autorización para reimprimir ${o ? o.title : 'su receta'}.`);
     showToast('📩 Solicitud enviada al Dr. Melgarejo');
   } catch (e) {
     showToast('Error de conexión al enviar solicitud');
@@ -3805,6 +4184,10 @@ async function submitUnifiedLogin() {
     state = loadState();
     clinicalOrders = [];
     studyUploads = [];
+    labHistory = [];
+    doctorPrivateNotes = [];
+    medStock = {};
+    signedUrlCache = {};
     doctorAlerts = [];
     adverseReports = [];
     applyAuthUiVisibility();
@@ -3854,6 +4237,10 @@ function signOutNow() {
   doctorPatients = [];
   clinicalOrders = [];
   studyUploads = [];
+  labHistory = [];
+  doctorPrivateNotes = [];
+  medStock = {};
+  signedUrlCache = {};
   doctorAlerts = [];
   adverseReports = [];
   try { localStorage.removeItem(AUTH_STORAGE); } catch (e) {}
@@ -3966,22 +4353,177 @@ function computeStreak() {
   return streak;
 }
 
-function saveClinicalLabs() {
-  state.labs = {
-    ldl: (document.getElementById('labLdl').value || '').trim(),
-    prolactin: (document.getElementById('labProlactin').value || '').trim(),
-    vitD: (document.getElementById('labVitD').value || '').trim(),
-    hba1c: (document.getElementById('labHba1c').value || '').trim(),
-    ferritin: (document.getElementById('labFerritin').value || '').trim(),
-    testo: (document.getElementById('labTesto').value || '').trim()
+async function saveClinicalLabs(override) {
+  const labDate = (override && override.labDate) || (document.getElementById('labDateInput')?.value || getTodayKey());
+  const labNote = (override && override.note !== undefined) ? override.note : (document.getElementById('labNoteInput')?.value || '').trim();
+  const rawVals = override && override.values ? override.values : {
+    ldl: (document.getElementById('labLdl')?.value || '').trim(),
+    prolactin: (document.getElementById('labProlactin')?.value || '').trim(),
+    vitD: (document.getElementById('labVitD')?.value || '').trim(),
+    hba1c: (document.getElementById('labHba1c')?.value || '').trim(),
+    ferritin: (document.getElementById('labFerritin')?.value || '').trim(),
+    testo: (document.getElementById('labTesto')?.value || '').trim(),
+    pcr_us: (document.getElementById('labPcr')?.value || '').trim(),
+    tsh: (document.getElementById('labTsh')?.value || '').trim()
   };
+
+  const cleanVals = {};
+  Object.entries(rawVals).forEach(([k, v]) => {
+    if (v !== '' && v != null && !isNaN(Number(v))) cleanVals[k] = Number(v);
+  });
+  if (!Object.keys(cleanVals).length) {
+    showToast('Ingresá al menos un valor de laboratorio');
+    return;
+  }
+
+  state.labs = Object.assign({}, state.labs || {}, cleanVals);
   enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'labs', {
     note_key: 'labs', payload: state.labs
   });
+
+  const resultId = (override && override.resultId) || `lab_${labDate.replace(/-/g, '')}_${Date.now().toString().slice(-4)}`;
+  const row = {
+    patient_key: PATIENT_KEY,
+    result_id: resultId,
+    lab_date: labDate,
+    source_order_id: (override && override.orderId) || null,
+    values_json: cleanVals,
+    notes: labNote,
+    deleted: false
+  };
+
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_lab_results?on_conflict=patient_key,result_id`, {
+      method: 'POST',
+      headers: doctorHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify(row)
+    });
+    if (resp.ok) {
+      labHistory.unshift(row);
+      labHistory.sort((a, b) => String(b.lab_date).localeCompare(String(a.lab_date)));
+    }
+  } catch (e) {}
+
   haptic('success');
   saveState();
-  renderMedico();
-  showToast('✓ Laboratorios guardados y sincronizados');
+  renderAll();
+  showToast('✓ Control de laboratorio guardado en historial');
+}
+
+function openQuickLabEntryModal(orderId, orderTitle) {
+  const today = getTodayKey();
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">🧪 Cargar valores del estudio</h3>
+    <div style="font-size:0.8rem;color:var(--text-2);margin-bottom:10px">
+      Vinculado a: <strong>${escapeHtml(orderTitle)}</strong>. Cargá solo los valores que quieras registrar en la curva evolutiva:
+    </div>
+    <div style="max-height:60vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:0.82rem">
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">Fecha</label><input type="date" id="qlDate" value="${today}" style="width:100%" /></div>
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">Nota</label><input type="text" id="qlNote" placeholder="Lab / Obs." style="width:100%" /></div>
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">LDL (meta &lt;55)</label><input type="number" step="1" id="qlLdl" style="width:100%" /></div>
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">Ferritina (&gt;75)</label><input type="number" step="1" id="qlFer" style="width:100%" /></div>
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">Prolactina (&lt;20)</label><input type="number" step="0.1" id="qlPrl" style="width:100%" /></div>
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">25-OH Vit D (&gt;30)</label><input type="number" step="0.1" id="qlVitD" style="width:100%" /></div>
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">HbA1c (&lt;5.7%)</label><input type="number" step="0.01" id="qlA1c" style="width:100%" /></div>
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">Testosterona</label><input type="number" step="1" id="qlTes" style="width:100%" /></div>
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">PCR-us (mg/L)</label><input type="number" step="0.01" id="qlPcr" style="width:100%" /></div>
+      <div><label style="font-weight:800;display:block;margin-bottom:2px">TSH (uUI/mL)</label><input type="number" step="0.01" id="qlTsh" style="width:100%" /></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="submitQuickLabEntry('${orderId}')">💾 Guardar valores</button>
+    </div>
+  `);
+}
+
+async function submitQuickLabEntry(orderId) {
+  const values = {
+    ldl: document.getElementById('qlLdl')?.value || '',
+    ferritin: document.getElementById('qlFer')?.value || '',
+    prolactin: document.getElementById('qlPrl')?.value || '',
+    vitD: document.getElementById('qlVitD')?.value || '',
+    hba1c: document.getElementById('qlA1c')?.value || '',
+    testo: document.getElementById('qlTes')?.value || '',
+    pcr_us: document.getElementById('qlPcr')?.value || '',
+    tsh: document.getElementById('qlTsh')?.value || ''
+  };
+  const labDate = document.getElementById('qlDate')?.value || getTodayKey();
+  const note = (document.getElementById('qlNote')?.value || '').trim();
+  closeModal();
+  await saveClinicalLabs({ orderId, labDate, note, values });
+}
+
+async function deleteLabResult(resultId) {
+  try {
+    await refreshDoctorTokenIfNeeded();
+    await fetch(`${SUPABASE_URL}/rest/v1/vip_lab_results?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&result_id=eq.${encodeURIComponent(resultId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ deleted: true })
+    });
+    labHistory = labHistory.filter(x => x.result_id !== resultId);
+    renderAll();
+    showToast('Registro de laboratorio eliminado');
+  } catch (e) {}
+}
+
+function buildLabCurvesHtml() {
+  const sorted = [...labHistory].filter(r => !r.deleted).sort((a, b) => String(a.lab_date).localeCompare(String(b.lab_date)));
+  if (!sorted.length) {
+    return `<div style="font-size:0.8rem;color:var(--text-3)">Sin controles históricos cargados aún. Al guardar valores con fecha, se dibujarán automáticamente las curvas de tendencia.</div>`;
+  }
+  const metrics = [
+    { key: 'ldl', title: '🫀 Colesterol LDL', unit: 'mg/dL', color: '#BE123C', goal: 55, goalLabel: 'Meta < 55' },
+    { key: 'ferritin', title: '🧪 Ferritina (SPI)', unit: 'ng/mL', color: '#D97706', goal: 75, goalLabel: 'Meta > 75' },
+    { key: 'hba1c', title: '🩸 HbA1c', unit: '%', color: '#148665', goal: 5.7, goalLabel: 'Meta < 5.7%' },
+    { key: 'prolactin', title: '🧠 Prolactina', unit: 'ng/dL', color: '#7C3AED', goal: 20, goalLabel: 'Meta < 20' },
+    { key: 'vitD', title: '☀️ 25-OH Vitamina D', unit: 'ng/mL', color: '#0284C7', goal: 30, goalLabel: 'Meta > 30' },
+    { key: 'testo', title: '⚡ Testosterona', unit: 'ng/dL', color: '#0D9488', goal: null, goalLabel: '' },
+    { key: 'pcr_us', title: '🔥 PCR Ultrasensible', unit: 'mg/L', color: '#DC2626', goal: 1, goalLabel: 'Óptimo < 1' },
+    { key: 'tsh', title: '🦋 TSH', unit: 'uUI/mL', color: '#4F46E5', goal: null, goalLabel: '' }
+  ];
+  let html = '';
+  metrics.forEach(m => {
+    const pts = sorted
+      .filter(r => r.values_json && r.values_json[m.key] !== undefined && r.values_json[m.key] !== '')
+      .map(r => ({ label: String(r.lab_date).slice(2, 10), val: Number(r.values_json[m.key]) }));
+    if (pts.length > 0) {
+      html += buildSvgTrendChart(m.title, m.unit, pts, { color: m.color, goal: m.goal, goalLabel: m.goalLabel });
+    }
+  });
+  return html || `<div style="font-size:0.8rem;color:var(--text-3)">Cargá tu primer control para ver las curvas.</div>`;
+}
+
+function renderLabHistorySection() {
+  const chartsEl = document.getElementById('labHistoryChartsBox');
+  const tblEl = document.getElementById('labHistoryTableBox');
+  if (chartsEl) chartsEl.innerHTML = buildLabCurvesHtml();
+  if (!tblEl) return;
+  const active = labHistory.filter(r => !r.deleted);
+  if (!active.length) { tblEl.innerHTML = ''; return; }
+  const labels = { ldl: 'LDL', ferritin: 'Ferritina', prolactin: 'PRL', vitD: 'Vit D', hba1c: 'HbA1c', testo: 'Testo', pcr_us: 'PCR-us', tsh: 'TSH' };
+  tblEl.innerHTML = `
+    <div style="font-size:0.74rem;font-weight:800;color:var(--text-3);text-transform:uppercase;margin:10px 0 4px">Historial cronológico (${active.length})</div>
+    ${active.map(r => {
+      const chips = Object.entries(r.values_json || {}).map(([k, v]) => `<strong>${labels[k] || k}:</strong> ${v}`).join(' · ');
+      return `
+        <div class="lab-hist-row">
+          <div style="flex:1">
+            <div style="font-weight:800;color:var(--gold)">📅 ${escapeHtml(r.lab_date)}${r.notes ? ' · ' + escapeHtml(r.notes) : ''}</div>
+            <div style="color:var(--text-2);margin-top:2px">${chips}</div>
+          </div>
+          <button type="button" class="btn-secondary" style="padding:3px 7px;font-size:0.72rem;color:var(--danger)" onclick="deleteLabResult('${r.result_id}')">✕</button>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function renderPatientLabTrends() {
+  const el = document.getElementById('patientLabTrendsBox');
+  if (!el) return;
+  el.innerHTML = buildLabCurvesHtml();
 }
 
 function toggleProtocolFlag(flag, val) {
@@ -4025,7 +4567,7 @@ async function loadDoctorPatients() {
   if (!isDoctorUnlocked() || typeof fetch !== 'function') return;
   await refreshDoctorTokenIfNeeded();
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?select=patient_key,patient_username,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json&active=eq.true&order=updated_at.desc`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?select=patient_key,patient_username,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json,next_control_date,next_control_note&active=eq.true&order=updated_at.desc`, {
       headers: doctorHeaders()
     });
     if (r.ok) {
@@ -4061,12 +4603,18 @@ function switchActivePatient(newKey) {
     patientProfile = {
       name: found.full_name, initials: found.initials || 'VIP', age: found.age_text || '',
       ci: found.ci_text || '', diagnoses: found.diagnoses || '', goals: found.goals || '',
-      protocol: found.protocol_json || {}
+      protocol: found.protocol_json || {},
+      nextControlDate: found.next_control_date || '',
+      nextControlNote: found.next_control_note || ''
     };
   }
   state = loadState();
   clinicalOrders = [];
   studyUploads = [];
+  labHistory = [];
+  doctorPrivateNotes = [];
+  medStock = {};
+  signedUrlCache = {};
   doctorAlerts = [];
   adverseReports = [];
   applyProfileToDom();
@@ -4221,18 +4769,25 @@ function renderProtocolEditor() {
     cont.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3);padding:8px 0">Esquema vacío. Tocá <strong>+ Agregar molécula</strong> arriba para armarlo.</div>`;
     return;
   }
-  cont.innerHTML = meds.map(m => `
-    <div class="proto-med-item">
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:800">${escapeHtml(m.name)}</div>
-        <div style="font-size:0.74rem;color:var(--text-3)">${blockNames[m.block] || m.block} · ${escapeHtml(m.dose)} · ${m.type === 'rx' ? 'Fármaco' : 'Suplemento'}</div>
+  cont.innerHTML = meds.map(m => {
+    const st = medStock[m.id];
+    const stockBadge = st
+      ? `<span style="font-weight:800;color:${st.remaining_doses <= st.alert_days ? 'var(--danger)' : 'var(--emerald)'}"> · 📦 ${st.remaining_doses}d</span>`
+      : '';
+    return `
+      <div class="proto-med-item">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800">${escapeHtml(m.name)}</div>
+          <div style="font-size:0.74rem;color:var(--text-3)">${blockNames[m.block] || m.block} · ${escapeHtml(m.dose)} · ${m.type === 'rx' ? 'Fármaco' : 'Suplemento'}${stockBadge}</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button class="btn-secondary" style="padding:5px 7px;font-size:0.72rem" title="Stock" onclick="openStockModal('${m.id}', '${escapeHtml(m.name).replace(/'/g, "\\'")}', false)">📦</button>
+          <button class="btn-secondary" style="padding:5px 8px;font-size:0.73rem" onclick="openProtocolMedModal('${m.id}')">✏️</button>
+          <button class="btn-secondary" style="padding:5px 8px;font-size:0.73rem;color:var(--danger)" onclick="removeProtocolMed('${m.id}')">✕</button>
+        </div>
       </div>
-      <div style="display:flex;gap:5px;flex-shrink:0">
-        <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="openProtocolMedModal('${m.id}')">✏️ Editar</button>
-        <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;color:var(--danger)" onclick="removeProtocolMed('${m.id}')">Quitar</button>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function openProtocolMedModal(editMedId) {
@@ -4530,6 +5085,7 @@ async function sendDoctorAlertDirect(title, message, changeSummary) {
       headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
       body: JSON.stringify(row)
     });
+    fireWebPush('patient', `🩺 ${title}`, message);
     haptic('success');
     showToast('📩 Aviso enviado en tiempo real al paciente');
   } catch (e) {
@@ -4733,6 +5289,7 @@ async function saveAdverseReport() {
       headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
       body: JSON.stringify(row)
     });
+    fireWebPush('doctor', `🚨 Reporte ${row.severity.toUpperCase()}: ${row.category}`, `${patientProfile.name}: ${row.description || 'Reportó molestia en la app.'}`);
   } catch (e) {}
 }
 
@@ -4966,6 +5523,8 @@ function renderCrono() {
   applyProfileToDom();
   renderDoctorAlertsBanner();
   renderStudyRemindersBanner();
+  renderNextControlBanner();
+  renderLowStockBanner();
   renderWaterBar();
 
   // Hero Ring
@@ -5227,13 +5786,19 @@ function renderMedico() {
   if (!unlocked) return;
 
   applyProfileToDom();
+  renderDocNextControlBar();
   renderDoctorPatientChips();
   renderDoctorAlertsSection();
+  renderDoctorPrivateNotes();
   renderAdverseLists();
   renderDoctorOrders();
   renderAdherenceHeatmap();
   renderClinicalCharts();
+  renderLabHistorySection();
   renderProtocolEditor();
+  updatePushUiStatus();
+  const lDate = document.getElementById('labDateInput');
+  if (lDate && !lDate.value) lDate.value = getTodayKey();
   const emLbl = document.getElementById('docAuthEmailLbl');
   if (emLbl && authSession && authSession.email) emLbl.textContent = `Sesión JWT verificada: ${authSession.email}`;
   if (!doctorPatients.length) loadDoctorPatients();
@@ -5266,6 +5831,10 @@ function renderMedico() {
   const studiesToVerify = clinicalOrders.filter(o => o.order_type !== 'rx' && o.patient_done_at && !o.doctor_verified && !o.deleted);
   if (studiesToVerify.length > 0) {
     alerts.push(`<div class="alert-banner warn">🧪 <strong>Estudio(s) marcados como realizados (pendiente tu verificación):</strong> ${studiesToVerify.map(s => escapeHtml(s.title)).join(', ')}. Revisá los adjuntos abajo para verificar o reactivar la alarma diaria.</div>`);
+  }
+  const lowStockItems = getLowStockAlerts();
+  if (lowStockItems.length > 0) {
+    alerts.push(`<div class="alert-banner warn">📦 <strong>Stock bajo de medicación:</strong> ${lowStockItems.map(i => `${escapeHtml(i.name)} (${i.remaining} ${i.isWeekly ? 'aplic.' : 'dosis'})`).join(' · ')}. Evaluar reposición o nueva receta.</div>`);
   }
   const unreviewedAdv = adverseReports.filter(r => !r.doctor_reviewed).length;
   if (unreviewedAdv > 0) {
@@ -5316,6 +5885,8 @@ function renderMedico() {
   document.getElementById('labHba1c').value = state.labs.hba1c || '';
   document.getElementById('labFerritin').value = state.labs.ferritin || '';
   document.getElementById('labTesto').value = state.labs.testo || '';
+  if (document.getElementById('labPcr')) document.getElementById('labPcr').value = state.labs.pcr_us || '';
+  if (document.getElementById('labTsh')) document.getElementById('labTsh').value = state.labs.tsh || '';
 
   const labHints = [];
   const ldl = parseFloat(state.labs.ldl);
@@ -5375,7 +5946,668 @@ function syncNativeAlarms() {
       body: `Recordatorio diario: ${pendingDailyStudies.map(o => o.title).join(', ')}. Tocá para confirmar que ya te lo hiciste o subir tu resultado.`
     });
   }
+  const ctrlDays = getDaysUntilNextControl();
+  if (ctrlDays !== null && ctrlDays >= 0 && ctrlDays <= 7 && !isDoctorUnlocked()) {
+    arr.push({
+      hour: 10, minute: 0, weekday: -1,
+      title: `📅 Control en ${ctrlDays === 0 ? 'HOY' : ctrlDays + ' día(s)'} · Dr. Melgarejo`,
+      body: pendingDailyStudies.length > 0
+        ? `Tu próximo control es el ${formatIsoDatePy(patientProfile.nextControlDate)}. Asegurate de subir tus resultados pendientes.`
+        : `Recordatorio: tu próximo control con el Dr. Felipe Melgarejo es el ${formatIsoDatePy(patientProfile.nextControlDate)}.`
+    });
+  }
   try { window.AndroidBridge.syncAlarms(JSON.stringify(arr), !!state.settings.alarmsEnabled); } catch (e) {}
+}
+
+// ============================================================
+// 9B. v5.0.0: CONTROL COUNTDOWN, STOCK, TEMPLATES, PRIVATE NOTES, PDF REPORT & WEB PUSH
+// ============================================================
+
+function formatIsoDatePy(isoDate) {
+  if (!isoDate) return '';
+  const parts = String(isoDate).slice(0, 10).split('-');
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoDate;
+}
+
+function getDaysUntilNextControl() {
+  if (!patientProfile.nextControlDate) return null;
+  const parts = String(patientProfile.nextControlDate).slice(0, 10).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  const target = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+  const now = new Date();
+  const todayNoon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+  return Math.round((target.getTime() - todayNoon.getTime()) / 86400000);
+}
+
+function renderNextControlBanner() {
+  const cont = document.getElementById('nextControlBannerContainer');
+  if (!cont) return;
+  const days = getDaysUntilNextControl();
+  if (days === null || days < -1) { cont.innerHTML = ''; return; }
+  const datePy = formatIsoDatePy(patientProfile.nextControlDate);
+  const unverified = clinicalOrders.filter(o => o.order_type !== 'rx' && !o.doctor_verified && !o.deleted);
+  const isUrgent = days <= 7 && days >= 0;
+  const countdownText = days === 0 ? 'HOY' : (days === 1 ? 'mañana' : (days < 0 ? 'ayer' : `en ${days} días`));
+  cont.innerHTML = `
+    <div class="next-control-banner ${isUrgent ? 'urgent' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;opacity:0.86">
+          📅 Próximo Control Médico · ${countdownText}
+        </div>
+        <span style="font-weight:900;font-size:0.88rem">${datePy}</span>
+      </div>
+      ${patientProfile.nextControlNote ? `<div style="font-size:0.82rem;opacity:0.92;margin-top:4px">${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
+      ${isUrgent && unverified.length > 0 ? `
+        <div style="font-size:0.8rem;margin-top:6px;font-weight:800;color:#FDE68A">
+          ⚠️ Tenés ${unverified.length} estudio(s) pendiente(s) de subir o verificar antes de tu consulta.
+        </div>
+        <button class="btn-secondary" style="margin-top:7px;background:rgba(255,255,255,0.16);color:#FFFBEB;border-color:rgba(255,255,255,0.3);padding:6px 11px;font-size:0.76rem" onclick="switchTab('estudios')">📎 Ir a Estudios / Subir resultados</button>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderDocNextControlBar() {
+  const el = document.getElementById('docNextControlBar');
+  if (!el) return;
+  const days = getDaysUntilNextControl();
+  if (!patientProfile.nextControlDate) {
+    el.innerHTML = `<div style="font-size:0.75rem;opacity:0.78">📅 Próximo control: <em>Sin agendar</em></div>`;
+    return;
+  }
+  const datePy = formatIsoDatePy(patientProfile.nextControlDate);
+  const badge = days === 0 ? 'HOY' : (days > 0 ? `en ${days}d` : `hace ${Math.abs(days)}d`);
+  el.innerHTML = `<div style="font-size:0.76rem;color:#7DD3FC;font-weight:800">📅 Próximo control: ${datePy} (${badge})${patientProfile.nextControlNote ? ' · ' + escapeHtml(patientProfile.nextControlNote) : ''}</div>`;
+}
+
+function openNextControlModal() {
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">📅 Agendar Próximo Control VIP</h3>
+    <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:10px">
+      Al definir la fecha, el paciente verá una cuenta regresiva en su inicio y recibirá recordatorio 7 días antes si le faltan estudios.
+    </div>
+    <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:4px">Fecha del próximo control</label>
+    <input type="date" id="ncDateInput" value="${escapeHtml((patientProfile.nextControlDate || '').slice(0, 10))}" style="width:100%;margin-bottom:10px" />
+    <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:4px">Indicaciones previas (opcional)</label>
+    <input type="text" id="ncNoteInput" value="${escapeHtml(patientProfile.nextControlNote || '')}" placeholder="Ej: Traer laboratorio en ayunas y reporte APAP" style="width:100%;margin-bottom:12px" />
+    <div style="display:flex;gap:8px">
+      <button class="btn-secondary" style="flex:0.8" onclick="closeModal()">Cancelar</button>
+      ${patientProfile.nextControlDate ? `<button class="btn-secondary" style="flex:0.8;color:var(--danger)" onclick="saveNextControlDate(true)">Quitar</button>` : ''}
+      <button class="btn-primary" style="flex:1.2" onclick="saveNextControlDate(false)">✓ Guardar control</button>
+    </div>
+  `);
+}
+
+async function saveNextControlDate(clearIt) {
+  const dateVal = clearIt ? null : ((document.getElementById('ncDateInput')?.value || '').trim() || null);
+  const noteVal = clearIt ? '' : (document.getElementById('ncNoteInput')?.value || '').trim();
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ next_control_date: dateVal, next_control_note: noteVal })
+    });
+    if (!resp.ok) throw new Error('Update control failed');
+    patientProfile.nextControlDate = dateVal || '';
+    patientProfile.nextControlNote = noteVal;
+    const dp = doctorPatients.find(p => p.patient_key === PATIENT_KEY);
+    if (dp) { dp.next_control_date = dateVal; dp.next_control_note = noteVal; }
+    closeModal();
+    haptic('success');
+    syncNativeAlarms();
+    renderAll();
+    if (dateVal) {
+      sendDoctorAlertDirect(
+        `Próximo control agendado: ${formatIsoDatePy(dateVal)}`,
+        noteVal || `Tu próximo control con el Dr. Felipe Melgarejo quedó fijado para el ${formatIsoDatePy(dateVal)}.`,
+        ''
+      );
+      showToast('📅 Próximo control guardado y avisado');
+    } else {
+      showToast('Control quitado');
+    }
+  } catch (e) {
+    showToast('Error al guardar próximo control');
+  }
+}
+
+// --- MEDICATION STOCK & REFILL TRACKER ---
+
+function getTrackedStockItems() {
+  const items = getActiveMeds().map(m => ({ id: m.id, name: m.name, isWeekly: false }));
+  const wk = getWeeklyConfig();
+  if (wk && wk.enabled) {
+    items.unshift({ id: 'weekly_inj', name: wk.name || 'Inyectable Semanal', isWeekly: true });
+  }
+  return items;
+}
+
+function getLowStockAlerts() {
+  const out = [];
+  getTrackedStockItems().forEach(it => {
+    const s = medStock[it.id];
+    if (!s) return;
+    const rem = Number(s.remaining_doses) || 0;
+    const daysLeft = it.isWeekly ? rem * 7 : rem;
+    const threshold = Number(s.alert_days) || 7;
+    if (daysLeft <= threshold) {
+      out.push({ id: it.id, name: it.name, remaining: rem, daysLeft, isWeekly: it.isWeekly, packSize: s.pack_size || (it.isWeekly ? 4 : 30) });
+    }
+  });
+  return out;
+}
+
+async function persistMedStockRow(medId, st) {
+  if (!authSession || !authSession.access_token || !PATIENT_KEY) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/vip_med_stock?on_conflict=patient_key,med_id`, {
+      method: 'POST',
+      headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify({
+        patient_key: PATIENT_KEY,
+        med_id: medId,
+        remaining_doses: st.remaining_doses,
+        pack_size: st.pack_size,
+        alert_days: st.alert_days,
+        updated_at: new Date().toISOString()
+      })
+    });
+  } catch (e) {}
+}
+
+function adjustMedStock(medId, delta) {
+  const s = medStock[medId];
+  if (!s) return;
+  const next = Math.max(0, Number(s.remaining_doses) + delta);
+  s.remaining_doses = next;
+  persistMedStockRow(medId, s);
+}
+
+function openStockModal(medId, medName, isWeekly) {
+  const s = medStock[medId] || { remaining_doses: isWeekly ? 4 : 30, pack_size: isWeekly ? 4 : 30, alert_days: 7 };
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">📦 Stock · ${escapeHtml(medName)}</h3>
+    <div style="font-size:0.8rem;color:var(--text-2);margin-bottom:10px">
+      Al marcar cada toma diaria/semanal, se descuenta automáticamente. Cuando falten pocos días, la app te avisa para reponer o pedir receta.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:0.82rem">
+      <div>
+        <label style="font-weight:800;display:block;margin-bottom:3px">${isWeekly ? 'Aplicaciones restantes' : 'Dosis/días restantes'}</label>
+        <input type="number" min="0" id="stRemInput" value="${s.remaining_doses}" style="width:100%" />
+      </div>
+      <div>
+        <label style="font-weight:800;display:block;margin-bottom:3px">Tamaño de caja/frasco</label>
+        <input type="number" min="1" id="stPackInput" value="${s.pack_size}" style="width:100%" />
+      </div>
+    </div>
+    <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:3px">Avisar cuando queden ≤ (días)</label>
+    <input type="number" min="1" max="30" id="stAlertInput" value="${s.alert_days}" style="width:100%;margin-bottom:12px" />
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="saveMedStockModal('${medId}')">✓ Guardar stock</button>
+    </div>
+  `);
+}
+
+async function saveMedStockModal(medId) {
+  const rem = Math.max(0, Number(document.getElementById('stRemInput')?.value) || 0);
+  const pack = Math.max(1, Number(document.getElementById('stPackInput')?.value) || 30);
+  const alertDays = Math.max(1, Number(document.getElementById('stAlertInput')?.value) || 7);
+  medStock[medId] = { remaining_doses: rem, pack_size: pack, alert_days: alertDays };
+  closeModal();
+  haptic('success');
+  renderAll();
+  await persistMedStockRow(medId, medStock[medId]);
+  showToast('📦 Stock actualizado');
+}
+
+async function refillMedStock(medId) {
+  const s = medStock[medId];
+  if (!s) return;
+  s.remaining_doses = Number(s.remaining_doses || 0) + Number(s.pack_size || 30);
+  haptic('success');
+  renderAll();
+  await persistMedStockRow(medId, s);
+  showToast(`✓ Reposición sumada (+${s.pack_size})`);
+}
+
+function renderLowStockBanner() {
+  const cont = document.getElementById('lowStockBannerContainer');
+  if (!cont) return;
+  const lows = getLowStockAlerts();
+  if (!lows.length) { cont.innerHTML = ''; return; }
+  const rxOrder = clinicalOrders.find(o => o.order_type === 'rx' && !o.deleted);
+  cont.innerHTML = `
+    <div class="low-stock-banner">
+      <div style="font-weight:900;font-size:0.9rem;color:var(--warn);margin-bottom:4px">📦 Stock bajo · Próximo a agotarse</div>
+      ${lows.map(i => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:0.82rem">
+          <span><strong>${escapeHtml(i.name)}</strong>: quedan <strong>${i.remaining}</strong> ${i.isWeekly ? (i.remaining===1?'aplicación':'aplicaciones') : 'dosis'}</span>
+          <button class="btn-secondary" style="padding:4px 9px;font-size:0.74rem;white-space:nowrap" onclick="refillMedStock('${i.id}')">+ Reponer (+${i.packSize})</button>
+        </div>
+      `).join('')}
+      ${rxOrder && (Number(rxOrder.prints_remaining) || 0) <= 0 ? `
+        <button class="btn-secondary" style="width:100%;margin-top:7px;font-size:0.78rem;font-weight:800" onclick="requestRxReprint('${rxOrder.order_id}')">💊 Solicitar autorización de receta al Dr. Melgarejo</button>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderPatientStockList() {
+  const cont = document.getElementById('patientStockList');
+  if (!cont) return;
+  const items = getTrackedStockItems();
+  cont.innerHTML = items.map(it => {
+    const s = medStock[it.id];
+    const isLow = s && ((it.isWeekly ? s.remaining_doses * 7 : s.remaining_doses) <= s.alert_days);
+    return `
+      <div class="stock-row">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;font-size:0.86rem">${it.isWeekly ? '💉 ' : ''}${escapeHtml(it.name)}</div>
+          <div style="font-size:0.74rem;color:${isLow ? 'var(--danger)' : 'var(--text-3)'};font-weight:${isLow ? '800' : '600'}">
+            ${s ? `Quedan ${s.remaining_doses} ${it.isWeekly ? 'aplic.' : 'dosis'} (caja de ${s.pack_size})` : 'Sin configurar aún'}
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0">
+          ${s ? `<button class="btn-secondary" style="padding:5px 8px;font-size:0.74rem" onclick="refillMedStock('${it.id}')">+${s.pack_size}</button>` : ''}
+          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="openStockModal('${it.id}', '${escapeHtml(it.name).replace(/'/g, "\\'")}', ${it.isWeekly})">${s ? '✏️' : 'Configurar'}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// --- APPLY PROTOCOL TEMPLATE TO CURRENT PATIENT ---
+
+function openApplyTemplateModal() {
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">📋 Aplicar Plantilla de Protocolo</h3>
+    <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:10px">
+      Elegí una plantilla clínica para <strong>${escapeHtml(patientProfile.name)}</strong> y luego personalizá dosis si hace falta:
+    </div>
+    <select id="applyTplSelect" style="width:100%;margin-bottom:10px">
+      ${Object.entries(PROTOCOL_TEMPLATES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('')}
+    </select>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn-primary" onclick="applyProtocolTemplate('merge')">➕ Combinar (sumar moléculas que no tenga)</button>
+      <button class="btn-secondary" style="color:var(--danger)" onclick="applyProtocolTemplate('replace')">♻️ Reemplazar esquema actual por plantilla</button>
+      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+
+async function applyProtocolTemplate(mode) {
+  const key = document.getElementById('applyTplSelect')?.value || 'cardiometabolic';
+  const tpl = JSON.parse(JSON.stringify(PROTOCOL_TEMPLATES[key] || PROTOCOL_TEMPLATES.cardiometabolic));
+  const pr = ensurePatientProtocol();
+  if (mode === 'replace') {
+    pr.meds = tpl.meds || [];
+    pr.weekly = tpl.weekly || { enabled: false, name: '', doseLabel: '' };
+    pr.suspensions = tpl.suspensions || [];
+  } else {
+    const existingIds = new Set((pr.meds || []).map(m => m.id));
+    (tpl.meds || []).forEach(m => { if (!existingIds.has(m.id)) pr.meds.push(m); });
+  }
+  closeModal();
+  await savePatientProtocol(`Se aplicó la plantilla clínica "${tpl.label}" a tu protocolo.`);
+  showToast(`✓ Plantilla "${tpl.label}" aplicada`);
+}
+
+// --- PRIVATE DOCTOR-ONLY NOTES (STRICT SERVER-SIDE RLS) ---
+
+function renderDoctorPrivateNotes() {
+  const cont = document.getElementById('doctorPrivateNotesList');
+  if (!cont) return;
+  const notes = doctorPrivateNotes.filter(n => !n.deleted);
+  if (!notes.length) {
+    cont.innerHTML = `<div style="font-size:0.8rem;color:var(--text-3)">Sin notas privadas aún. Tocá <strong>+ Nueva nota</strong> para anotar impresiones clínicas o pendientes para el próximo control.</div>`;
+    return;
+  }
+  cont.innerHTML = notes.map(n => `
+    <div class="priv-note-item ${n.pinned ? 'pinned' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:900;font-size:0.86rem">${n.pinned ? '📌 ' : ''}${escapeHtml(n.title || 'Nota clínica')}</div>
+          <div style="font-size:0.72rem;color:var(--text-3)">${n.created_at ? new Date(n.created_at).toLocaleDateString('es-PY') : 'Hoy'}</div>
+        </div>
+        <div style="display:flex;gap:4px">
+          <button class="btn-secondary" style="padding:3px 7px;font-size:0.72rem" title="Fijar" onclick="togglePinPrivateNote('${n.note_id}')">${n.pinned ? '📌' : '📍'}</button>
+          <button class="btn-secondary" style="padding:3px 7px;font-size:0.72rem" onclick="openPrivateNoteModal('${n.note_id}')">✏️</button>
+          <button class="btn-secondary" style="padding:3px 7px;font-size:0.72rem;color:var(--danger)" onclick="deletePrivateNote('${n.note_id}')">✕</button>
+        </div>
+      </div>
+      <div style="font-size:0.82rem;color:var(--text-2);margin-top:5px;white-space:pre-wrap;line-height:1.45">${escapeHtml(n.body)}</div>
+    </div>
+  `).join('');
+}
+
+function openPrivateNoteModal(editId) {
+  const ex = editId ? doctorPrivateNotes.find(n => n.note_id === editId) : null;
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.06rem;font-weight:900">🔒 ${ex ? 'Editar nota privada' : 'Nueva nota privada del médico'}</h3>
+    <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">Solo visible para tu usuario médico (bloqueada para el paciente).</div>
+    <input type="text" id="pnTitleInput" value="${ex ? escapeHtml(ex.title) : ''}" placeholder="Título breve (ej: Evaluar Ezetimibe en próximo control)" style="width:100%;margin-bottom:8px" />
+    <textarea id="pnBodyInput" rows="5" placeholder="Escribí tu evolución, hipótesis diagnóstica o recordatorio clínico..." style="width:100%;margin-bottom:10px;font-family:inherit;padding:9px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)">${ex ? escapeHtml(ex.body) : ''}</textarea>
+    <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;margin-bottom:12px;cursor:pointer">
+      <input type="checkbox" id="pnPinnedChk" ${ex && ex.pinned ? 'checked' : ''} style="width:18px;height:18px" />
+      <span>📌 Fijar arriba de todo</span>
+    </label>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="savePrivateNote('${ex ? ex.note_id : ''}')">✓ Guardar nota</button>
+    </div>
+  `);
+}
+
+async function savePrivateNote(existingId) {
+  const title = (document.getElementById('pnTitleInput')?.value || '').trim();
+  const body = (document.getElementById('pnBodyInput')?.value || '').trim();
+  const pinned = !!(document.getElementById('pnPinnedChk') && document.getElementById('pnPinnedChk').checked);
+  if (!body) { showToast('Escribí el contenido de la nota'); return; }
+  const note_id = existingId || `pn_${Date.now()}`;
+  const row = {
+    patient_key: PATIENT_KEY,
+    note_id,
+    title: title || 'Nota clínica',
+    body,
+    pinned,
+    deleted: false,
+    updated_at: new Date().toISOString()
+  };
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_private_notes?on_conflict=patient_key,note_id`, {
+      method: 'POST',
+      headers: doctorHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify(row)
+    });
+    if (!resp.ok) throw new Error('Save private note failed');
+    const idx = doctorPrivateNotes.findIndex(x => x.note_id === note_id);
+    if (idx >= 0) doctorPrivateNotes[idx] = { ...doctorPrivateNotes[idx], ...row };
+    else doctorPrivateNotes.unshift({ ...row, created_at: new Date().toISOString() });
+    doctorPrivateNotes.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    closeModal();
+    haptic('success');
+    renderDoctorPrivateNotes();
+    showToast('🔒 Nota privada guardada');
+  } catch (e) {
+    showToast('Error al guardar nota privada');
+  }
+}
+
+async function togglePinPrivateNote(noteId) {
+  const n = doctorPrivateNotes.find(x => x.note_id === noteId);
+  if (!n) return;
+  n.pinned = !n.pinned;
+  doctorPrivateNotes.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  renderDoctorPrivateNotes();
+  try {
+    await refreshDoctorTokenIfNeeded();
+    await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_private_notes?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&note_id=eq.${encodeURIComponent(noteId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ pinned: n.pinned })
+    });
+  } catch (e) {}
+}
+
+async function deletePrivateNote(noteId) {
+  doctorPrivateNotes = doctorPrivateNotes.filter(x => x.note_id !== noteId);
+  renderDoctorPrivateNotes();
+  try {
+    await refreshDoctorTokenIfNeeded();
+    await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_private_notes?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&note_id=eq.${encodeURIComponent(noteId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ deleted: true })
+    });
+    showToast('Nota eliminada');
+  } catch (e) {}
+}
+
+// --- OFFICIAL 30-DAY CLINICAL SUMMARY PDF REPORT (WITH LETTERHEAD & SIGNATURE) ---
+
+async function openClinicalSummaryPdf() {
+  showToast('Generando Resumen Clínico VIP...');
+  const brand = await ensureDoctorBrandingLoaded();
+  const s7 = computeAdherenceStats(7);
+  const s30 = computeAdherenceStats(30);
+  const streak = computeStreak();
+  const todayStr = new Date().toLocaleDateString('es-PY');
+  currentOpenDocTitle = `Resumen_Clinico_VIP_${(patientProfile.name || 'Paciente').replace(/[^a-zA-Z0-9]+/g, '_')}_${getTodayKey()}`;
+
+  const recentChks = Object.entries(state.checkins || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
+  const avgWater = recentChks.length
+    ? (recentChks.reduce((acc, [, c]) => acc + (Number(c.waterMl) || 0), 0) / recentChks.length / 1000).toFixed(2)
+    : '—';
+
+  const blockRows = BLOCKS.filter(b => s30.byBlock[b.id] && s30.byBlock[b.id].expected > 0).map(b => {
+    const bb7 = s7.byBlock[b.id];
+    const bb30 = s30.byBlock[b.id];
+    const p7 = bb7.expected ? Math.round((bb7.taken / bb7.expected) * 100) : 0;
+    const p30 = bb30.expected ? Math.round((bb30.taken / bb30.expected) * 100) : 0;
+    return `<tr><td>${escapeHtml(b.title)}</td><td>${p7}% (${bb7.taken}/${bb7.expected})</td><td>${p30}% (${bb30.taken}/${bb30.expected})</td></tr>`;
+  }).join('');
+
+  const chkRows = recentChks.slice(0, 10).map(([dk, c]) => `
+    <tr>
+      <td>${escapeHtml(formatIsoDatePy(dk))}</td>
+      <td>${c.weightKg ? c.weightKg + ' kg' : '—'}</td>
+      <td>${c.bp || '—'}</td>
+      <td>${c.spiScore != null ? c.spiScore + '/10' : '—'}</td>
+      <td>${c.apapIah !== '' && c.apapIah != null ? `IAH ${c.apapIah} / Fuga ${c.apapLeak || '—'}` : (c.apapUsed ? 'Usó' : 'No')}</td>
+      <td>${c.noAlcohol === false ? `${c.alcoholUnits || 1}× ${escapeHtml(c.alcoholType || 'Alcohol')}` : '0%'}</td>
+    </tr>
+  `).join('');
+
+  const labRows = labHistory.filter(r => !r.deleted).slice(0, 6).map(r => {
+    const v = r.values_json || {};
+    const txt = Object.entries(v).map(([k, val]) => `${k.toUpperCase()}: ${val}`).join(' · ');
+    return `<tr><td>${escapeHtml(formatIsoDatePy(r.lab_date))}</td><td>${escapeHtml(txt)}</td><td>${escapeHtml(r.notes || '')}</td></tr>`;
+  }).join('');
+
+  const orderRows = clinicalOrders.filter(o => o.order_type !== 'rx' && !o.deleted).map(o => {
+    const st = o.doctor_verified ? 'Verificado por médico' : (o.patient_done_at ? 'Realizado (pend. verificación)' : (o.daily_reminder ? 'Pendiente (alarma activa)' : 'Pendiente'));
+    const upCount = studyUploads.filter(u => u.order_id === o.order_id && !u.deleted).length;
+    return `<tr><td>${escapeHtml(o.title)}</td><td>${escapeHtml(o.order_date || '')}</td><td>${st}</td><td>${upCount} adjunto(s)</td></tr>`;
+  }).join('');
+
+  const advRows = adverseReports.filter(r => !r.deleted).slice(0, 8).map(r => `
+    <tr><td>${r.reported_at ? new Date(r.reported_at).toLocaleDateString('es-PY') : ''}</td><td>${escapeHtml(r.category)} (${escapeHtml(r.severity)})</td><td>${escapeHtml(r.description || '—')}</td></tr>
+  `).join('');
+
+  const medsListHtml = getActiveMeds().map(m => `<li><strong>${escapeHtml(m.name)}</strong> — ${escapeHtml(m.dose)}</li>`).join('');
+  const wk = getWeeklyConfig();
+
+  document.getElementById('officialPaperBody').innerHTML = `
+    ${brand.letterhead_b64
+      ? `<img src="${brand.letterhead_b64}" class="official-lh" alt="Dr. Felipe Melgarejo González" />`
+      : `<div style="text-align:center;border-bottom:2px dotted #222;padding-bottom:10px;margin-bottom:14px">
+           <div style="font-size:1.45rem;font-weight:900;font-style:italic">Dr. Felipe Melgarejo González</div>
+           <div style="font-size:0.88rem">Médico, Especialista en Medicina Interna. Reg. Prof. 23.499 · Asunción — Paraguay</div>
+         </div>`
+    }
+    <div class="official-meta">
+      <strong>PACIENTE:</strong> ${escapeHtml((patientProfile.name || '').toUpperCase())}${patientProfile.age ? ' — ' + escapeHtml(patientProfile.age.toUpperCase()) : ''}<br/>
+      ${patientProfile.ci ? `<strong>CÉDULA DE IDENTIDAD:</strong> ${escapeHtml(patientProfile.ci)}<br/>` : ''}
+      <strong>FECHA DEL INFORME:</strong> ${todayStr}${patientProfile.nextControlDate ? ` · <strong>PRÓXIMO CONTROL:</strong> ${formatIsoDatePy(patientProfile.nextControlDate)}` : ''}<br/>
+      ${patientProfile.diagnoses ? `<strong>DIAGNÓSTICOS:</strong> ${escapeHtml(patientProfile.diagnoses)}<br/>` : ''}
+      ${patientProfile.goals ? `<strong>METAS TERAPÉUTICAS:</strong> ${escapeHtml(patientProfile.goals)}` : ''}
+    </div>
+
+    <div class="official-title">INFORME DE ADHERENCIA Y SEGUIMIENTO CLÍNICO (30 DÍAS)</div>
+
+    <div class="pdf-kpi-grid">
+      <div class="pdf-kpi-cell"><div style="font-size:1.2rem;font-weight:900">${s7.pct}%</div><div style="font-size:0.68rem">Adherencia 7d</div></div>
+      <div class="pdf-kpi-cell"><div style="font-size:1.2rem;font-weight:900">${s30.pct}%</div><div style="font-size:0.68rem">Adherencia 30d</div></div>
+      <div class="pdf-kpi-cell"><div style="font-size:1.2rem;font-weight:900">${streak} días</div><div style="font-size:0.68rem">Racha continua</div></div>
+      <div class="pdf-kpi-cell"><div style="font-size:1.2rem;font-weight:900">${avgWater} L</div><div style="font-size:0.68rem">Hidratación prom.</div></div>
+    </div>
+
+    <div class="pdf-section-h">1. Adherencia por Franja Horaria</div>
+    <table class="pdf-tbl">
+      <thead><tr><th>Franja</th><th>Últimos 7 días</th><th>Últimos 30 días</th></tr></thead>
+      <tbody>${blockRows || '<tr><td colspan="3">Sin registros aún</td></tr>'}</tbody>
+    </table>
+
+    <div class="pdf-section-h">2. Check-ins Clínicos Recientes (Biometría, SPI, APAP y Alcohol)</div>
+    <table class="pdf-tbl">
+      <thead><tr><th>Fecha</th><th>Peso</th><th>PA</th><th>SPI</th><th>APAP</th><th>Alcohol</th></tr></thead>
+      <tbody>${chkRows || '<tr><td colspan="6">Sin check-ins registrados</td></tr>'}</tbody>
+    </table>
+
+    <div class="pdf-section-h">3. Evolución de Laboratorios</div>
+    <table class="pdf-tbl">
+      <thead><tr><th>Fecha</th><th>Valores registrados</th><th>Observación</th></tr></thead>
+      <tbody>${labRows || '<tr><td colspan="3">Sin resultados cargados aún</td></tr>'}</tbody>
+    </table>
+
+    <div class="pdf-section-h">4. Estado de Estudios e Informes Adjuntos</div>
+    <table class="pdf-tbl">
+      <thead><tr><th>Estudio</th><th>Fecha</th><th>Estado</th><th>Archivos</th></tr></thead>
+      <tbody>${orderRows || '<tr><td colspan="4">Sin pedidos activos</td></tr>'}</tbody>
+    </table>
+
+    ${advRows ? `
+      <div class="pdf-section-h">5. Efectos Adversos / Molestias Reportadas</div>
+      <table class="pdf-tbl">
+        <thead><tr><th>Fecha</th><th>Categoría / Intensidad</th><th>Detalle</th></tr></thead>
+        <tbody>${advRows}</tbody>
+      </table>
+    ` : ''}
+
+    <div class="pdf-section-h">${advRows ? '6.' : '5.'} Esquema Terapéutico Vigente</div>
+    <ul style="font-size:0.78rem;line-height:1.45;margin:4px 0 10px 18px;padding:0">
+      ${medsListHtml}
+      ${wk && wk.enabled ? `<li><strong>Semanal:</strong> ${escapeHtml(wk.name)} (últimas aplicaciones registradas: ${(state.injections || []).length})</li>` : ''}
+    </ul>
+
+    <div class="official-sig-wrap">
+      ${brand.signature_b64
+        ? `<img src="${brand.signature_b64}" alt="Firma y Sello Dr. Felipe Melgarejo" />`
+        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">Dr. Felipe Melgarejo<br/>Medicina Interna · Reg. Prof. 23.499</div>`
+      }
+    </div>
+    <div class="official-footer-bar"></div>
+  `;
+  document.getElementById('officialDocOverlay').classList.add('open');
+}
+
+// --- REAL WEB PUSH (iOS 16.4+ SAFARI PWA & BROWSERS) ---
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+async function updatePushUiStatus() {
+  const pSt = document.getElementById('patientPushStatus');
+  const dSt = document.getElementById('doctorPushStatus');
+  const pBtn = document.getElementById('btnPatientWebPush');
+  const dBtn = document.getElementById('btnDoctorWebPush');
+  if (isNative()) {
+    if (pSt) pSt.textContent = '✓ App Android nativa: alarmas y avisos integrados activos';
+    if (pBtn) pBtn.style.display = 'none';
+    if (dSt) dSt.textContent = 'App Android nativa activa (Web Push es para iPhone/Safari/PC)';
+    if (dBtn) dBtn.style.display = 'none';
+    return;
+  }
+  const supported = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  if (!supported) {
+    const msg = 'En iPhone: primero agregá la app a Pantalla de Inicio desde Safari (↑)';
+    if (pSt) pSt.textContent = msg;
+    if (dSt) dSt.textContent = msg;
+    return;
+  }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === 'granted') {
+      if (pSt) pSt.textContent = '✅ Notificaciones Push activas en este dispositivo';
+      if (pBtn) pBtn.textContent = '✅ Push activo (re-vincular)';
+      if (dSt) dSt.textContent = '✅ Push médico activo en este dispositivo';
+      if (dBtn) dBtn.textContent = '✅ Push activo';
+    }
+  } catch (e) {}
+}
+
+async function enableWebPushNotifications() {
+  if (isNative()) {
+    testNotification();
+    return;
+  }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    showToast('En iPhone: instalá la app en Pantalla de Inicio (Safari ↑) para activar Push');
+    return;
+  }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      showToast('Permiso de notificaciones denegado en el navegador');
+      return;
+    }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+    const j = sub.toJSON();
+    const role = isDoctorUnlocked() ? 'doctor' : 'patient';
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_push_subscriptions?on_conflict=endpoint`, {
+      method: 'POST',
+      headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify({
+        patient_key: PATIENT_KEY || 'doctor_global',
+        user_role: role,
+        endpoint: j.endpoint,
+        p256dh: j.keys?.p256dh || '',
+        auth: j.keys?.auth || '',
+        user_agent: (navigator.userAgent || '').slice(0, 180),
+        updated_at: new Date().toISOString()
+      })
+    });
+    if (!resp.ok) throw new Error('Push save failed');
+    haptic('success');
+    updatePushUiStatus();
+    showToast('✅ Notificaciones Push activadas en este dispositivo');
+  } catch (e) {
+    showToast('No se pudo activar Push. Verificá que la app esté instalada en Pantalla de Inicio.');
+  }
+}
+
+async function fireWebPush(targetRole, title, message) {
+  if (!authSession || !authSession.access_token || typeof fetch !== 'function') return;
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-vip-push`, {
+      method: 'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({
+        patient_key: PATIENT_KEY,
+        target_role: targetRole,
+        title,
+        message,
+        url: PWA_BASE_URL
+      })
+    });
+  } catch (e) {}
+}
+
+async function testPushOrNotif() {
+  if (isNative()) {
+    testNotification();
+    return;
+  }
+  await fireWebPush(isDoctorUnlocked() ? 'doctor' : 'patient', 'ChronoMed VIP · Prueba Push', 'Las notificaciones Push funcionan correctamente en este dispositivo.');
+  showToast('🔔 Push de prueba enviado');
 }
 
 function toggleAlarms(val) {
