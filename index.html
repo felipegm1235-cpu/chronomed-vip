@@ -1217,19 +1217,118 @@
     margin-bottom: 8px;
     color: var(--text);
   }
-  .next-control-banner {
-    background: linear-gradient(135deg, #0E2334 0%, #15384F 100%);
-    color: #F0F9FF;
-    border: 1.5px solid rgba(56, 189, 248, 0.55);
-    border-radius: 18px;
-    padding: 13px 15px;
-    margin-bottom: 12px;
-    box-shadow: var(--shadow-sm);
+  @keyframes calmBlueGlow {
+    0%, 100% { box-shadow: 0 4px 18px rgba(56, 189, 248, 0.16), 0 0 0 0 rgba(96, 165, 250, 0.22); }
+    50% { box-shadow: 0 6px 26px rgba(56, 189, 248, 0.34), 0 0 0 5px rgba(96, 165, 250, 0.10); }
   }
-  .next-control-banner.urgent {
-    background: linear-gradient(135deg, #3B1D0A 0%, #5B2B0F 100%);
+  .next-control-banner {
+    position: relative;
+    background: linear-gradient(135deg, #091B33 0%, #103258 56%, #154572 100%);
+    color: #F0F9FF;
+    border: 2px solid rgba(96, 165, 250, 0.72);
+    border-radius: 20px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 22px rgba(14, 65, 120, 0.28);
+  }
+  .next-control-banner.calm-active {
+    border-color: #60A5FA;
+    animation: calmBlueGlow 3.2s ease-in-out infinite;
+  }
+  .consult-banner-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(186, 230, 253, 0.38);
+    background: rgba(15, 23, 42, 0.36);
+    color: #E0F2FE;
+    font-size: 0.85rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .consult-calm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(56, 189, 248, 0.20);
+    color: #BAE6FD;
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.69rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+  .btn-consult-quest {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #93C5FD;
+    background: linear-gradient(135deg, #2563EB 0%, #0284C7 100%);
+    color: #FFFFFF;
+    font-weight: 900;
+    font-size: 0.82rem;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+  .btn-consult-quest:active { transform: scale(0.98); }
+  .pq-item {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-left: 3.5px solid #38BDF8;
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s ease;
+  }
+  .pq-item.answered {
+    border-left-color: var(--emerald);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .pq-item.missing {
     border-color: #F59E0B;
-    color: #FFFBEB;
+    border-left-color: #F59E0B;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+  }
+  .pq-opt-chip {
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.77rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+  }
+  .pq-opt-chip.active {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(14, 165, 233, 0.22));
+    border-color: #38BDF8;
+    color: #38BDF8;
+    font-weight: 900;
+  }
+  .radar-consult-card {
+    background: linear-gradient(135deg, rgba(14, 48, 84, 0.22), rgba(2, 132, 199, 0.12));
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    color: var(--text);
   }
   .low-stock-banner {
     background: var(--warn-bg);
@@ -2249,6 +2348,8 @@
         </div>
       </div>
 
+      <div id="patientPreConsultCard"></div>
+
       <div class="card" style="border-color:var(--gold-border)">
         <h3 class="card-title">💊 Receta Médica Oficial (RX)</h3>
         <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">
@@ -2375,6 +2476,15 @@
           Vista rápida de todos tus pacientes ordenados por urgencia clínica (tocá cualquier fila para abrir su ficha):
         </div>
         <div id="doctorControlTowerList"></div>
+      </div>
+
+      <!-- SCHEDULED CONSULTATION & PRE-CONSULTATION QUESTIONNAIRE -->
+      <div class="card" style="border-color:rgba(56,189,248,0.55)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <h3 class="card-title" style="margin:0;color:#38BDF8">🩺 Consulta Agendada y Cuestionario Pre-Consulta</h3>
+          <button class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;border-color:rgba(56,189,248,0.55);color:#38BDF8;font-weight:800" onclick="openNextControlModal()">📅 Agendar / Editar</button>
+        </div>
+        <div id="doctorConsultCardBody"></div>
       </div>
 
       <!-- LIVE DOCTOR ADJUSTMENT / INSTANT PATIENT NOTIFICATION -->
@@ -2701,7 +2811,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.10.0';
+const APP_VERSION  = '5.11.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -3413,6 +3523,12 @@ async function pullCloud(isManual) {
         }
         if (Array.isArray(p.history)) {
           state.settings.weeklyDayChanges = p.history;
+          changed = true;
+        }
+      } else if (n.note_key === 'pre_consult_questionnaire' && !pendingKeys.has('vip_clinical_notes|pre_consult_questionnaire')) {
+        const p = n.payload || {};
+        if (p && typeof p === 'object') {
+          state.preConsult = p;
           changed = true;
         }
       }
@@ -4498,6 +4614,7 @@ function renderStudiesHtml() {
 }
 
 function renderEstudios() {
+  renderPatientPreConsultCard();
   renderPatientOrders();
   renderPatientSharedEvolutions();
   renderPatientLabTrends();
@@ -8494,6 +8611,23 @@ function renderMedico() {
   if (unreviewedAdv > 0) {
     alerts.push(`<div class="alert-banner danger">🚨 <strong>${unreviewedAdv} reporte(s) de efectos adversos sin revisar</strong> (ver abajo con foto/detalle).</div>`);
   }
+  const pcRadar = ensurePreConsultData();
+  if (pcRadar.completedAt && !pcRadar.doctorReviewedAt) {
+    const doneDatePy = new Date(pcRadar.completedAt).toLocaleDateString('es-PY');
+    const cDatePy = patientProfile.nextControlDate ? formatIsoDatePy(patientProfile.nextControlDate) : '';
+    alerts.push(`
+      <div class="radar-consult-card">
+        <div style="font-size:0.73rem;font-weight:900;color:#38BDF8;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px">📋 Cuestionario pre-consulta completado · Nuevo</div>
+        <div style="font-weight:900;font-size:0.94rem">${escapeHtml(patientProfile.name)} completó todas las preguntas (${pcRadar.questions.length}/${pcRadar.questions.length})${cDatePy ? ' para su consulta del ' + cDatePy : ''}</div>
+        <div style="font-size:0.76rem;color:var(--text-2);margin-top:2px">Respondido el ${doneDatePy}. Podés revisar todas sus respuestas antes de la consulta.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:9px">
+          <button class="btn-consult-quest" style="min-height:34px;padding:6px 12px;font-size:0.76rem" onclick="openDoctorViewPreConsultModal()">👁️ Ver respuestas</button>
+          <button class="btn-secondary" style="padding:6px 10px;font-size:0.75rem" onclick="markPreConsultDoctorReviewed()">✅ Marcar revisado</button>
+        </div>
+      </div>
+    `);
+  }
+  renderDoctorConsultCard();
   const wkRadar = getWeeklyConfig();
   const wkGapDays = wkRadar.enabled ? getDaysSinceLastWeeklyInj() : null;
   if (wkGapDays !== null && wkGapDays >= 14) {
@@ -8666,14 +8800,35 @@ function syncNativeAlarms() {
     });
   }
   const ctrlDays = getDaysUntilNextControl();
-  if (ctrlDays !== null && ctrlDays >= 0 && ctrlDays <= 7 && !isDoctorUnlocked()) {
-    arr.push({
-      hour: 10, minute: 0, weekday: -1,
-      title: `📅 Control en ${ctrlDays === 0 ? 'HOY' : ctrlDays + ' día(s)'} · Dr. Melgarejo`,
-      body: pendingDailyStudies.length > 0
-        ? `Tu próximo control es el ${formatIsoDatePy(patientProfile.nextControlDate)}. Asegurate de subir tus resultados pendientes.`
-        : `Recordatorio: tu próximo control con el Dr. Felipe Melgarejo es el ${formatIsoDatePy(patientProfile.nextControlDate)}.`
-    });
+  if (ctrlDays !== null && ctrlDays >= 0 && ctrlDays <= 2 && !isDoctorUnlocked()) {
+    const pcAlarm = ensurePreConsultData();
+    const progAlarm = getPreConsultProgress();
+    const datePyAlarm = formatIsoDatePy(patientProfile.nextControlDate);
+    const timeSuffix = pcAlarm.consultTime ? ` (${pcAlarm.consultTime} hs)` : '';
+    const todayWeekday = new Date().getDay() + 1; // 1=Sun..7=Sat (matches Java Calendar)
+    if (ctrlDays === 2) {
+      arr.push({
+        hour: 20, minute: 30, weekday: todayWeekday,
+        title: '🩺 Consulta en 2 días · Dr. Felipe Melgarejo',
+        body: progAlarm.complete
+          ? `Tu consulta es el ${datePyAlarm}${timeSuffix}. Tu cuestionario ya está listo (podés editarlo en Estudios).`
+          : `Tu consulta es el ${datePyAlarm}${timeSuffix}. Completá tu cuestionario pre-consulta esta noche con tranquilidad.`
+      });
+    } else if (ctrlDays === 1 && !progAlarm.complete) {
+      arr.push({
+        hour: 20, minute: 30, weekday: todayWeekday,
+        title: '🩺 Mañana es tu consulta · Dr. Felipe Melgarejo',
+        body: `Recordatorio sereno: completá tu cuestionario pre-consulta antes de dormir para aprovechar mejor tu turno del ${datePyAlarm}${timeSuffix}.`
+      });
+    } else if (ctrlDays === 0) {
+      arr.push({
+        hour: 8, minute: 0, weekday: todayWeekday,
+        title: `🩺 Hoy es tu consulta${timeSuffix} · Dr. Felipe Melgarejo`,
+        body: progAlarm.complete
+          ? 'Buen día. Revisá tus respuestas o estudios en la app antes de tu consulta.'
+          : 'Buen día. Recordá completar tu cuestionario pre-consulta antes de asistir a tu turno.'
+      });
+    }
   }
   const todayWaterMl = Number((getTodayCheckin() || {}).waterMl) || 0;
   if (!isDoctorUnlocked() && todayWaterMl < 2000) {
@@ -8706,32 +8861,487 @@ function getDaysUntilNextControl() {
   return Math.round((target.getTime() - todayNoon.getTime()) / 86400000);
 }
 
+const DEFAULT_PRE_CONSULT_QUESTIONS = [
+  {
+    id: 'q_general',
+    text: '¿Cómo te sentiste en general desde la última consulta?',
+    options: ['Excelente, mejor que antes', 'Bien y estable', 'Con altibajos', 'Cansado / regular', 'Mal / con síntomas']
+  },
+  {
+    id: 'q_adherence',
+    text: '¿Cómo te fue cumpliendo tus medicamentos y suplementos diarios?',
+    options: ['Cumplí casi al 100%', 'Algún olvido puntual', 'Me costó algún horario', 'Tuve que suspender alguno']
+  },
+  {
+    id: 'q_tolerance',
+    text: '¿Tuviste molestias digestivas, mareos o efectos secundarios?',
+    options: ['Ninguna molestia', 'Reflujo o pesadez leve', 'Náuseas o saciedad intensa', 'Mareos al pararme', 'Otra molestia (detallar abajo)']
+  },
+  {
+    id: 'q_sleep',
+    text: '¿Cómo estuvo tu descanso nocturno, sueño y piernas inquietas (SPI)?',
+    options: ['Muy buen descanso', 'Sueño aceptable', 'Despertares frecuentes', 'Molestias nocturnas / SPI', 'Incomodidad con APAP']
+  },
+  {
+    id: 'q_habits',
+    text: '¿Cómo venís con alimentación, hidratación y actividad física?',
+    options: ['Cumpliendo muy bien las metas', 'Bien en dieta, me falta ejercicio', 'Me cuesta llegar al agua', 'Tuve eventos / desarreglos']
+  },
+  {
+    id: 'q_studies',
+    text: '¿Tenés listos tus laboratorios o estudios solicitados?',
+    options: ['Sí, ya los subí a la app', 'Sí, los llevo impresos', 'Falta retirar resultados', 'Todavía no me los realicé']
+  },
+  {
+    id: 'q_priority',
+    text: '¿Cuál es tu duda o tema principal para hablar en la consulta?',
+    options: ['Revisar laboratorios y metas', 'Ajustar dosis o medicación', 'Plan de peso y masa muscular', 'Sueño / energía / APAP', 'Control de rutina sin urgencias']
+  }
+];
+
+let dismissedConsultBannerKey = '';
+let preConsultDraftAnswers = {};
+let doctorEditQuestionsDraft = [];
+
+function ensurePreConsultData() {
+  if (!state.preConsult || typeof state.preConsult !== 'object') state.preConsult = {};
+  const pc = state.preConsult;
+  if (!Array.isArray(pc.questions) || !pc.questions.length) {
+    pc.questions = DEFAULT_PRE_CONSULT_QUESTIONS.map(q => ({ id: q.id, text: q.text, options: [...q.options] }));
+  }
+  if (!pc.answers || typeof pc.answers !== 'object') pc.answers = {};
+  if (typeof pc.consultTime !== 'string') pc.consultTime = '';
+  return pc;
+}
+
+function isPreConsultQuestionAnswered(q, ans) {
+  if (!ans || typeof ans !== 'object') return false;
+  return !!((ans.selected && String(ans.selected).trim()) || (ans.note && String(ans.note).trim()));
+}
+
+function getPreConsultProgress(customAnswers) {
+  const pc = ensurePreConsultData();
+  const ansMap = customAnswers || pc.answers || {};
+  const missingIds = [];
+  let answered = 0;
+  pc.questions.forEach(q => {
+    if (isPreConsultQuestionAnswered(q, ansMap[q.id])) answered++;
+    else missingIds.push(q.id);
+  });
+  const total = pc.questions.length;
+  return { answered, total, complete: total > 0 && answered === total, missingIds };
+}
+
+function isConsultActiveReminderWindow(days) {
+  if (days === null || days < 0 || days > 2) return false;
+  const hr = new Date().getHours();
+  if (days === 2) return hr >= 19; // 2 días antes, de noche
+  if (days === 1) return hr >= 19; // víspera de noche
+  if (days === 0) return hr < 14;  // día de la consulta, de mañana
+  return false;
+}
+
+function dismissConsultBannerSession() {
+  dismissedConsultBannerKey = `${patientProfile.nextControlDate || ''}`;
+  haptic('light');
+  renderNextControlBanner();
+  showToast('Aviso oculto por ahora (tu cuestionario sigue disponible en Estudios)');
+}
+
 function renderNextControlBanner() {
   const cont = document.getElementById('nextControlBannerContainer');
   if (!cont) return;
   const days = getDaysUntilNextControl();
-  if (days === null || days < -1) { cont.innerHTML = ''; return; }
+  if (days === null || days < 0) { cont.innerHTML = ''; return; }
+  const currentKey = `${patientProfile.nextControlDate || ''}`;
+  if (dismissedConsultBannerKey && dismissedConsultBannerKey === currentKey) {
+    cont.innerHTML = '';
+    return;
+  }
+  const pc = ensurePreConsultData();
+  const prog = getPreConsultProgress();
   const datePy = formatIsoDatePy(patientProfile.nextControlDate);
+  const timeTxt = pc.consultTime ? ` · ${escapeHtml(pc.consultTime)} hs` : '';
   const unverified = clinicalOrders.filter(o => o.order_type !== 'rx' && !o.doctor_verified && !o.deleted);
-  const isUrgent = days <= 7 && days >= 0;
-  const countdownText = days === 0 ? 'HOY' : (days === 1 ? 'mañana' : (days < 0 ? 'ayer' : `en ${days} días`));
+  const activeWindow = isConsultActiveReminderWindow(days);
+  const countdownText = days === 0 ? 'HOY' : (days === 1 ? 'MAÑANA' : `en ${days} días`);
+  const windowHint = days === 0
+    ? '🌅 Buen día — tu consulta con el Dr. Melgarejo es hoy.'
+    : (days === 2
+        ? '🌙 Faltan 2 días — momento ideal para completar tu cuestionario con tranquilidad.'
+        : '🔔 Avisos automáticos: 2 días antes (de noche · 20:30 hs) y el día de la consulta (de mañana · 08:00 hs).');
+
   cont.innerHTML = `
-    <div class="next-control-banner ${isUrgent ? 'urgent' : ''}">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;opacity:0.86">
-          📅 Próximo Control Médico · ${countdownText}
-        </div>
-        <span style="font-weight:900;font-size:0.88rem">${datePy}</span>
+    <div class="next-control-banner ${activeWindow ? 'calm-active' : ''}">
+      <button type="button" class="consult-banner-close" title="Ocultar hasta la próxima vez" onclick="dismissConsultBannerSession()">✕</button>
+      <div class="consult-calm-badge">🩺 Consulta Médica Agendada · ${countdownText}</div>
+      <div style="font-size:1.06rem;font-weight:900;padding-right:32px;color:#F8FAFC">
+        Dr. Felipe Melgarejo · ${datePy}${timeTxt}
       </div>
-      ${patientProfile.nextControlNote ? `<div style="font-size:0.82rem;opacity:0.92;margin-top:4px">${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
-      ${isUrgent && unverified.length > 0 ? `
-        <div style="font-size:0.8rem;margin-top:6px;font-weight:800;color:#FDE68A">
-          ⚠️ Tenés ${unverified.length} estudio(s) pendiente(s) de subir o verificar antes de tu consulta.
-        </div>
-        <button class="btn-secondary" style="margin-top:7px;background:rgba(255,255,255,0.16);color:#FFFBEB;border-color:rgba(255,255,255,0.3);padding:6px 11px;font-size:0.76rem" onclick="switchTab('estudios')">📎 Ir a Estudios / Subir resultados</button>
-      ` : ''}
+      ${patientProfile.nextControlNote ? `<div style="font-size:0.83rem;color:#E0F2FE;margin-top:4px;line-height:1.4">${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
+      <div style="font-size:0.75rem;color:#BAE6FD;margin-top:6px;line-height:1.4">${windowHint}</div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <button type="button" class="btn-consult-quest" onclick="openPreConsultQuestionnaireModal()">
+          ${prog.complete
+            ? `✅ Cuestionario completo (${prog.total}/${prog.total}) · Ver / Editar`
+            : `📋 Completar cuestionario (${prog.answered}/${prog.total})`}
+        </button>
+        ${unverified.length > 0 ? `
+          <button type="button" class="btn-secondary" style="background:rgba(255,255,255,0.12);color:#E0F2FE;border-color:rgba(147,197,253,0.4);padding:7px 11px;font-size:0.76rem" onclick="switchTab('estudios')">📎 Ver estudios (${unverified.length})</button>
+        ` : ''}
+      </div>
+      ${prog.complete ? `<div style="font-size:0.72rem;color:#7DD3FC;margin-top:7px;font-weight:700">✓ Enviado al Dr. Melgarejo · Podés revisar o editar tus respuestas cuando quieras en "Estudios".</div>` : ''}
     </div>
   `;
+}
+
+function renderPatientPreConsultCard() {
+  const el = document.getElementById('patientPreConsultCard');
+  if (!el) return;
+  const pc = ensurePreConsultData();
+  const prog = getPreConsultProgress();
+  const hasDate = !!patientProfile.nextControlDate;
+  if (!hasDate && !pc.completedAt) {
+    el.innerHTML = '';
+    return;
+  }
+  const datePy = hasDate ? formatIsoDatePy(patientProfile.nextControlDate) : 'Sin fecha fijada';
+  const timeTxt = pc.consultTime ? ` · ${escapeHtml(pc.consultTime)} hs` : '';
+  const days = getDaysUntilNextControl();
+  const badgeTxt = days === null ? '' : (days === 0 ? 'HOY' : (days === 1 ? 'mañana' : (days > 1 ? `en ${days} días` : `hace ${Math.abs(days)}d`)));
+  el.innerHTML = `
+    <div class="card" style="border:1.5px solid rgba(96,165,250,0.62);background:linear-gradient(135deg, rgba(11,30,54,0.12), rgba(14,165,233,0.06))">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <div>
+          <div style="font-size:0.72rem;font-weight:900;color:#38BDF8;text-transform:uppercase;letter-spacing:0.05em">🩺 Próxima Consulta y Cuestionario</div>
+          <div style="font-size:0.98rem;font-weight:900;margin-top:2px">${datePy}${timeTxt}${badgeTxt ? ` <span style="font-size:0.76rem;color:#38BDF8;font-weight:800">(${badgeTxt})</span>` : ''}</div>
+        </div>
+        <span class="goal-pill ${prog.complete ? 'met' : 'off'}">${prog.complete ? `✅ Completo (${prog.total}/${prog.total})` : `Pendiente ${prog.answered}/${prog.total}`}</span>
+      </div>
+      ${patientProfile.nextControlNote ? `<div style="font-size:0.8rem;color:var(--text-2);margin-bottom:8px">📝 ${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
+      ${prog.complete ? `
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:0.77rem">
+          ${pc.questions.map((q, idx) => {
+            const a = pc.answers[q.id] || {};
+            const txt = [a.selected, a.note].filter(Boolean).join(' — ');
+            return `<div style="margin-bottom:4px"><strong>${idx + 1}.</strong> <span style="color:var(--text-2)">${escapeHtml(q.text)}</span><br/><span style="color:#38BDF8;font-weight:800">→ ${escapeHtml(txt)}</span></div>`;
+          }).join('')}
+        </div>
+      ` : `
+        <div style="font-size:0.79rem;color:var(--text-2);margin-bottom:10px">
+          Completá todas las preguntas del cuestionario pre-consulta para que el Dr. Melgarejo llegue preparado con todo tu resumen. Podés editar tus respuestas cuantas veces quieras.
+        </div>
+      `}
+      <button type="button" class="btn-consult-quest" style="width:100%" onclick="openPreConsultQuestionnaireModal()">
+        ${prog.complete ? '✏️ Editar o revisar mis respuestas' : `📋 Completar cuestionario (${prog.answered}/${prog.total})`}
+      </button>
+    </div>
+  `;
+}
+
+function openPreConsultQuestionnaireModal() {
+  const pc = ensurePreConsultData();
+  preConsultDraftAnswers = {};
+  pc.questions.forEach(q => {
+    const existing = pc.answers[q.id] || {};
+    preConsultDraftAnswers[q.id] = {
+      selected: existing.selected || '',
+      note: existing.note || ''
+    };
+  });
+  const datePy = patientProfile.nextControlDate ? formatIsoDatePy(patientProfile.nextControlDate) : 'Próximo control';
+  const timeTxt = pc.consultTime ? ` · ${escapeHtml(pc.consultTime)} hs` : '';
+  const prog = getPreConsultProgress(preConsultDraftAnswers);
+  openModal(`
+    <div style="border-bottom:1px solid var(--border);padding-bottom:9px;margin-bottom:10px">
+      <div style="font-size:0.72rem;font-weight:900;color:#38BDF8;text-transform:uppercase;letter-spacing:0.05em">🩺 Cuestionario Pre-Consulta VIP</div>
+      <h3 style="margin:3px 0 4px;font-size:1.06rem;font-weight:900">Consulta: ${datePy}${timeTxt}</h3>
+      <div style="font-size:0.79rem;color:var(--text-2)">
+        Respondé <strong>todas las preguntas</strong> con tranquilidad (podés tocar una respuesta rápida o escribir tu detalle). Al finalizar, se enviará automáticamente al Dr. Melgarejo y podrás editarlo cuando quieras en <strong>Estudios</strong>.
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.78rem;font-weight:900;color:#38BDF8">
+        <span id="pqProgressLabel">Completadas: ${prog.answered} de ${prog.total}</span>
+        <span id="pqProgressPct">${Math.round((prog.answered / Math.max(1, prog.total)) * 100)}%</span>
+      </div>
+      <div class="bar-track" style="margin-top:4px">
+        <div class="bar-fill" id="pqProgressFill" style="width:${Math.round((prog.answered / Math.max(1, prog.total)) * 100)}%;background:linear-gradient(90deg,#2563EB,#38BDF8)"></div>
+      </div>
+    </div>
+
+    <div id="pqQuestionsList">
+      ${pc.questions.map((q, idx) => {
+        const ans = preConsultDraftAnswers[q.id] || { selected: '', note: '' };
+        const isDone = isPreConsultQuestionAnswered(q, ans);
+        const hasOpts = Array.isArray(q.options) && q.options.length > 0;
+        return `
+          <div class="pq-item ${isDone ? 'answered' : ''}" id="pqItem_${q.id}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:7px">
+              <div style="font-size:0.84rem;font-weight:900;line-height:1.35">${idx + 1}. ${escapeHtml(q.text)}</div>
+              <span class="goal-pill ${isDone ? 'met' : 'off'}" id="pqBadge_${q.id}" style="flex-shrink:0;font-size:0.68rem">${isDone ? '✓ Lista' : 'Pendiente'}</span>
+            </div>
+            ${hasOpts ? `
+              <div class="scale-row" style="margin-bottom:7px">
+                ${q.options.map((opt, oi) => `
+                  <button type="button" class="pq-opt-chip ${ans.selected === opt ? 'active' : ''}" data-pq-opt="${q.id}" data-pq-idx="${oi}" onclick="selectPreConsultOption('${q.id}', ${oi})">${escapeHtml(opt)}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+            <input type="text" id="pqNote_${q.id}" value="${escapeHtml(ans.note || '')}" placeholder="${hasOpts ? 'Detalle adicional (opcional)...' : 'Escribí tu respuesta acá...'}" oninput="updatePreConsultDraftNote('${q.id}', this.value)" style="width:100%;font-size:0.82rem" />
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div style="display:flex;gap:9px;margin-top:12px">
+      <button type="button" class="btn-secondary" style="flex:0.85" onclick="closeModal()">Cerrar</button>
+      <button type="button" class="btn-consult-quest" id="btnSubmitPreConsult" style="flex:1.4" onclick="submitPreConsultQuestionnaire()">✓ Enviar cuestionario completo</button>
+    </div>
+  `);
+}
+
+function refreshPreConsultModalQuestionUi(qId) {
+  const pc = ensurePreConsultData();
+  const q = pc.questions.find(x => x.id === qId);
+  const ans = preConsultDraftAnswers[qId] || { selected: '', note: '' };
+  const isDone = isPreConsultQuestionAnswered(q, ans);
+  const card = document.getElementById(`pqItem_${qId}`);
+  const badge = document.getElementById(`pqBadge_${qId}`);
+  if (card) {
+    card.classList.toggle('answered', isDone);
+    if (isDone) card.classList.remove('missing');
+  }
+  if (badge) {
+    badge.className = `goal-pill ${isDone ? 'met' : 'off'}`;
+    badge.textContent = isDone ? '✓ Lista' : 'Pendiente';
+  }
+  const prog = getPreConsultProgress(preConsultDraftAnswers);
+  const pct = Math.round((prog.answered / Math.max(1, prog.total)) * 100);
+  const lbl = document.getElementById('pqProgressLabel');
+  const pEl = document.getElementById('pqProgressPct');
+  const fill = document.getElementById('pqProgressFill');
+  if (lbl) lbl.textContent = `Completadas: ${prog.answered} de ${prog.total}`;
+  if (pEl) pEl.textContent = `${pct}%`;
+  if (fill) fill.style.width = `${pct}%`;
+}
+
+function selectPreConsultOption(qId, optIdx) {
+  const pc = ensurePreConsultData();
+  const q = pc.questions.find(x => x.id === qId);
+  if (!q || !Array.isArray(q.options)) return;
+  const opt = q.options[optIdx];
+  if (opt === undefined) return;
+  preConsultDraftAnswers[qId] = preConsultDraftAnswers[qId] || { selected: '', note: '' };
+  preConsultDraftAnswers[qId].selected = (preConsultDraftAnswers[qId].selected === opt) ? '' : opt;
+  document.querySelectorAll(`[data-pq-opt="${qId}"]`).forEach(btn => {
+    const idx = parseInt(btn.getAttribute('data-pq-idx'), 10);
+    btn.classList.toggle('active', preConsultDraftAnswers[qId].selected === q.options[idx]);
+  });
+  haptic('light');
+  refreshPreConsultModalQuestionUi(qId);
+}
+
+function updatePreConsultDraftNote(qId, val) {
+  preConsultDraftAnswers[qId] = preConsultDraftAnswers[qId] || { selected: '', note: '' };
+  preConsultDraftAnswers[qId].note = val;
+  refreshPreConsultModalQuestionUi(qId);
+}
+
+function submitPreConsultQuestionnaire() {
+  const pc = ensurePreConsultData();
+  const prog = getPreConsultProgress(preConsultDraftAnswers);
+  if (!prog.complete) {
+    prog.missingIds.forEach(id => {
+      const card = document.getElementById(`pqItem_${id}`);
+      if (card) card.classList.add('missing');
+    });
+    const firstMissing = document.getElementById(`pqItem_${prog.missingIds[0]}`);
+    if (firstMissing && typeof firstMissing.scrollIntoView === 'function') {
+      firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    haptic('light');
+    showToast(`Te faltan ${prog.missingIds.length} pregunta(s) por responder antes de enviar`);
+    return;
+  }
+
+  const wasAlreadyCompleted = !!pc.completedAt;
+  const nowIso = new Date().toISOString();
+  pc.answers = JSON.parse(JSON.stringify(preConsultDraftAnswers));
+  pc.consultDate = patientProfile.nextControlDate || pc.consultDate || '';
+  pc.completedAt = pc.completedAt || nowIso;
+  pc.updatedAt = nowIso;
+  pc.doctorReviewedAt = null;
+
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'pre_consult_questionnaire', {
+    note_key: 'pre_consult_questionnaire',
+    payload: pc
+  });
+  saveState();
+  syncNativeAlarms();
+  closeModal();
+  haptic('success');
+  renderAll();
+  if (!isDoctorUnlocked()) {
+    const cDatePy = patientProfile.nextControlDate ? formatIsoDatePy(patientProfile.nextControlDate) : 'próximo control';
+    fireWebPush(
+      'doctor',
+      wasAlreadyCompleted ? '📋 Cuestionario pre-consulta actualizado' : '📋 Cuestionario pre-consulta completado',
+      `${patientProfile.name} ${wasAlreadyCompleted ? 'actualizó' : 'completó'} las ${pc.questions.length} preguntas para su consulta (${cDatePy}). Tocá para leerlas.`
+    );
+  }
+  showToast('✅ Cuestionario enviado al Dr. Melgarejo (podés editarlo cuando quieras en Estudios)');
+}
+
+function renderDoctorConsultCard() {
+  const el = document.getElementById('doctorConsultCardBody');
+  if (!el) return;
+  const pc = ensurePreConsultData();
+  const prog = getPreConsultProgress();
+  const hasDate = !!patientProfile.nextControlDate;
+  const datePy = hasDate ? formatIsoDatePy(patientProfile.nextControlDate) : 'Sin consulta agendada';
+  const timeTxt = pc.consultTime ? ` · ${escapeHtml(pc.consultTime)} hs` : '';
+  const days = getDaysUntilNextControl();
+  const badge = days === null ? '' : (days === 0 ? 'HOY' : (days > 0 ? `en ${days}d` : `hace ${Math.abs(days)}d`));
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <div style="font-size:0.9rem;font-weight:900">
+        📅 ${datePy}${timeTxt}${badge ? ` <span style="color:#38BDF8;font-size:0.78rem">(${badge})</span>` : ''}
+      </div>
+      <span class="goal-pill ${prog.complete ? 'met' : 'off'}">${prog.complete ? `✅ Cuestionario completo (${prog.total}/${prog.total})` : `Cuestionario: ${prog.answered}/${prog.total}`}</span>
+    </div>
+    ${patientProfile.nextControlNote ? `<div style="font-size:0.79rem;color:var(--text-2);margin-bottom:6px">📝 ${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
+    <div style="font-size:0.74rem;color:var(--text-3);margin-bottom:9px">
+      El paciente ve una notificación azul serena (avisos automáticos 2 días antes de noche y el día de la consulta de mañana) y puede editar sus respuestas en <strong>Estudios</strong>.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px">
+      ${prog.complete ? `<button type="button" class="btn-consult-quest" style="min-height:36px;padding:6px 12px;font-size:0.76rem" onclick="openDoctorViewPreConsultModal()">👁️ Ver respuestas (${prog.total})</button>` : ''}
+      <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem" onclick="openDoctorQuestionnaireEditorModal()">✏️ Preguntas y respuestas pre-hechas (${pc.questions.length})</button>
+    </div>
+  `;
+}
+
+function openDoctorViewPreConsultModal() {
+  const pc = ensurePreConsultData();
+  const datePy = patientProfile.nextControlDate ? formatIsoDatePy(patientProfile.nextControlDate) : 'Sin fecha';
+  const timeTxt = pc.consultTime ? ` · ${escapeHtml(pc.consultTime)} hs` : '';
+  const updStr = pc.updatedAt ? new Date(pc.updatedAt).toLocaleString('es-PY') : '';
+  openModal(`
+    <div style="font-size:0.72rem;font-weight:900;color:#38BDF8;text-transform:uppercase;letter-spacing:0.05em">📋 Respuestas del Paciente</div>
+    <h3 style="margin:3px 0 4px;font-size:1.06rem;font-weight:900">${escapeHtml(patientProfile.name)} · Consulta ${datePy}${timeTxt}</h3>
+    ${updStr ? `<div style="font-size:0.74rem;color:var(--text-3);margin-bottom:10px">Última actualización: ${escapeHtml(updStr)}</div>` : ''}
+    ${pc.questions.map((q, idx) => {
+      const a = pc.answers[q.id] || {};
+      const sel = a.selected || '';
+      const note = a.note || '';
+      return `
+        <div class="pq-item ${sel || note ? 'answered' : ''}">
+          <div style="font-size:0.8rem;font-weight:800;color:var(--text-2);margin-bottom:4px">${idx + 1}. ${escapeHtml(q.text)}</div>
+          ${sel ? `<div style="font-size:0.88rem;font-weight:900;color:#38BDF8">✓ ${escapeHtml(sel)}</div>` : ''}
+          ${note ? `<div style="font-size:0.83rem;color:var(--text);margin-top:3px">📝 ${escapeHtml(note)}</div>` : ''}
+          ${(!sel && !note) ? `<div style="font-size:0.78rem;color:var(--text-3);font-style:italic">Sin responder todavía</div>` : ''}
+        </div>
+      `;
+    }).join('')}
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button type="button" class="btn-secondary" style="flex:1" onclick="closeModal()">Cerrar</button>
+      ${pc.completedAt && !pc.doctorReviewedAt ? `<button type="button" class="btn-primary" style="flex:1.2" onclick="markPreConsultDoctorReviewed(); closeModal()">✅ Marcar revisado</button>` : ''}
+    </div>
+  `);
+}
+
+function markPreConsultDoctorReviewed() {
+  const pc = ensurePreConsultData();
+  pc.doctorReviewedAt = new Date().toISOString();
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'pre_consult_questionnaire', {
+    note_key: 'pre_consult_questionnaire',
+    payload: pc
+  });
+  saveState();
+  haptic('success');
+  renderMedico();
+  showToast('✅ Cuestionario marcado como revisado');
+}
+
+function openDoctorQuestionnaireEditorModal() {
+  const pc = ensurePreConsultData();
+  doctorEditQuestionsDraft = pc.questions.map(q => ({
+    id: q.id,
+    text: q.text,
+    options: Array.isArray(q.options) ? [...q.options] : []
+  }));
+  renderDoctorQuestionnaireEditorModal();
+}
+
+function renderDoctorQuestionnaireEditorModal() {
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">✏️ Personalizar Cuestionario Pre-Consulta</h3>
+    <div style="font-size:0.79rem;color:var(--text-2);margin-bottom:10px">
+      Editá las preguntas o las <strong>respuestas pre-hechas</strong> (separadas por coma). Si dejás las respuestas pre-hechas vacías, la pregunta queda de texto libre.
+    </div>
+    <div id="docQuestEditList">
+      ${doctorEditQuestionsDraft.map((q, idx) => `
+        <div class="pq-item" style="margin-bottom:9px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+            <span style="font-size:0.74rem;font-weight:900;color:#38BDF8">Pregunta ${idx + 1}</span>
+            ${doctorEditQuestionsDraft.length > 1 ? `<button type="button" class="btn-secondary" style="padding:3px 8px;font-size:0.7rem;color:var(--danger)" onclick="removeDoctorDraftQuestion(${idx})">✕ Quitar</button>` : ''}
+          </div>
+          <input type="text" id="dqText_${idx}" value="${escapeHtml(q.text)}" placeholder="Escribí la pregunta..." oninput="doctorEditQuestionsDraft[${idx}].text=this.value" style="width:100%;margin-bottom:6px;font-weight:700" />
+          <label style="font-size:0.71rem;font-weight:800;color:var(--text-3);display:block;margin-bottom:3px">Respuestas pre-hechas (separadas por coma, opcional):</label>
+          <input type="text" id="dqOpts_${idx}" value="${escapeHtml((q.options || []).join(', '))}" placeholder="Ej: Excelente, Bien, Regular, Mal" oninput="doctorEditQuestionsDraft[${idx}].options=this.value.split(',').map(s=>s.trim()).filter(Boolean)" style="width:100%;font-size:0.79rem" />
+        </div>
+      `).join('')}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button type="button" class="btn-secondary" style="flex:1;font-size:0.78rem" onclick="addDoctorDraftQuestion()">+ Agregar pregunta</button>
+      <button type="button" class="btn-secondary" style="flex:1;font-size:0.78rem" onclick="resetDoctorDraftQuestions()">↺ Restaurar sugeridas</button>
+    </div>
+    <div style="display:flex;gap:9px">
+      <button type="button" class="btn-secondary" style="flex:0.85" onclick="closeModal()">Cancelar</button>
+      <button type="button" class="btn-primary" style="flex:1.3" onclick="saveDoctorQuestionnaireTemplate()">✓ Guardar cuestionario</button>
+    </div>
+  `);
+}
+
+function addDoctorDraftQuestion() {
+  doctorEditQuestionsDraft.push({ id: `q_custom_${Date.now()}`, text: '', options: [] });
+  renderDoctorQuestionnaireEditorModal();
+}
+
+function removeDoctorDraftQuestion(idx) {
+  doctorEditQuestionsDraft.splice(idx, 1);
+  renderDoctorQuestionnaireEditorModal();
+}
+
+function resetDoctorDraftQuestions() {
+  doctorEditQuestionsDraft = DEFAULT_PRE_CONSULT_QUESTIONS.map(q => ({ id: q.id, text: q.text, options: [...q.options] }));
+  renderDoctorQuestionnaireEditorModal();
+}
+
+function saveDoctorQuestionnaireTemplate() {
+  const cleaned = doctorEditQuestionsDraft
+    .map((q, idx) => ({
+      id: q.id || `q_${idx + 1}`,
+      text: String(q.text || '').trim(),
+      options: Array.isArray(q.options) ? q.options.map(s => String(s).trim()).filter(Boolean) : []
+    }))
+    .filter(q => q.text.length > 0);
+  if (!cleaned.length) {
+    showToast('Dejá al menos 1 pregunta en el cuestionario');
+    return;
+  }
+  const pc = ensurePreConsultData();
+  pc.questions = cleaned;
+  // Re-evaluate completion against updated question list
+  const prog = getPreConsultProgress();
+  if (!prog.complete) pc.completedAt = null;
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'pre_consult_questionnaire', {
+    note_key: 'pre_consult_questionnaire',
+    payload: pc
+  });
+  saveState();
+  closeModal();
+  haptic('success');
+  renderAll();
+  showToast(`✓ Cuestionario actualizado (${cleaned.length} preguntas)`);
 }
 
 function renderDocNextControlBar() {
@@ -8739,35 +9349,52 @@ function renderDocNextControlBar() {
   if (!el) return;
   const days = getDaysUntilNextControl();
   if (!patientProfile.nextControlDate) {
-    el.innerHTML = `<div style="font-size:0.75rem;opacity:0.78">📅 Próximo control: <em>Sin agendar</em></div>`;
+    el.innerHTML = `<div style="font-size:0.75rem;opacity:0.78">📅 Próxima consulta: <em>Sin agendar</em></div>`;
     return;
   }
+  const pc = ensurePreConsultData();
   const datePy = formatIsoDatePy(patientProfile.nextControlDate);
+  const timeTxt = pc.consultTime ? ` · ${escapeHtml(pc.consultTime)} hs` : '';
   const badge = days === 0 ? 'HOY' : (days > 0 ? `en ${days}d` : `hace ${Math.abs(days)}d`);
-  el.innerHTML = `<div style="font-size:0.76rem;color:#7DD3FC;font-weight:800">📅 Próximo control: ${datePy} (${badge})${patientProfile.nextControlNote ? ' · ' + escapeHtml(patientProfile.nextControlNote) : ''}</div>`;
+  el.innerHTML = `<div style="font-size:0.76rem;color:#7DD3FC;font-weight:800">🩺 Próxima consulta: ${datePy}${timeTxt} (${badge})${patientProfile.nextControlNote ? ' · ' + escapeHtml(patientProfile.nextControlNote) : ''}</div>`;
 }
 
 function openNextControlModal() {
+  const pc = ensurePreConsultData();
   openModal(`
-    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">📅 Agendar Próximo Control VIP</h3>
-    <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:10px">
-      Al definir la fecha, el paciente verá una cuenta regresiva en su inicio y recibirá recordatorio 7 días antes si le faltan estudios.
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">🩺 Agendar Consulta VIP</h3>
+    <div style="font-size:0.81rem;color:var(--text-2);margin-bottom:10px">
+      Al agendar la consulta, el paciente verá una <strong>tarjeta azul serena</strong> con su <strong>cuestionario pre-consulta</strong> y recibirá avisos automáticos <strong>2 días antes (de noche, 20:30 hs)</strong> y <strong>el día de la consulta (de mañana, 08:00 hs)</strong>.
     </div>
-    <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:4px">Fecha del próximo control</label>
-    <input type="date" id="ncDateInput" value="${escapeHtml((patientProfile.nextControlDate || '').slice(0, 10))}" style="width:100%;margin-bottom:10px" />
-    <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:4px">Indicaciones previas (opcional)</label>
-    <input type="text" id="ncNoteInput" value="${escapeHtml(patientProfile.nextControlNote || '')}" placeholder="Ej: Traer laboratorio en ayunas y reporte APAP" style="width:100%;margin-bottom:12px" />
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <div style="flex:1.25">
+        <label style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:4px">Fecha de la consulta</label>
+        <input type="date" id="ncDateInput" value="${escapeHtml((patientProfile.nextControlDate || '').slice(0, 10))}" style="width:100%" />
+      </div>
+      <div style="flex:0.85">
+        <label style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:4px">Horario (opcional)</label>
+        <input type="time" id="ncTimeInput" value="${escapeHtml(pc.consultTime || '')}" style="width:100%" />
+      </div>
+    </div>
+    <label style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:4px">Indicaciones previas (opcional)</label>
+    <input type="text" id="ncNoteInput" value="${escapeHtml(patientProfile.nextControlNote || '')}" placeholder="Ej: Traer laboratorio en ayunas y reporte APAP" style="width:100%;margin-bottom:10px" />
+    <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;font-weight:700;margin-bottom:12px;cursor:pointer">
+      <input type="checkbox" id="chkResetPreConsult" ${pc.completedAt && pc.consultDate && pc.consultDate !== (patientProfile.nextControlDate || '').slice(0, 10) ? 'checked' : ''} style="width:17px;height:17px" />
+      <span>Iniciar cuestionario nuevo en blanco para esta consulta</span>
+    </label>
     <div style="display:flex;gap:8px">
       <button class="btn-secondary" style="flex:0.8" onclick="closeModal()">Cancelar</button>
       ${patientProfile.nextControlDate ? `<button class="btn-secondary" style="flex:0.8;color:var(--danger)" onclick="saveNextControlDate(true)">Quitar</button>` : ''}
-      <button class="btn-primary" style="flex:1.2" onclick="saveNextControlDate(false)">✓ Guardar control</button>
+      <button class="btn-primary" style="flex:1.25" onclick="saveNextControlDate(false)">✓ Guardar consulta</button>
     </div>
   `);
 }
 
 async function saveNextControlDate(clearIt) {
   const dateVal = clearIt ? null : ((document.getElementById('ncDateInput')?.value || '').trim() || null);
+  const timeVal = clearIt ? '' : ((document.getElementById('ncTimeInput')?.value || '').trim());
   const noteVal = clearIt ? '' : (document.getElementById('ncNoteInput')?.value || '').trim();
+  const resetQuest = !clearIt && !!(document.getElementById('chkResetPreConsult')?.checked);
   try {
     await refreshDoctorTokenIfNeeded();
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}`, {
@@ -8780,22 +9407,38 @@ async function saveNextControlDate(clearIt) {
     patientProfile.nextControlNote = noteVal;
     const dp = doctorPatients.find(p => p.patient_key === PATIENT_KEY);
     if (dp) { dp.next_control_date = dateVal; dp.next_control_note = noteVal; }
+    const pc = ensurePreConsultData();
+    pc.consultDate = dateVal || '';
+    pc.consultTime = timeVal;
+    if (resetQuest) {
+      pc.answers = {};
+      pc.completedAt = null;
+      pc.updatedAt = null;
+      pc.doctorReviewedAt = null;
+    }
+    dismissedConsultBannerKey = '';
+    enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'pre_consult_questionnaire', {
+      note_key: 'pre_consult_questionnaire',
+      payload: pc
+    });
+    saveState();
     closeModal();
     haptic('success');
     syncNativeAlarms();
     renderAll();
     if (dateVal) {
-      sendDoctorAlertDirect(
-        `Próximo control agendado: ${formatIsoDatePy(dateVal)}`,
-        noteVal || `Tu próximo control con el Dr. Felipe Melgarejo quedó fijado para el ${formatIsoDatePy(dateVal)}.`,
-        ''
+      const timePart = timeVal ? ` a las ${timeVal} hs` : '';
+      fireWebPush(
+        'patient',
+        `🩺 Consulta agendada: ${formatIsoDatePy(dateVal)}${timePart}`,
+        noteVal || `Tu consulta con el Dr. Felipe Melgarejo quedó agendada. Ya podés completar tu cuestionario pre-consulta en la app.`
       );
-      showToast('📅 Próximo control guardado y avisado');
+      showToast('🩺 Consulta agendada y notificada al paciente');
     } else {
-      showToast('Control quitado');
+      showToast('Consulta quitada');
     }
   } catch (e) {
-    showToast('Error al guardar próximo control');
+    showToast('Error al guardar consulta');
   }
 }
 

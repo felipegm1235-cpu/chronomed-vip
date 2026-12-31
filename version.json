@@ -1,1 +1,1 @@
-{"version":"5.10.0","notes":"Semanal más limpio sin observación redundante y registro de motivo al cambiar día fijo semanal con motivos más frecuentes y alerta de seguridad de 72 hs"}
+{"version":"5.11.0","notes":"Consulta médica agendada con tarjeta azul serena, avisos automáticos 2 días antes (noche) y día de consulta (mañana), cuestionario pre-consulta obligatorio con respuestas pre-hechas, aviso automático al médico y edición libre en Estudios"}
