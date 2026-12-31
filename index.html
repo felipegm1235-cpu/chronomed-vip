@@ -1043,6 +1043,69 @@
     padding: 6px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
   }
   .patient-chip.active { background: var(--gold-bright); color: #0D151C; border-color: var(--gold-bright); }
+
+  /* 28-Day Adherence Heatmap & SVG Clinical Charts */
+  .heatmap-head {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--text-3);
+    margin-bottom: 5px;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .hm-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--text-3);
+  }
+  .hm-cell.lvl-high { background: var(--emerald); border-color: var(--emerald); color: #FFF; }
+  .hm-cell.lvl-mid  { background: var(--gold-bright); border-color: var(--gold); color: #0D151C; }
+  .hm-cell.lvl-low  { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+  .hm-cell.is-today { box-shadow: 0 0 0 2px var(--obsidian); }
+  html.dark .hm-cell.is-today { box-shadow: 0 0 0 2px var(--gold-bright); }
+
+  .chart-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .chart-svg { width: 100%; height: 96px; display: block; overflow: visible; }
+
+  .proto-med-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.84rem;
+  }
+  .proto-med-item:last-child { border-bottom: none; }
 </style>
 </head>
 <body>
@@ -1104,9 +1167,9 @@
       <div id="blocksContainer"></div>
 
       <!-- SUSPENSIONES Y SEGURIDAD -->
-      <div class="card" style="border-color:var(--danger-border);background:var(--danger-bg)">
+      <div class="card" id="suspensionsCard" style="border-color:var(--danger-border);background:var(--danger-bg)">
         <h3 class="card-title" style="color:var(--danger);margin-bottom:6px">⛔ Suspensiones y Alertas Activas</h3>
-        <div style="font-size:0.86rem;color:var(--text);line-height:1.5">
+        <div id="suspensionsBody" style="font-size:0.86rem;color:var(--text);line-height:1.5">
           • <strong>Cabergolina 0.5 mg:</strong> SUSPENDIDA hasta reevaluar prolactina y evolución de SPI.<br/>
           • <strong>Abstinencia total de alcohol:</strong> gatillo confirmado de Síndrome de Piernas Inquietas (SPI).
         </div>
@@ -1301,32 +1364,26 @@
       </div>
     </section>
 
-    <!-- TAB 4: DASHBOARD MÉDICO TRATANTE (CON PIN) -->
+    <!-- TAB 4: DASHBOARD MÉDICO TRATANTE (SUPABASE AUTH JWT) -->
     <section id="tab-medico" class="tab-panel">
       <div id="medicoLockView">
         <div class="pin-card">
-          <div style="font-size:2rem;margin-bottom:6px">🩺🔒</div>
-          <div class="vip-kicker">Acceso Exclusivo Médico Tratante</div>
+          <div style="font-size:2rem;margin-bottom:6px">🩺🔐</div>
+          <div class="vip-kicker">Acceso Médico Autenticado · Supabase Auth</div>
           <div style="font-size:1.15rem;font-weight:900;margin-top:4px">Dr. Felipe Melgarejo González</div>
-          <div style="font-size:0.8rem;opacity:0.75;margin-top:4px">Ingresá el PIN médico de 4 dígitos para ver telemetría, laboratorios y ajustes</div>
-          <div class="pin-dots" id="pinDots">
-            <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+          <div style="font-size:0.8rem;opacity:0.78;margin:4px 0 16px">
+            Iniciá sesión con tu cuenta médica para administrar pacientes VIP, editar protocolos y ver telemetría clínica.
           </div>
-          <div class="pin-pad">
-            <button class="pin-key" onclick="pinPress('1')">1</button>
-            <button class="pin-key" onclick="pinPress('2')">2</button>
-            <button class="pin-key" onclick="pinPress('3')">3</button>
-            <button class="pin-key" onclick="pinPress('4')">4</button>
-            <button class="pin-key" onclick="pinPress('5')">5</button>
-            <button class="pin-key" onclick="pinPress('6')">6</button>
-            <button class="pin-key" onclick="pinPress('7')">7</button>
-            <button class="pin-key" onclick="pinPress('8')">8</button>
-            <button class="pin-key" onclick="pinPress('9')">9</button>
-            <button class="pin-key" style="font-size:0.82rem;opacity:0.7" onclick="pinClear()">Limpiar</button>
-            <button class="pin-key" onclick="pinPress('0')">0</button>
-            <button class="pin-key" onclick="pinBack()">⌫</button>
+          <div style="text-align:left;max-width:320px;margin:0 auto">
+            <label style="font-size:0.74rem;font-weight:800;opacity:0.8;display:block;margin-bottom:4px">Correo del médico</label>
+            <input type="email" id="docEmailInput" placeholder="Correo médico autorizado" autocomplete="email" style="width:100%;margin-bottom:10px;background:#162430;color:#FFF;border-color:rgba(212,175,106,0.38)" />
+            <label style="font-size:0.74rem;font-weight:800;opacity:0.8;display:block;margin-bottom:4px">Contraseña médica</label>
+            <input type="password" id="docPassInput" placeholder="Ingresá tu contraseña" autocomplete="current-password" style="width:100%;margin-bottom:14px;background:#162430;color:#FFF;border-color:rgba(212,175,106,0.38)" onkeydown="if(event.key==='Enter') loginDoctorAuth()" />
+            <button class="btn-primary" id="btnDocLogin" onclick="loginDoctorAuth()">🔓 Iniciar sesión médica</button>
           </div>
-          <div style="font-size:0.72rem;opacity:0.55;margin-top:16px">PIN inicial: primeros 4 dígitos de tu Reg. Prof. (2349)</div>
+          <div style="font-size:0.72rem;opacity:0.6;margin-top:14px">
+            Protegido con JWT y Row Level Security (RLS) en servidor · Solo rol médico autorizado.
+          </div>
         </div>
       </div>
 
@@ -1393,6 +1450,33 @@
       <div class="card">
         <h3 class="card-title">📊 Adherencia por Franja Horaria (7 días)</h3>
         <div id="blockBreakdownBox"></div>
+      </div>
+
+      <!-- 28-DAY ADHERENCE HEATMAP + 30-DAY CLINICAL TREND CHARTS -->
+      <div class="card">
+        <h3 class="card-title">📈 Evolución Clínica y Mapa de Calor (28–30 días)</h3>
+        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
+          Adherencia diaria (verde ≥85% · dorado 60–84% · rojo &lt;60%) y tendencias de peso, SPI y APAP:
+        </div>
+        <div class="heatmap-head"><div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div></div>
+        <div class="heatmap-grid" id="adherenceHeatmap" style="margin-bottom:14px"></div>
+        <div id="clinicalChartsBox"></div>
+      </div>
+
+      <!-- PER-PATIENT VISUAL PROTOCOL BUILDER -->
+      <div class="card" style="border-color:var(--emerald-border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <h3 class="card-title" style="margin:0">💊 Editor de Protocolo en Vivo</h3>
+          <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openAddProtocolMedModal()">+ Agregar molécula</button>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
+          Personalizá fármacos, suplementos, inyectable semanal y estudios de <strong>este paciente</strong>. Se sincroniza al instante y avisa al paciente.
+        </div>
+        <div id="protocolEditorList"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn-secondary" style="flex:1;font-size:0.78rem" onclick="openWeeklyConfigModal()">💉 Configurar semanal</button>
+          <button class="btn-secondary" style="flex:1;font-size:0.78rem" onclick="openAddStudyModal()">📋 + Agregar estudio</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1470,17 +1554,10 @@
         </div>
         <div class="setting-row">
           <div>
-            <div style="font-weight:800;font-size:0.9rem">Mantener Panel Médico desbloqueado aquí</div>
-            <div style="font-size:0.76rem;color:var(--text-3)">Útil solo en el teléfono del médico (desactivar en el del paciente)</div>
+            <div style="font-weight:800;font-size:0.9rem">Seguridad de cuenta médica</div>
+            <div style="font-size:0.76rem;color:var(--text-3)" id="docAuthEmailLbl">Sesión JWT activa en este dispositivo</div>
           </div>
-          <label class="switch"><input type="checkbox" id="chkDoctorTrusted" onchange="toggleDoctorTrusted(this.checked)" /><span class="slider"></span></label>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:800;font-size:0.9rem">Cambiar PIN médico (4 dígitos)</div>
-            <div style="font-size:0.76rem;color:var(--text-3)">Protege el acceso al panel de ajustes y laboratorios</div>
-          </div>
-          <button class="btn-secondary" onclick="openChangePinModal()">Cambiar PIN</button>
+          <button class="btn-secondary" onclick="openChangePasswordModal()">🔐 Cambiar clave</button>
         </div>
         <div style="display:flex;gap:8px;margin-top:12px">
           <button class="btn-secondary" style="flex:1" onclick="testNotification()">🔔 Probar aviso</button>
@@ -1567,9 +1644,17 @@
 
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
-const DOCTOR_KEY   = 'dr-felipe-melgarejo-23499-vip-key';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
 const KEY_STORAGE  = 'vip_chronomed_patient_key';
+const AUTH_STORAGE = 'vip_doctor_auth_v3';
+
+let doctorAuth = (function() {
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return null;
+})();
 
 let PATIENT_KEY = (function() {
   try {
@@ -1665,29 +1750,101 @@ const BLOCKS = [
   }
 ];
 
+const PROTOCOL_TEMPLATES = {
+  ivar_chrono: {
+    label: '🧬 Cronoterapia Metabólica + GLP-1',
+    weekly: { enabled: true, name: 'Tirzepatida 10 mg SC', doseLabel: '10 mg' },
+    suspensions: [
+      'Cabergolina 0.5 mg: SUSPENDIDA hasta reevaluar prolactina y evolución de SPI.',
+      'Abstinencia total de alcohol: gatillo confirmado de Síndrome de Piernas Inquietas (SPI).'
+    ],
+    meds: [
+      { id: 'nr_300', block: 'manana', name: 'Nicotinamida Ribósido (NR / NAD+)', dose: '300 mg · 1 cápsula', type: 'sup' },
+      { id: 'tmg_750', block: 'manana', name: 'TMG (Trimetilglicina)', dose: '750 mg · 1 cápsula', type: 'sup' },
+      { id: 'vit_d3', block: 'almuerzo', name: 'Vitamina D3', dose: '5.000 UI · 1 cápsula', type: 'sup' },
+      { id: 'ubiquinol', block: 'almuerzo', name: 'Ubiquinol (CoQ10 activa)', dose: '100–200 mg · 1 cápsula', type: 'sup' },
+      { id: 'omega3', block: 'almuerzo', name: 'Omega-3 Triple Strength (EPA/DHA)', dose: '1–2 cáps. (~1–2 g EPA/DHA)', type: 'sup' },
+      { id: 'luteina', block: 'almuerzo', name: 'Luteína (+ Zeaxantina)', dose: '20 mg · 1 cápsula', type: 'sup' },
+      { id: 'curcuma', block: 'almuerzo', name: 'Turmeric / Cúrcuma estandarizada', dose: '1 cápsula (separar de hierro si aplica)', type: 'sup' },
+      { id: 'metformina', block: 'cena', name: 'Metformina LP 1000 mg', dose: '1 comprimido · con cena liviana', type: 'rx' },
+      { id: 'atorvastatina', block: 'cena', name: 'Atorvastatina 40 mg', dose: '1 comprimido · noche', type: 'rx' },
+      { id: 'mag_noche', block: 'presueno', name: 'Magnesio L-Treonato (Magtein)', dose: '2 cápsulas (o dosis nocturna)', type: 'sup' },
+      { id: 'glicina', block: 'presueno', name: 'Glicina en polvo pura', dose: '3 g (1 cdta. rasa en ½ vaso de agua)', type: 'sup' },
+      { id: 'melatonina', block: 'presueno', name: 'Melatonina 10 mg', dose: '1 cápsula · vigilar SPI tras la toma', type: 'sup', warn: 'Vigilar SPI' }
+    ]
+  },
+  cardiometabolic: {
+    label: '🫀 Cardiometabólico Base',
+    weekly: { enabled: false, name: 'Semaglutida / Tirzepatida SC', doseLabel: '' },
+    suspensions: ['Limitar alcohol y ultraprocesados · Hidratación 2–2,5 L/día.'],
+    meds: [
+      { id: 'vit_d3', block: 'almuerzo', name: 'Vitamina D3 5.000 UI', dose: '1 cápsula con almuerzo', type: 'sup' },
+      { id: 'omega3', block: 'almuerzo', name: 'Omega-3 EPA/DHA', dose: '1–2 cápsulas con almuerzo', type: 'sup' },
+      { id: 'metformina', block: 'cena', name: 'Metformina LP 1000 mg', dose: '1 comprimido con cena', type: 'rx' },
+      { id: 'atorvastatina', block: 'cena', name: 'Atorvastatina 20–40 mg', dose: '1 comprimido noche', type: 'rx' },
+      { id: 'mag_noche', block: 'presueno', name: 'Magnesio Glicinato / Treonato', dose: '1–2 cápsulas antes de dormir', type: 'sup' }
+    ]
+  },
+  longevity_sleep: {
+    label: '😴 Longevidad & Sueño',
+    weekly: { enabled: false, name: '', doseLabel: '' },
+    suspensions: ['Evitar cafeína después de las 14:00 hs y pantallas 1 h antes de dormir.'],
+    meds: [
+      { id: 'nr_300', block: 'manana', name: 'Nicotinamida Ribósido (NR) 300 mg', dose: '1 cápsula desayuno', type: 'sup' },
+      { id: 'tmg_750', block: 'manana', name: 'TMG 750 mg', dose: '1 cápsula desayuno', type: 'sup' },
+      { id: 'vit_d3', block: 'almuerzo', name: 'Vitamina D3 5.000 UI', dose: '1 cápsula almuerzo', type: 'sup' },
+      { id: 'omega3', block: 'almuerzo', name: 'Omega-3 Triple Strength', dose: '2 cápsulas almuerzo', type: 'sup' },
+      { id: 'mag_noche', block: 'presueno', name: 'Magnesio L-Treonato', dose: '2 cápsulas pre-sueño', type: 'sup' },
+      { id: 'glicina', block: 'presueno', name: 'Glicina en polvo 3 g', dose: '1 cucharadita en agua', type: 'sup' }
+    ]
+  },
+  blank: {
+    label: '📄 Esquema en blanco (armar desde cero)',
+    weekly: { enabled: false, name: '', doseLabel: '' },
+    suspensions: [],
+    meds: []
+  }
+};
+
+function ensurePatientProtocol() {
+  if (!patientProfile.protocol || !Array.isArray(patientProfile.protocol.meds)) {
+    const def = JSON.parse(JSON.stringify(PROTOCOL_TEMPLATES.ivar_chrono));
+    def.studies = JSON.parse(JSON.stringify(PENDING_STUDIES));
+    patientProfile.protocol = def;
+  }
+  return patientProfile.protocol;
+}
+
+function getWeeklyConfig() {
+  const pr = ensurePatientProtocol();
+  return pr.weekly || { enabled: true, name: 'Tirzepatida 10 mg SC', doseLabel: '10 mg' };
+}
+
+function getActiveStudies() {
+  const pr = ensurePatientProtocol();
+  return Array.isArray(pr.studies) ? pr.studies : PENDING_STUDIES;
+}
+
+function getSuspensions() {
+  const pr = ensurePatientProtocol();
+  return Array.isArray(pr.suspensions) ? pr.suspensions : PROTOCOL_TEMPLATES.ivar_chrono.suspensions;
+}
+
 function getActiveMeds() {
   const f = state.protocolFlags || {};
-  const list = [
-    // Mañana
-    { id: 'nr_300',      block: 'manana',   name: 'Nicotinamida Ribósido (NR / NAD+)', dose: '300 mg · 1 cápsula', type: 'sup' },
-    { id: 'tmg_750',     block: 'manana',   name: 'TMG (Trimetilglicina)',              dose: '750 mg · 1 cápsula', type: 'sup' },
-    // Almuerzo
-    { id: 'vit_d3',      block: 'almuerzo', name: 'Vitamina D3',                        dose: '5.000 UI · 1 cápsula', type: 'sup' },
-    { id: 'ubiquinol',   block: 'almuerzo', name: 'Ubiquinol (CoQ10 activa)',           dose: '100–200 mg · 1 cápsula', type: 'sup' },
-    { id: 'omega3',      block: 'almuerzo', name: 'Omega-3 Triple Strength (EPA/DHA)',  dose: '1–2 cáps. (~1–2 g EPA/DHA)', type: 'sup' },
-    { id: 'luteina',     block: 'almuerzo', name: 'Luteína (+ Zeaxantina)',             dose: '20 mg · 1 cápsula', type: 'sup' },
-    { id: 'curcuma',     block: 'almuerzo', name: 'Turmeric / Cúrcuma estandarizada',   dose: '1 cápsula (separar de hierro si aplica)', type: 'sup' },
-    // Tarde (optional 3rd Magtein capsule)
-    ...(f.magAfternoon ? [{ id: 'mag_tarde', block: 'tarde', name: 'Magnesio L-Treonato (dosis tarde)', dose: '1 cápsula (pauta 3/día)', type: 'sup' }] : []),
-    // Cena
-    { id: 'metformina',  block: 'cena',     name: 'Metformina LP 1000 mg',              dose: '1 comprimido · con cena liviana', type: 'rx' },
-    { id: 'atorvastatina', block: 'cena',   name: 'Atorvastatina 40 mg',                dose: '1 comprimido · noche', type: 'rx' },
-    ...(f.ezetimibe ? [{ id: 'ezetimibe', block: 'cena', name: 'Ezetimibe 10 mg', dose: '1 comprimido · asociado a Atorvastatina', type: 'rx' }] : []),
-    // Pre-sueño
-    { id: 'mag_noche',   block: 'presueno', name: 'Magnesio L-Treonato (Magtein)',      dose: '2 cápsulas (o dosis nocturna)', type: 'sup' },
-    { id: 'glicina',     block: 'presueno', name: 'Glicina en polvo pura',              dose: '3 g (1 cdta. rasa en ½ vaso de agua)', type: 'sup' },
-    { id: 'melatonina',  block: 'presueno', name: f.lowMelatonin ? 'Melatonina 3–5 mg (ajustada)' : 'Melatonina 10 mg', dose: '1 cápsula · vigilar SPI tras la toma', type: 'sup', warn: 'Vigilar SPI' }
-  ];
+  const pr = ensurePatientProtocol();
+  const list = (pr.meds || []).map(m => {
+    if (m.id === 'melatonina' && f.lowMelatonin) {
+      return { ...m, name: 'Melatonina 3–5 mg (ajustada)' };
+    }
+    return { ...m };
+  });
+  if (f.magAfternoon && !list.some(m => m.id === 'mag_tarde')) {
+    list.push({ id: 'mag_tarde', block: 'tarde', name: 'Magnesio L-Treonato (dosis tarde)', dose: '1 cápsula (pauta 3/día)', type: 'sup' });
+  }
+  if (f.ezetimibe && !list.some(m => m.id === 'ezetimibe')) {
+    list.push({ id: 'ezetimibe', block: 'cena', name: 'Ezetimibe 10 mg', dose: '1 comprimido · asociado a Atorvastatina', type: 'rx' });
+  }
   return list;
 }
 
@@ -1829,9 +1986,21 @@ function showToast(msg) {
 // ============================================================
 
 function sbHeaders(extra) {
-  return Object.assign({
+  const h = {
     'apikey': SUPABASE_KEY,
     'x-patient-key': PATIENT_KEY,
+    'Content-Type': 'application/json'
+  };
+  if (doctorAuth && doctorAuth.access_token) {
+    h['Authorization'] = `Bearer ${doctorAuth.access_token}`;
+  }
+  return Object.assign(h, extra || {});
+}
+
+function doctorHeaders(extra) {
+  return Object.assign({
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${doctorAuth ? doctorAuth.access_token : ''}`,
     'Content-Type': 'application/json'
   }, extra || {});
 }
@@ -1884,13 +2053,13 @@ async function pullCloud(isManual) {
   syncInFlight = true;
   try {
     const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?select=day_key,med_id,block_id,status,time_str,taken_at,reason,updated_at&order=updated_at.asc`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?select=*&order=day_key.desc&limit=30`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?select=*&deleted=eq.false&order=taken_at.desc&limit=20`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?select=note_key,payload`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?select=*&deleted=eq.false&order=created_at.desc&limit=15`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?select=*&deleted=eq.false&order=reported_at.desc&limit=20`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json&limit=1`, { headers: sbHeaders() })
+      fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=day_key,med_id,block_id,status,time_str,taken_at,reason,updated_at&order=updated_at.asc`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&order=day_key.desc&limit=30`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=taken_at.desc&limit=20`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=note_key,payload`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=created_at.desc&limit=15`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=reported_at.desc&limit=20`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json&limit=1`, { headers: sbHeaders() })
     ]);
     if (!rLogs.ok) throw new Error('Sync fail');
     const [logs, chks, injs, notes, alerts, advs, profs] = await Promise.all([
@@ -2004,6 +2173,7 @@ async function pullCloud(isManual) {
 }
 
 async function runSync(isManual) {
+  await refreshDoctorTokenIfNeeded();
   await flushQueue();
   await pullCloud(isManual);
 }
@@ -2282,13 +2452,15 @@ function cycleStudyStatus(studyId) {
 
 function renderStudiesHtml() {
   const stLabels = { pendiente: '⏳ Pendiente', agendado: '📅 Agendado', realizado: '✓ Realizado' };
-  return PENDING_STUDIES.map(st => {
+  const list = getActiveStudies();
+  if (!list.length) return `<div style="font-size:0.82rem;color:var(--text-3)">Sin estudios pendientes registrados.</div>`;
+  return list.map(st => {
     const status = (state.studies && state.studies[st.id]) || 'pendiente';
     return `
       <div class="study-row">
         <div style="flex:1;min-width:0">
           <div style="font-weight:800;font-size:0.88rem">${st.title}</div>
-          <div style="font-size:0.75rem;color:var(--text-3);margin-top:2px;line-height:1.35">${st.detail}</div>
+          <div style="font-size:0.75rem;color:var(--text-3);margin-top:2px;line-height:1.35">${st.detail || ''}</div>
         </div>
         <button class="study-status-btn st-${status}" onclick="cycleStudyStatus('${st.id}')">${stLabels[status]}</button>
       </div>
@@ -2304,91 +2476,121 @@ function renderEstudios() {
 }
 
 // ============================================================
-// 6B. PHYSICIAN PIN ACCESS CONTROL
+// 6B. REAL SUPABASE AUTH PHYSICIAN LOGIN (JWT + AUTO REFRESH)
 // ============================================================
 
 function isDoctorUnlocked() {
-  return !!(doctorUnlockedSession || (state.settings && state.settings.doctorTrusted));
+  return !!(doctorAuth && doctorAuth.access_token);
 }
 
-function updatePinDots(isError) {
-  const dots = document.querySelectorAll('#pinDots .pin-dot');
-  dots.forEach((d, idx) => {
-    d.classList.toggle('filled', idx < pinBuffer.length);
-    d.classList.toggle('error', !!isError);
-  });
-}
-
-function pinPress(digit) {
-  if (pinBuffer.length >= 4) return;
-  pinBuffer += digit;
-  haptic('light');
-  updatePinDots(false);
-  if (pinBuffer.length === 4) {
-    const expected = (state.settings && state.settings.doctorPin) || '2349';
-    if (pinBuffer === expected) {
-      doctorUnlockedSession = true;
-      pinBuffer = '';
-      haptic('success');
-      renderMedico();
-      showToast('🩺 Panel Médico desbloqueado');
-    } else {
-      updatePinDots(true);
-      haptic('light');
-      showToast('PIN incorrecto');
-      setTimeout(() => { pinBuffer = ''; updatePinDots(false); }, 450);
+async function refreshDoctorTokenIfNeeded() {
+  if (!doctorAuth || !doctorAuth.refresh_token || typeof fetch !== 'function') return;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (doctorAuth.expires_at && doctorAuth.expires_at > nowSec + 120) return;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: doctorAuth.refresh_token })
+    });
+    if (r.ok) {
+      const data = await r.json();
+      doctorAuth = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+        email: (data.user && data.user.email) || doctorAuth.email
+      };
+      try { localStorage.setItem(AUTH_STORAGE, JSON.stringify(doctorAuth)); } catch (e) {}
+    } else if (r.status === 400 || r.status === 401) {
+      lockDoctorMode();
     }
+  } catch (e) {}
+}
+
+async function loginDoctorAuth() {
+  const email = (document.getElementById('docEmailInput').value || '').trim();
+  const password = (document.getElementById('docPassInput').value || '').trim();
+  if (!email || !password) { showToast('Ingresá correo y contraseña'); return; }
+  const btn = document.getElementById('btnDocLogin');
+  if (btn) btn.textContent = 'Verificando...';
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await r.json();
+    if (!r.ok || !data.access_token) {
+      showToast('Correo o contraseña incorrectos');
+      if (btn) btn.textContent = '🔓 Iniciar sesión médica';
+      return;
+    }
+    const role = data.user && data.user.app_metadata && data.user.app_metadata.role;
+    if (role !== 'doctor') {
+      showToast('Esta cuenta no tiene rol médico autorizado');
+      if (btn) btn.textContent = '🔓 Iniciar sesión médica';
+      return;
+    }
+    doctorAuth = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+      email: data.user.email
+    };
+    try { localStorage.setItem(AUTH_STORAGE, JSON.stringify(doctorAuth)); } catch (e) {}
+    document.getElementById('docPassInput').value = '';
+    haptic('success');
+    showToast('🩺 Sesión médica verificada');
+    await loadDoctorPatients();
+    renderMedico();
+  } catch (e) {
+    showToast('Error de conexión con servidor de autenticación');
+  } finally {
+    if (btn) btn.textContent = '🔓 Iniciar sesión médica';
   }
 }
 
-function pinBack() {
-  pinBuffer = pinBuffer.slice(0, -1);
-  updatePinDots(false);
-}
-
-function pinClear() {
-  pinBuffer = '';
-  updatePinDots(false);
-}
-
 function lockDoctorMode() {
-  doctorUnlockedSession = false;
-  state.settings.doctorTrusted = false;
-  pinBuffer = '';
-  saveState();
+  doctorAuth = null;
+  doctorPatients = [];
+  try { localStorage.removeItem(AUTH_STORAGE); } catch (e) {}
   renderMedico();
-  showToast('🔒 Panel Médico bloqueado');
+  showToast('🔒 Sesión médica cerrada');
 }
 
-function toggleDoctorTrusted(val) {
-  state.settings.doctorTrusted = !!val;
-  if (val) doctorUnlockedSession = true;
-  saveState();
-  showToast(val ? 'Panel Médico permanecerá abierto en este dispositivo' : 'Pedirá PIN al reingresar');
-}
-
-function openChangePinModal() {
+function openChangePasswordModal() {
   openModal(`
-    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🔐 Cambiar PIN médico</h3>
-    <div style="font-size:0.84rem;color:var(--text-2);margin-bottom:10px">Ingresá un nuevo PIN numérico de 4 dígitos:</div>
-    <input type="number" id="newPinInput" inputmode="numeric" maxlength="4" placeholder="Ej: 4820" style="width:100%;font-size:1.3rem;font-weight:800;text-align:center;margin-bottom:14px" />
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🔐 Cambiar contraseña médica</h3>
+    <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:10px">Ingresá tu nueva contraseña (mínimo 8 caracteres):</div>
+    <input type="password" id="newDocPass1" placeholder="Nueva contraseña" style="width:100%;margin-bottom:8px" />
+    <input type="password" id="newDocPass2" placeholder="Repetir nueva contraseña" style="width:100%;margin-bottom:14px" />
     <div style="display:flex;gap:10px">
       <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
-      <button class="btn-primary" style="flex:1" onclick="saveNewPin()">Guardar PIN</button>
+      <button class="btn-primary" style="flex:1" onclick="saveNewDoctorPassword()">Guardar clave</button>
     </div>
   `);
 }
 
-function saveNewPin() {
-  const val = (document.getElementById('newPinInput').value || '').trim();
-  if (!/^\d{4}$/.test(val)) {
-    showToast('Debe tener exactamente 4 dígitos');
-    return;
+async function saveNewDoctorPassword() {
+  const p1 = (document.getElementById('newDocPass1').value || '').trim();
+  const p2 = (document.getElementById('newDocPass2').value || '').trim();
+  if (p1.length < 8) { showToast('Mínimo 8 caracteres'); return; }
+  if (p1 !== p2) { showToast('Las contraseñas no coinciden'); return; }
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: 'PUT',
+      headers: doctorHeaders(),
+      body: JSON.stringify({ password: p1 })
+    });
+    if (!r.ok) throw new Error('Update failed');
+    closeModal();
+    haptic('success');
+    showToast('✓ Contraseña médica actualizada');
+  } catch (e) {
+    showToast('No se pudo actualizar la contraseña');
   }
-  state.settings.doctorPin = val;
-  saveState();
-  closeModal();
-  showToast('✓ PIN médico actualizado');
 }
 
 function dismissIosBanner() {
@@ -2515,9 +2717,10 @@ function applyProfileToDom() {
 
 async function loadDoctorPatients() {
   if (!isDoctorUnlocked() || typeof fetch !== 'function') return;
+  await refreshDoctorTokenIfNeeded();
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals&active=eq.true&order=updated_at.desc`, {
-      headers: { 'apikey': SUPABASE_KEY, 'x-doctor-key': DOCTOR_KEY }
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json&active=eq.true&order=updated_at.desc`, {
+      headers: doctorHeaders()
     });
     if (r.ok) {
       doctorPatients = await r.json();
@@ -2549,7 +2752,11 @@ function switchActivePatient(newKey) {
   }
   const found = doctorPatients.find(p => p.patient_key === newKey);
   if (found) {
-    patientProfile = { name: found.full_name, initials: found.initials || 'VIP', age: found.age_text || '', ci: found.ci_text || '', diagnoses: found.diagnoses || '', goals: found.goals || '' };
+    patientProfile = {
+      name: found.full_name, initials: found.initials || 'VIP', age: found.age_text || '',
+      ci: found.ci_text || '', diagnoses: found.diagnoses || '', goals: found.goals || '',
+      protocol: found.protocol_json || {}
+    };
   }
   state = loadState();
   doctorAlerts = [];
@@ -2562,7 +2769,7 @@ function switchActivePatient(newKey) {
 function openNewPatientModal() {
   openModal(`
     <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">➕ Nuevo Paciente VIP</h3>
-    <div style="max-height:66vh;overflow-y:auto;font-size:0.84rem">
+    <div style="max-height:68vh;overflow-y:auto;font-size:0.84rem">
       <label style="font-weight:800;display:block;margin-bottom:3px">Nombre y apellido</label>
       <input type="text" id="npName" placeholder="Ej: María Elena Benítez" style="width:100%;margin-bottom:8px" />
       <div style="display:flex;gap:8px;margin-bottom:8px">
@@ -2575,6 +2782,10 @@ function openNewPatientModal() {
           <input type="text" id="npCi" placeholder="Opcional" style="width:100%" />
         </div>
       </div>
+      <label style="font-weight:800;display:block;margin-bottom:3px">Plantilla inicial de protocolo</label>
+      <select id="npTemplate" style="width:100%;margin-bottom:8px">
+        ${Object.entries(PROTOCOL_TEMPLATES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('')}
+      </select>
       <label style="font-weight:800;display:block;margin-bottom:3px">Diagnósticos clave</label>
       <input type="text" id="npDiag" placeholder="Ej: Resistencia a la insulina, dislipidemia..." style="width:100%;margin-bottom:8px" />
       <label style="font-weight:800;display:block;margin-bottom:3px">Metas terapéuticas</label>
@@ -2594,18 +2805,24 @@ async function createNewVipPatient() {
   const ci = (document.getElementById('npCi').value || '').trim();
   const diag = (document.getElementById('npDiag').value || '').trim();
   const goals = (document.getElementById('npGoals').value || '').trim();
+  const tplKey = (document.getElementById('npTemplate').value || 'cardiometabolic');
+  const tpl = JSON.parse(JSON.stringify(PROTOCOL_TEMPLATES[tplKey] || PROTOCOL_TEMPLATES.cardiometabolic));
+  tpl.template = tplKey;
+  tpl.studies = [{ id: 'lab_ctrl', title: 'Laboratorios de control', detail: 'Perfil metabólico, lipídico y control general' }];
+
   const initials = fullName.split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'VP';
   const rand = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6);
   const slug = fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 14);
   const newKey = `vip-${slug}-${rand}`;
 
   try {
+    await refreshDoctorTokenIfNeeded();
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients`, {
       method: 'POST',
-      headers: { 'apikey': SUPABASE_KEY, 'x-doctor-key': DOCTOR_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
       body: JSON.stringify({
-        doctor_key: DOCTOR_KEY, patient_key: newKey, full_name: fullName, initials,
-        age_text: age, ci_text: ci, diagnoses: diag, goals, protocol_json: { template: 'chrono_base' }
+        doctor_key: 'dr-felipe-melgarejo-auth', patient_key: newKey, full_name: fullName, initials,
+        age_text: age, ci_text: ci, diagnoses: diag, goals, protocol_json: tpl
       })
     });
     if (!resp.ok) throw new Error('Insert failed');
@@ -2615,8 +2832,284 @@ async function createNewVipPatient() {
     showToast(`✓ Paciente ${fullName} creado`);
     setTimeout(() => shareCurrentPatientLink(), 350);
   } catch (e) {
-    showToast('Error al crear paciente (revisá conexión)');
+    showToast('Error al crear paciente (verificá sesión médica)');
   }
+}
+
+// ============================================================
+// 7D. PER-PATIENT VISUAL PROTOCOL BUILDER (LIVE SYNC)
+// ============================================================
+
+async function persistPatientProtocol(alertMessage) {
+  const pr = ensurePatientProtocol();
+  try { localStorage.setItem(`vip_prof_${PATIENT_KEY}`, JSON.stringify(patientProfile)); } catch (e) {}
+  renderAll();
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ protocol_json: pr })
+    });
+    if (resp.ok) {
+      if (alertMessage) sendDoctorAlertDirect('Actualización de tu protocolo', alertMessage, alertMessage);
+      showToast('✓ Protocolo guardado y sincronizado');
+    } else {
+      showToast('Error al guardar protocolo en la nube');
+    }
+  } catch (e) {
+    showToast('Error de conexión al guardar protocolo');
+  }
+}
+
+function renderProtocolEditor() {
+  const cont = document.getElementById('protocolEditorList');
+  if (!cont) return;
+  const pr = ensurePatientProtocol();
+  const meds = pr.meds || [];
+  const blockNames = {};
+  BLOCKS.forEach(b => blockNames[b.id] = `${b.icon} ${b.title.split('·')[0].trim()}`);
+
+  if (!meds.length) {
+    cont.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3);padding:8px 0">Esquema vacío. Tocá <strong>+ Agregar molécula</strong> arriba para armarlo.</div>`;
+    return;
+  }
+  cont.innerHTML = meds.map(m => `
+    <div class="proto-med-item">
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:800">${m.name}</div>
+        <div style="font-size:0.74rem;color:var(--text-3)">${blockNames[m.block] || m.block} · ${m.dose} · ${m.type === 'rx' ? 'Fármaco' : 'Suplemento'}</div>
+      </div>
+      <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;color:var(--danger)" onclick="removeProtocolMed('${m.id}')">Quitar</button>
+    </div>
+  `).join('');
+}
+
+function openAddProtocolMedModal() {
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">💊 Agregar fármaco / suplemento</h3>
+    <div style="font-size:0.84rem">
+      <label style="font-weight:800;display:block;margin-bottom:3px">Nombre</label>
+      <input type="text" id="pmName" placeholder="Ej: Hierro bisglicinato 25 mg, Ezetimibe 10 mg..." style="width:100%;margin-bottom:8px" />
+      <label style="font-weight:800;display:block;margin-bottom:3px">Dosis y pauta</label>
+      <input type="text" id="pmDose" placeholder="Ej: 1 cápsula en ayunas (días alternos)" style="width:100%;margin-bottom:8px" />
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <div style="flex:1">
+          <label style="font-weight:800;display:block;margin-bottom:3px">Franja horaria</label>
+          <select id="pmBlock" style="width:100%">
+            ${BLOCKS.map(b => `<option value="${b.id}">${b.icon} ${b.title.split('·')[0].trim()}</option>`).join('')}
+          </select>
+        </div>
+        <div style="flex:1">
+          <label style="font-weight:800;display:block;margin-bottom:3px">Tipo</label>
+          <select id="pmType" style="width:100%">
+            <option value="rx">Fármaco base</option>
+            <option value="sup">Suplementación</option>
+          </select>
+        </div>
+      </div>
+      <label style="font-weight:800;display:block;margin-bottom:3px">Alerta opcional (ej: Separar de Cúrcuma)</label>
+      <input type="text" id="pmWarn" placeholder="Opcional" style="width:100%;margin-bottom:12px" />
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="saveNewProtocolMed()">✓ Agregar y avisar</button>
+    </div>
+  `);
+}
+
+function saveNewProtocolMed() {
+  const name = (document.getElementById('pmName').value || '').trim();
+  const dose = (document.getElementById('pmDose').value || '1 toma').trim();
+  const block = document.getElementById('pmBlock').value || 'manana';
+  const type = document.getElementById('pmType').value || 'sup';
+  const warn = (document.getElementById('pmWarn').value || '').trim();
+  if (!name) { showToast('Ingresá el nombre'); return; }
+  const pr = ensurePatientProtocol();
+  pr.meds.push({ id: 'm_' + Date.now(), block, name, dose, type, ...(warn ? { warn } : {}) });
+  closeModal();
+  const bTitle = (BLOCKS.find(b => b.id === block) || {}).title || block;
+  persistPatientProtocol(`Se agregó ${name} (${dose}) en la franja ${bTitle.split('·')[0].trim()}.`);
+}
+
+function removeProtocolMed(medId) {
+  const pr = ensurePatientProtocol();
+  const target = (pr.meds || []).find(m => m.id === medId);
+  pr.meds = (pr.meds || []).filter(m => m.id !== medId);
+  persistPatientProtocol(target ? `Se retiró ${target.name} de tu esquema diario.` : 'Se actualizó tu esquema diario.');
+}
+
+function openWeeklyConfigModal() {
+  const w = getWeeklyConfig();
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">💉 Configurar inyectable semanal</h3>
+    <div style="font-size:0.84rem">
+      <div class="setting-row" style="padding-top:0">
+        <span style="font-weight:800">Protocolo incluye inyectable semanal</span>
+        <label class="switch"><input type="checkbox" id="wkEnabled" ${w.enabled ? 'checked' : ''} /><span class="slider"></span></label>
+      </div>
+      <label style="font-weight:800;display:block;margin:8px 0 3px">Nombre y dosis semanal</label>
+      <input type="text" id="wkName" value="${w.name || 'Tirzepatida 10 mg SC'}" placeholder="Ej: Tirzepatida 10 mg SC / Semaglutida 1 mg SC" style="width:100%;margin-bottom:8px" />
+      <label style="font-weight:800;display:block;margin-bottom:3px">Etiqueta corta de dosis</label>
+      <input type="text" id="wkDose" value="${w.doseLabel || '10 mg'}" placeholder="Ej: 10 mg" style="width:100%;margin-bottom:12px" />
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="saveWeeklyConfig()">✓ Guardar</button>
+    </div>
+  `);
+}
+
+function saveWeeklyConfig() {
+  const pr = ensurePatientProtocol();
+  const enabled = document.getElementById('wkEnabled').checked;
+  const name = (document.getElementById('wkName').value || 'Tirzepatida 10 mg SC').trim();
+  const doseLabel = (document.getElementById('wkDose').value || '').trim();
+  pr.weekly = { enabled, name, doseLabel };
+  closeModal();
+  persistPatientProtocol(enabled ? `Esquema semanal actualizado: ${name}.` : 'Se desactivó el bloque de inyectable semanal.');
+}
+
+function openAddStudyModal() {
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">📋 Agregar estudio pendiente</h3>
+    <div style="font-size:0.84rem">
+      <label style="font-weight:800;display:block;margin-bottom:3px">Estudio / vacuna / control</label>
+      <input type="text" id="stTitle" placeholder="Ej: Ecocardiograma Doppler, Ferritina..." style="width:100%;margin-bottom:8px" />
+      <label style="font-weight:800;display:block;margin-bottom:3px">Indicaciones / detalles</label>
+      <input type="text" id="stDetail" placeholder="Ej: En ayunas / enviar informe al consultorio" style="width:100%;margin-bottom:12px" />
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="saveNewStudy()">✓ Agregar</button>
+    </div>
+  `);
+}
+
+function saveNewStudy() {
+  const title = (document.getElementById('stTitle').value || '').trim();
+  const detail = (document.getElementById('stDetail').value || '').trim();
+  if (!title) { showToast('Ingresá el nombre del estudio'); return; }
+  const pr = ensurePatientProtocol();
+  if (!Array.isArray(pr.studies)) pr.studies = JSON.parse(JSON.stringify(PENDING_STUDIES));
+  pr.studies.push({ id: 'st_' + Date.now(), title, detail });
+  closeModal();
+  persistPatientProtocol(`Se agregó un nuevo estudio pendiente: ${title}.`);
+}
+
+// ============================================================
+// 7E. 28-DAY ADHERENCE HEATMAP & 30-DAY SVG CLINICAL CHARTS
+// ============================================================
+
+function renderAdherenceHeatmap() {
+  const grid = document.getElementById('adherenceHeatmap');
+  if (!grid) return;
+  const meds = getActiveMeds();
+  const today = new Date();
+  const todayKey = getTodayKey();
+
+  // Align 28-day window to end on current week's Sunday (or show exact last 28 days aligned to Mon..Sun)
+  const dowMon0 = (today.getDay() + 6) % 7; // Mon=0..Sun=6
+  const endDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (6 - dowMon0));
+  const cells = [];
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate() - i);
+    const dk = formatDateKey(d);
+    const isFuture = d > today;
+    const logs = state.logs[dk];
+    let cls = '';
+    let pctTxt = '';
+    if (!isFuture && logs && Object.keys(logs).length > 0 && meds.length > 0) {
+      const taken = meds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
+      const pct = Math.round((taken / meds.length) * 100);
+      cls = pct >= 85 ? 'lvl-high' : (pct >= 60 ? 'lvl-mid' : 'lvl-low');
+      pctTxt = `${pct}%`;
+    }
+    cells.push(`<div class="hm-cell ${cls} ${dk === todayKey ? 'is-today' : ''}" title="${formatHumanDate(dk)} ${pctTxt}">
+      <span>${d.getDate()}</span>
+      ${pctTxt ? `<span style="font-size:0.54rem;opacity:0.9">${pctTxt}</span>` : ''}
+    </div>`);
+  }
+  grid.innerHTML = cells.join('');
+}
+
+function buildSvgTrendChart(title, unit, points, opts) {
+  // points: [{ label, val, alert }]
+  if (!points.length) {
+    return `<div class="chart-box">
+      <div class="chart-head"><span>${title}</span><span style="color:var(--text-3);font-weight:700">Sin registros aún</span></div>
+      <div style="font-size:0.76rem;color:var(--text-3)">Se graficará automáticamente conforme se registren check-ins diarios.</div>
+    </div>`;
+  }
+  const vals = points.map(p => p.val);
+  let minV = opts.min != null ? opts.min : Math.min(...vals);
+  let maxV = opts.max != null ? opts.max : Math.max(...vals);
+  if (opts.goal != null) { minV = Math.min(minV, opts.goal); maxV = Math.max(maxV, opts.goal); }
+  if (maxV === minV) { maxV += 1; minV = Math.max(0, minV - 1); }
+
+  const W = 300, H = 86, padX = 14, padY = 12;
+  const xFor = (i) => points.length === 1 ? W / 2 : padX + (i / (points.length - 1)) * (W - padX * 2);
+  const yFor = (v) => H - padY - ((v - minV) / (maxV - minV)) * (H - padY * 2);
+
+  const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xFor(i).toFixed(1)} ${yFor(p.val).toFixed(1)}`).join(' ');
+  const goalY = opts.goal != null ? yFor(opts.goal) : null;
+  const latest = points[points.length - 1];
+  const color = opts.color || '#148665';
+
+  return `
+    <div class="chart-box">
+      <div class="chart-head">
+        <span>${title}</span>
+        <span style="color:${color}">${latest.val} ${unit}</span>
+      </div>
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        ${goalY != null ? `
+          <line x1="${padX}" y1="${goalY.toFixed(1)}" x2="${W - padX}" y2="${goalY.toFixed(1)}" stroke="#D4AF6A" stroke-width="1.4" stroke-dasharray="4 3" />
+          <text x="${W - padX}" y="${Math.max(10, goalY - 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#B99242" font-weight="700">${opts.goalLabel || ('Meta ' + opts.goal)}</text>
+        ` : ''}
+        <path d="${pathD}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        ${points.map((p, i) => `
+          <circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.val).toFixed(1)}" r="4" fill="${p.alert ? '#BE123C' : color}" stroke="#FFFFFF" stroke-width="1.5" />
+        `).join('')}
+        <text x="${padX}" y="${H - 1}" font-size="8" fill="#7A8A99">${points[0].label}</text>
+        <text x="${W - padX}" y="${H - 1}" text-anchor="end" font-size="8" fill="#7A8A99">${latest.label}</text>
+      </svg>
+    </div>
+  `;
+}
+
+function renderClinicalCharts() {
+  const cont = document.getElementById('clinicalChartsBox');
+  if (!cont) return;
+  const sortedChks = Object.entries(state.checkins || {}).sort((a,b) => a[0].localeCompare(b[0])).slice(-30);
+
+  // 1. Weight points (merge checkins + weekly injections)
+  const wMap = new Map();
+  sortedChks.forEach(([dk, c]) => { if (c.weightKg !== '' && c.weightKg != null) wMap.set(dk, Number(c.weightKg)); });
+  (state.injections || []).forEach(i => { if (i.weight_kg != null && !wMap.has(i.day_key)) wMap.set(i.day_key, Number(i.weight_kg)); });
+  const weightPts = Array.from(wMap.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([dk, val]) => ({ label: dk.slice(5), val }));
+  const weightGoal = weightPts.length ? Number((weightPts[0].val * 0.9).toFixed(1)) : null;
+
+  // 2. SPI points
+  const spiPts = sortedChks.filter(([,c]) => c.spiScore != null).map(([dk, c]) => ({
+    label: dk.slice(5), val: Number(c.spiScore), alert: !!(c.spiAfterMelatonin || c.spiScore >= 5)
+  }));
+
+  // 3. APAP IAH points
+  const iahPts = sortedChks.filter(([,c]) => c.apapIah !== '' && c.apapIah != null).map(([dk, c]) => ({
+    label: dk.slice(5), val: Number(c.apapIah), alert: Number(c.apapIah) >= 5
+  }));
+
+  // 4. APAP Leak points
+  const leakPts = sortedChks.filter(([,c]) => c.apapLeak !== '' && c.apapLeak != null).map(([dk, c]) => ({
+    label: dk.slice(5), val: Number(c.apapLeak), alert: Number(c.apapLeak) >= 24
+  }));
+
+  cont.innerHTML =
+    buildSvgTrendChart('⚖️ Evolución de Peso', 'kg', weightPts, { color: '#148665', goal: weightGoal, goalLabel: weightGoal ? `Meta -10% (${weightGoal} kg)` : '' }) +
+    buildSvgTrendChart('🦵 Piernas Inquietas (SPI)', '/10', spiPts, { color: '#D97706', min: 0, max: 10, goal: 5, goalLabel: 'Umbral vigilancia (5)' }) +
+    buildSvgTrendChart('😷 APAP · IAH', 'ev/h', iahPts, { color: '#2563EB', min: 0, goal: 5, goalLabel: 'Meta < 5/h' }) +
+    buildSvgTrendChart('💨 APAP · Fuga Mascarilla', 'L/m', leakPts, { color: '#7C3AED', min: 0, goal: 24, goalLabel: 'Meta < 24 L/m' });
 }
 
 function shareCurrentPatientLink() {
@@ -2961,24 +3454,24 @@ const DUAL_TUTORIAL = {
   ],
   doctor: [
     {
-      icon: '🩺', title: 'Panel Médico con PIN y Privacidad',
-      body: `<div class="tut-box">• Entrá en la pestaña <strong>🩺 Médico</strong> con tu PIN de 4 dígitos (inicial: <strong>2349</strong>, editable adentro).<br/>• En tu propio teléfono/compu activá <strong>«Mantener Panel Médico desbloqueado aquí»</strong>. En el teléfono del paciente queda siempre bloqueado.</div>`
+      icon: '🔐', title: 'Login Médico Real (Supabase Auth JWT)',
+      body: `<div class="tut-box">• Entrá en <strong>🩺 Médico</strong> con tu correo y contraseña médica (protegido a nivel servidor con JWT + RLS — ningún paciente ni tercero puede acceder a tu directorio).<br/>• Podés cambiar tu contraseña cuando quieras con <strong>🔐 Cambiar clave</strong> y cerrar sesión con <strong>🔒</strong>.</div>`
     },
     {
-      icon: '👨‍⚕️', title: 'Cómo Agregar y Gestionar Más Pacientes VIP',
-      body: `<div class="tut-box">Arriba del Panel Médico tenés la barra de <strong>Pacientes VIP</strong>:<br/>1. Tocá <strong>➕ Nuevo Paciente VIP</strong>, cargá nombre, edad, C.I., diagnósticos y metas.<br/>2. La app crea su espacio privado en Supabase (aislado por RLS) y genera su <strong>enlace privado</strong>.<br/>3. Tocá <strong>🔗 Enviar enlace VIP</strong> por WhatsApp: en iPhone se instala desde Safari y en Android desde Chrome o APK.</div>`
+      icon: '👨‍⚕️', title: 'Multi-Paciente y Editor de Protocolo en Vivo',
+      body: `<div class="tut-box">• Tocá <strong>➕ Nuevo Paciente VIP</strong> y elegí una plantilla clínica (<em>Metabólico+GLP-1, Cardiometabólico, Longevidad/Sueño o En blanco</em>).<br/>• En <strong>💊 Editor de Protocolo</strong> podés sumar/quitar moléculas, ajustar el inyectable semanal y agregar estudios para cada paciente — el cambio llega en segundos con aviso al paciente.</div>`
     },
     {
-      icon: '📢', title: 'Ajustes en Tiempo Real con Confirmación',
-      body: `<div class="tut-box">• Al activar/desactivar switches terapéuticos (<em>Ezetimibe 10 mg, Melatonina 3–5 mg, Magtein tarde</em>) o tocar <strong>📩 Enviar indicación</strong>, el paciente recibe un aviso inmediato en su app.<br/>• Apenas toca <strong>«Entendido, aplicar ajuste»</strong>, en tu Panel Médico cambia a <strong>✓ Confirmado por paciente (hora exacta)</strong>.</div>`
+      icon: '📈', title: 'Mapa de Calor 28d y Gráficos Clínicos 30d',
+      body: `<div class="tut-box">En <strong>📈 Evolución Clínica</strong> ves el calendario de adherencia (verde/dorado/rojo para detectar caídas de fin de semana) y curvas de <strong>Peso (−10%)</strong>, <strong>SPI nocturno</strong>, <strong>IAH</strong> y <strong>Fuga del APAP</strong> con sus líneas meta.</div>`
     },
     {
-      icon: '🧠', title: 'Radar Clínico, Fotos de Molestias y Labs',
-      body: `<div class="tut-box">• <strong>Radar Clínico:</strong> detecta automáticamente SPI tras Melatonina, mareos/hipotensión, APAP fuera de meta (IAH ≥ 5 o fuga ≥ 24) y episodios REM/RBD.<br/>• <strong>Efectos Adversos + Fotos:</strong> tocá cualquier foto reportada para abrirla en pantalla completa y marcala como <em>Revisado</em>.<br/>• <strong>Laboratorios:</strong> validan tus metas exactas (LDL &lt;55, PRL &lt;20, Vit D &gt;30, Ferritina &gt;75–100).</div>`
+      icon: '📢', title: 'Ajustes en Vivo, Confirmación y Fotos',
+      body: `<div class="tut-box">• Cada ajuste o mensaje enviado aparece arriba en la app del paciente y te muestra <strong>✓ Confirmado por paciente (hora)</strong> cuando lo acepta.<br/>• Los reportes de efectos adversos llegan con su foto en alta calidad y alerta en el <strong>Radar Clínico</strong>.</div>`
     },
     {
       icon: '🚀', title: 'Actualizaciones Automáticas (OTA)',
-      body: `<div class="tut-box">Tanto la <strong>Web/iPhone PWA</strong> como la <strong>App Android (APK v2.0+)</strong> cargan la última versión automáticamente desde el servidor HTTPS con caché offline: cada mejora o nueva función que agreguemos les llega sola a todos tus pacientes sin reinstalar nada.</div>`
+      body: `<div class="tut-box">Tanto la <strong>Web/iPhone PWA</strong> como la <strong>App Android (APK)</strong> se actualizan automáticamente desde el servidor HTTPS con soporte offline, sin tener que reinstalar nada en los teléfonos de tus pacientes.</div>`
     }
   ]
 };
@@ -3196,9 +3689,18 @@ function renderCrono() {
       </div>
     `;
   }).join('');
+  // Suspensions box dynamic per patient
+  const suspCard = document.getElementById('suspensionsCard');
+  const suspBody = document.getElementById('suspensionsBody');
+  const susps = getSuspensions();
+  if (suspCard && suspBody) {
+    suspCard.style.display = susps.length ? 'block' : 'none';
+    suspBody.innerHTML = susps.map(s => `• ${s}`).join('<br/>');
+  }
 }
 
 function renderSemanal() {
+  const wk = getWeeklyConfig();
   const daysNames = ['','Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
   const wd = state.settings.weeklyDay || 1;
   document.getElementById('weeklyDaySelect').value = String(wd);
@@ -3209,19 +3711,29 @@ function renderSemanal() {
   const recSite = getRecommendedSite();
   if (!selectedSite) selectedSite = recSite;
 
-  document.getElementById('tirzepatideHero').innerHTML = `
-    <div class="hero-adherence" style="display:block">
-      <div class="hero-greeting">Inyectable Semanal Subcutáneo</div>
-      <div style="font-size:1.25rem;font-weight:900;margin:4px 0">Tirzepatida 10 mg SC</div>
-      <div style="font-size:0.86rem;opacity:0.9;margin-bottom:10px">
-        ${daysUntil === 0 ? '⏰ <strong>Toca aplicación HOY (' + daysNames[wd] + ')</strong>' : `Próxima aplicación fija: <strong>${daysNames[wd]}</strong> (en ${daysUntil} ${daysUntil===1?'día':'días'})`}
+  if (!wk.enabled) {
+    document.getElementById('tirzepatideHero').innerHTML = `
+      <div class="hero-adherence" style="display:block">
+        <div class="hero-greeting">Esquema Semanal</div>
+        <div style="font-size:1.1rem;font-weight:900;margin:4px 0">Sin inyectable semanal activo</div>
+        <div style="font-size:0.84rem;opacity:0.85">El protocolo actual de este paciente no incluye medicación subcutánea semanal.</div>
       </div>
-      <div class="hero-chips">
-        <span class="hero-chip gold">📍 Sitio sugerido: ${recSite}</span>
-        ${last ? `<span class="hero-chip">Última: ${formatHumanDate(last.day_key)}</span>` : ''}
+    `;
+  } else {
+    document.getElementById('tirzepatideHero').innerHTML = `
+      <div class="hero-adherence" style="display:block">
+        <div class="hero-greeting">Inyectable Semanal Subcutáneo</div>
+        <div style="font-size:1.25rem;font-weight:900;margin:4px 0">${wk.name || 'Tirzepatida 10 mg SC'}</div>
+        <div style="font-size:0.86rem;opacity:0.9;margin-bottom:10px">
+          ${daysUntil === 0 ? '⏰ <strong>Toca aplicación HOY (' + daysNames[wd] + ')</strong>' : `Próxima aplicación fija: <strong>${daysNames[wd]}</strong> (en ${daysUntil} ${daysUntil===1?'día':'días'})`}
+        </div>
+        <div class="hero-chips">
+          <span class="hero-chip gold">📍 Sitio sugerido: ${recSite}</span>
+          ${last ? `<span class="hero-chip">Última: ${formatHumanDate(last.day_key)}</span>` : ''}
+        </div>
       </div>
-    </div>
-  `;
+    `;
+  }
 
   document.getElementById('siteGrid').innerHTML = SITES.map(s => `
     <button type="button" class="site-btn ${selectedSite===s?'active':''} ${recSite===s?'recommended':''}" onclick="selectedSite='${s}'; renderSemanal()">
@@ -3313,12 +3825,17 @@ function renderMedico() {
   const openEl = document.getElementById('medicoUnlockedView');
   if (lockEl) lockEl.style.display = unlocked ? 'none' : 'block';
   if (openEl) openEl.style.display = unlocked ? 'block' : 'none';
-  if (!unlocked) { updatePinDots(false); return; }
+  if (!unlocked) return;
 
   applyProfileToDom();
   renderDoctorPatientChips();
   renderDoctorAlertsSection();
   renderAdverseLists();
+  renderAdherenceHeatmap();
+  renderClinicalCharts();
+  renderProtocolEditor();
+  const emLbl = document.getElementById('docAuthEmailLbl');
+  if (emLbl && doctorAuth && doctorAuth.email) emLbl.textContent = `Sesión JWT verificada: ${doctorAuth.email}`;
   if (!doctorPatients.length) loadDoctorPatients();
 
   const s7 = computeAdherenceStats(7);
