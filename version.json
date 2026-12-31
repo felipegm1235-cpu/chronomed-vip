@@ -1,1 +1,1 @@
-{"version":"5.5.1","notes":"Fix Guardar PDF / Imprimir en navegador/iPhone (iframe aislado sin recorte ni modo oscuro) + detección inteligente en APKs Android anteriores + botón Compartir"}
+{"version":"5.5.2","notes":"Generación automática de PDF real en la nube (Edge Function con membrete y firma) — funciona por OTA automático en todos los teléfonos incluso Pixel sin reinstalar APK"}

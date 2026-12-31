@@ -2414,7 +2414,7 @@
       <button class="btn-secondary" style="background:#162430;color:#FFF;border-color:rgba(255,255,255,0.25)" onclick="closeOfficialDoc()">← Volver</button>
       <div style="display:flex;gap:6px">
         <button class="btn-secondary" style="background:#162430;color:#FFF;border-color:rgba(255,255,255,0.25);padding:0 12px" onclick="shareOfficialDocText()">📤 Compartir</button>
-        <button class="btn-primary" style="width:auto;padding:0 16px" onclick="triggerOfficialPrint()">🖨️ Guardar PDF / Imprimir</button>
+        <button class="btn-primary" id="btnOfficialPrintPdf" style="width:auto;padding:0 16px" onclick="triggerOfficialPrint()">📄 Guardar PDF / Imprimir</button>
       </div>
     </div>
     <div class="official-paper" id="officialPaperBody"></div>
@@ -2461,7 +2461,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.5.1';
+const APP_VERSION  = '5.5.2';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -2563,6 +2563,7 @@ let controlTowerRows = [];
 let signedUrlCache = {};
 let doctorBranding = { letterhead_b64: '', signature_b64: '' };
 let currentOpenDocTitle = 'Documento_ChronoMed_VIP';
+let currentOpenDocSpec = null;
 let notifiedAlertIds = new Set();
 
 const ADVERSE_CATS = [
@@ -4639,6 +4640,21 @@ async function openOfficialOrder(orderId, skipConsume) {
   showToast('Cargando formato oficial...');
   const brand = await ensureDoctorBrandingLoaded();
   currentOpenDocTitle = `${o.title.replace(/[^a-zA-Z0-9]+/g,'_')}_${(patientProfile.name || 'Paciente').replace(/[^a-zA-Z0-9]+/g,'_')}`;
+  const metaLines = [
+    `PACIENTE: ${(patientProfile.name || '').toUpperCase()}${patientProfile.age ? ' - ' + patientProfile.age.toUpperCase() : ''}`
+  ];
+  if (patientProfile.ci) metaLines.push(`CEDULA DE IDENTIDAD: ${patientProfile.ci}`);
+  if (o.order_date) metaLines.push(`FECHA: ${o.order_date}`);
+  const motiveHeadTxt = o.order_type === 'rx' ? 'OBSERVACIONES / SUSPENSIONES:' : (o.order_type === 'indications' ? 'PAUTAS Y ALERTAS:' : 'MOTIVO DEL ESTUDIO:');
+  currentOpenDocSpec = {
+    patient_key: PATIENT_KEY,
+    file_name: currentOpenDocTitle,
+    meta_lines: metaLines,
+    title: o.title,
+    body_text: o.body_text || '',
+    motive_heading: (o.motive_text && o.motive_text.trim()) ? motiveHeadTxt : '',
+    motive_text: o.motive_text || ''
+  };
 
   const motiveHtml = (o.motive_text && o.motive_text.trim())
     ? `<div class="official-motive-head">${o.order_type === 'rx' ? 'OBSERVACIONES / SUSPENSIONES:' : (o.order_type === 'indications' ? 'PAUTAS Y ALERTAS:' : 'MOTIVO DEL ESTUDIO:')}</div>
@@ -4698,32 +4714,54 @@ function shareOfficialDocText() {
   }
 }
 
-function triggerOfficialPrint() {
-  // 1. Native Android APK with PrintManager bridge (APK v4.0+)
-  if (isNative()) {
-    if (typeof window.AndroidBridge.printDocument === 'function') {
-      showToast('🖨️ Abriendo Guardar como PDF / Imprimir...');
-      window.AndroidBridge.printDocument(currentOpenDocTitle);
-      return;
+async function triggerOfficialPrint() {
+  const btn = document.getElementById('btnOfficialPrintPdf');
+  const origLabel = btn ? btn.textContent : '📄 Guardar PDF / Imprimir';
+
+  // Primary universal path (works AUTOMATICALLY via OTA on EVERY device — Pixel APK old/new, iPhone Safari, Chrome, Mac!):
+  // Generates a real signed official Letter-size PDF on Supabase Edge Function with letterhead & signature.
+  if (authSession && authSession.access_token && typeof fetch === 'function' && currentOpenDocSpec) {
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Generando PDF...'; }
+    try {
+      await refreshDoctorTokenIfNeeded();
+      const resp = await fetch(`${SUPABASE_URL}/functions/v1/render-vip-pdf`, {
+        method: 'POST',
+        headers: sbHeaders(),
+        body: JSON.stringify(currentOpenDocSpec)
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.signedUrl) {
+          if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+          showToast('📄 PDF oficial listo');
+          if (isNative() && typeof window.AndroidBridge.openStudyPdfUrl === 'function') {
+            window.AndroidBridge.openStudyPdfUrl(data.fileName || (currentOpenDocTitle + '.pdf'), data.signedUrl);
+            return;
+          }
+          if (isNative()) {
+            // Older Android APK: navigating to external host (supabase.co) triggers MainActivity ACTION_VIEW in system PDF/Chrome!
+            window.location.href = data.signedUrl;
+            return;
+          }
+          const opened = window.open(data.signedUrl, '_blank');
+          if (!opened) window.location.href = data.signedUrl;
+          return;
+        }
+      }
+    } catch (e) {
+      // Fallback below if offline
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origLabel; }
     }
-    // Older Android APK (WebView window.print() is a silent no-op on Android)
-    openModal(`
-      <h3 style="margin:0 0 8px;font-size:1.06rem;font-weight:900">🖨️ Actualización de APK requerida para PDF nativo</h3>
-      <div style="font-size:0.84rem;color:var(--text-2);line-height:1.5;margin-bottom:12px">
-        Tu teléfono tiene instalada una versión anterior del archivo APK (sin motor de impresión nativo).<br/><br/>
-        <strong>Soluciones inmediatas:</strong><br/>
-        • Instalá el nuevo <strong>VIPChronoMed.apk (v5.5.1)</strong> para habilitar <em>Guardar como PDF / Imprimir</em> en 1 toque.<br/>
-        • O abrí <strong>chronomed-vip</strong> en Chrome/Safari para imprimir o guardar el PDF ahora mismo.
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <button class="btn-primary" onclick="closeModal(); shareOfficialDocText()">📤 Compartir texto oficial por WhatsApp</button>
-        <button class="btn-secondary" onclick="closeModal()">Cerrar</button>
-      </div>
-    `);
+  }
+
+  // Offline / fallback paths
+  if (isNative() && typeof window.AndroidBridge.printDocument === 'function') {
+    showToast('🖨️ Abriendo Guardar como PDF / Imprimir...');
+    window.AndroidBridge.printDocument(currentOpenDocTitle);
     return;
   }
 
-  // 2. Web / iPhone Safari / Android Chrome / Desktop: print via clean isolated iframe so dark-mode/fixed-overlay never clips or blanks!
   const paper = document.getElementById('officialPaperBody');
   if (!paper) { window.print(); return; }
   const printHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${escapeHtml(currentOpenDocTitle || 'Documento_ChronoMed_VIP')}</title><style>
@@ -7965,6 +8003,56 @@ async function openClinicalSummaryPdf() {
 
   const medsListHtml = getActiveMeds().map(m => `<li><strong>${escapeHtml(m.name)}</strong> — ${escapeHtml(m.dose)}</li>`).join('');
   const wk = getWeeklyConfig();
+
+  // Populate currentOpenDocSpec so render-vip-pdf generates a crisp real PDF for 30-day Clinical Summary too!
+  const sumMeta = [
+    `PACIENTE: ${(patientProfile.name || '').toUpperCase()}${patientProfile.age ? ' - ' + patientProfile.age.toUpperCase() : ''}`
+  ];
+  if (patientProfile.ci) sumMeta.push(`CEDULA DE IDENTIDAD: ${patientProfile.ci}`);
+  sumMeta.push(`FECHA DEL INFORME: ${todayStr}${patientProfile.nextControlDate ? ' | PROXIMO CONTROL: ' + formatIsoDatePy(patientProfile.nextControlDate) : ''}`);
+  if (patientProfile.diagnoses) sumMeta.push(`DIAGNOSTICOS: ${patientProfile.diagnoses}`);
+  if (patientProfile.goals) sumMeta.push(`METAS TERAPEUTICAS: ${patientProfile.goals}`);
+
+  const plainSections = [
+    `RESUMEN EJECUTIVO (30 DIAS):`,
+    `- Adherencia 7 dias: ${s7.pct}% | Adherencia 30 dias: ${s30.pct}% | Racha actual: ${streak} dias | Hidratacion prom.: ${avgWater} L`,
+    ``,
+    `1. ADHERENCIA POR FRANJA HORARIA:`,
+    ...BLOCKS.filter(b => s30.byBlock[b.id] && s30.byBlock[b.id].expected > 0).map(b => {
+      const bb7 = s7.byBlock[b.id], bb30 = s30.byBlock[b.id];
+      const p7 = bb7.expected ? Math.round((bb7.taken / bb7.expected) * 100) : 0;
+      const p30 = bb30.expected ? Math.round((bb30.taken / bb30.expected) * 100) : 0;
+      return `- ${b.title}: 7d ${p7}% (${bb7.taken}/${bb7.expected}) | 30d ${p30}% (${bb30.taken}/${bb30.expected})`;
+    }),
+    ``,
+    `2. CHECK-INS CLINICOS RECIENTES:`,
+    ...(recentChks.slice(0, 10).map(([dk, c]) =>
+      `- ${formatIsoDatePy(dk)}: Peso ${c.weightKg ? c.weightKg + ' kg' : '-'} | PA ${c.bp || '-'} | SPI ${c.spiScore != null ? c.spiScore + '/10' : '-'} | APAP ${c.apapUsed === false ? 'NO (' + (c.apapNoReason || '-') + ')' : (c.apapUsed === true ? 'SI' : '-')} | Alcohol ${c.noAlcohol === false ? (c.alcoholUnits || 1) + 'x ' + (c.alcoholType || 'Alcohol') : '0%'}`
+    )),
+    ``,
+    `3. EVOLUCION DE LABORATORIOS:`,
+    ...(labHistory.filter(r => !r.deleted).slice(0, 6).map(r =>
+      `- ${formatIsoDatePy(r.lab_date)}: ${Object.entries(r.values_json || {}).map(([k, val]) => `${k.toUpperCase()} ${val}`).join(' | ')}${r.notes ? ' (' + r.notes + ')' : ''}`
+    )),
+    ``,
+    `4. ESTADO DE ESTUDIOS:`,
+    ...(clinicalOrders.filter(o => o.order_type !== 'rx' && !o.deleted).map(o =>
+      `- ${o.title} (${o.order_date || ''}): ${o.doctor_verified ? 'Verificado' : (o.patient_done_at ? 'Realizado (pend. verificacion)' : 'Pendiente')}`
+    )),
+    ``,
+    `5. ESQUEMA TERAPEUTICO VIGENTE:`,
+    ...getActiveMeds().map(m => `- ${m.name} - ${m.dose}`),
+    ...(wk && wk.enabled ? [`- Semanal: ${wk.name} (${(state.injections || []).length} aplicaciones registradas)`] : [])
+  ];
+  currentOpenDocSpec = {
+    patient_key: PATIENT_KEY,
+    file_name: currentOpenDocTitle,
+    meta_lines: sumMeta,
+    title: 'INFORME DE ADHERENCIA Y SEGUIMIENTO CLINICO (30 DIAS)',
+    body_text: plainSections.join('\n'),
+    motive_heading: '',
+    motive_text: ''
+  };
 
   document.getElementById('officialPaperBody').innerHTML = `
     ${brand.letterhead_b64
