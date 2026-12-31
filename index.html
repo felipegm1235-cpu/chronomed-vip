@@ -1106,6 +1106,130 @@
     font-size: 0.84rem;
   }
   .proto-med-item:last-child { border-bottom: none; }
+
+  /* Official Verbatim Medical Order & RX Document Sheet */
+  .order-card {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 15px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+  }
+  .order-card.rx-card {
+    background: var(--gold-bg);
+    border-color: var(--gold-border);
+  }
+  .order-card.req-reprint {
+    border-color: var(--danger);
+    border-width: 2px;
+  }
+
+  .doc-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 230;
+    background: rgba(8, 13, 18, 0.86);
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .doc-overlay.open { display: flex; }
+
+  .doc-toolbar {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .official-paper {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto 24px;
+    background: #FFFFFF;
+    color: #111111;
+    border-radius: 8px;
+    padding: 24px 28px 34px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    line-height: 1.48;
+    position: relative;
+  }
+  .official-lh {
+    width: 100%;
+    display: block;
+    margin: 0 auto 14px;
+  }
+  .official-meta {
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+    line-height: 1.5;
+    color: #111111;
+  }
+  .official-title {
+    font-size: 1.02rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin: 10px 0 10px;
+    color: #111111;
+  }
+  .official-pre {
+    white-space: pre-wrap;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #111111;
+    margin: 0 0 14px;
+  }
+  .official-motive-head {
+    font-weight: 800;
+    font-size: 0.92rem;
+    text-transform: uppercase;
+    margin: 14px 0 4px;
+    color: #111111;
+  }
+  .official-sig-wrap {
+    margin-top: 26px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .official-sig-wrap img {
+    width: 220px;
+    max-width: 60%;
+    display: block;
+  }
+  .official-footer-bar {
+    width: 52%;
+    height: 4px;
+    margin: 18px auto 0;
+    background: linear-gradient(90deg, #D1D5DB 0%, #4B5563 50%, #D1D5DB 100%);
+    border-radius: 2px;
+  }
+
+  @media print {
+    @page { size: letter; margin: 0.35in 0.6in; }
+    body > *:not(#officialDocOverlay) { display: none !important; }
+    #officialDocOverlay {
+      position: static !important;
+      background: #FFFFFF !important;
+      padding: 0 !important;
+      display: block !important;
+      overflow: visible !important;
+    }
+    .doc-toolbar { display: none !important; }
+    .official-paper {
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      max-width: 100% !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1329,10 +1453,26 @@
         </div>
       </div>
 
+      <div class="card" style="border-color:var(--gold-border)">
+        <h3 class="card-title">💊 Receta Médica Oficial (RX)</h3>
+        <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">
+          Emití tu receta firmada en formato oficial. Una vez emitida, podés solicitar autorización de reimpresión a tu médico con un toque.
+        </div>
+        <div id="patientRxContainer"></div>
+      </div>
+
       <div class="card">
-        <h3 class="card-title">📋 Estudios, Imágenes y Vacunas</h3>
+        <h3 class="card-title">📄 Pedidos Oficiales del Médico (PDF / Imprimir)</h3>
+        <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">
+          Pedidos exactos redactados por el Dr. Felipe Melgarejo listos para presentar en laboratorio o centro de imágenes:
+        </div>
+        <div id="patientOfficialOrdersList"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">📋 Checklist de Seguimiento (Estado)</h3>
         <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
-          Enviá tus resultados a tu médico tratante según indicación.
+          Tocá cada ítem para actualizar su estado (Pendiente → Agendado → Realizado).
         </div>
         <div id="patientStudiesList"></div>
       </div>
@@ -1461,6 +1601,18 @@
         <div class="heatmap-head"><div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div></div>
         <div class="heatmap-grid" id="adherenceHeatmap" style="margin-bottom:14px"></div>
         <div id="clinicalChartsBox"></div>
+      </div>
+
+      <!-- DOCTOR OFFICIAL ORDERS & RX REPRINT CONTROL -->
+      <div class="card" style="border-color:var(--gold-border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <h3 class="card-title" style="margin:0">📄 Recetas y Pedidos Oficiales</h3>
+          <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openOrderEditorModal(null)">+ Nuevo pedido / RX</button>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:10px">
+          Redactá pedidos con tu texto y motivo exactos (nunca se autogeneran) y autorizá o bloqueá reimpresiones de receta en vivo.
+        </div>
+        <div id="doctorOrdersList"></div>
       </div>
 
       <!-- PER-PATIENT VISUAL PROTOCOL BUILDER -->
@@ -1592,6 +1744,15 @@
     </button>
   </nav>
 
+  <!-- OFFICIAL PRINTABLE DOCUMENT OVERLAY (LETTERHEAD + VERBATIM ORDER + SIGNATURE) -->
+  <div class="doc-overlay" id="officialDocOverlay">
+    <div class="doc-toolbar">
+      <button class="btn-secondary" style="background:#162430;color:#FFF;border-color:rgba(255,255,255,0.25)" onclick="closeOfficialDoc()">← Volver</button>
+      <button class="btn-primary" style="width:auto;padding:0 18px" onclick="triggerOfficialPrint()">🖨️ Guardar PDF / Imprimir</button>
+    </div>
+    <div class="official-paper" id="officialPaperBody"></div>
+  </div>
+
   <!-- FULLSCREEN PHOTO LIGHTBOX -->
   <div class="lightbox" id="photoLightbox" onclick="if(event.target===this) closeLightbox()">
     <button class="lightbox-close" onclick="closeLightbox()">✕</button>
@@ -1642,7 +1803,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v2.0
 // ============================================================
 
-const APP_VERSION  = '3.0.1';
+const APP_VERSION  = '3.1.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -1687,6 +1848,9 @@ let patientProfile = {
 let doctorPatients = [];
 let doctorAlerts = [];
 let adverseReports = [];
+let clinicalOrders = [];
+let doctorBranding = { letterhead_b64: '', signature_b64: '' };
+let currentOpenDocTitle = 'Documento_ChronoMed_VIP';
 let notifiedAlertIds = new Set();
 
 const ADVERSE_CATS = [
@@ -2053,25 +2217,33 @@ async function pullCloud(isManual) {
   if (!PATIENT_KEY || typeof fetch !== 'function' || syncInFlight) return;
   syncInFlight = true;
   try {
-    const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf] = await Promise.all([
+    const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf, rOrders] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=day_key,med_id,block_id,status,time_str,taken_at,reason,updated_at&order=updated_at.asc`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&order=day_key.desc&limit=30`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=taken_at.desc&limit=20`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=note_key,payload`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=created_at.desc&limit=15`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=reported_at.desc&limit=20`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json&limit=1`, { headers: sbHeaders() })
+      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json&limit=1`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=order_type.asc,order_id.asc`, { headers: sbHeaders() })
     ]);
     if (!rLogs.ok) throw new Error('Sync fail');
-    const [logs, chks, injs, notes, alerts, advs, profs] = await Promise.all([
+    const [logs, chks, injs, notes, alerts, advs, profs, orders] = await Promise.all([
       rLogs.json(), rChk.json(), rInj.json(), rNotes.json(),
       rAlerts.ok ? rAlerts.json() : [],
       rAdv.ok ? rAdv.json() : [],
-      rProf.ok ? rProf.json() : []
+      rProf.ok ? rProf.json() : [],
+      rOrders.ok ? rOrders.json() : []
     ]);
     const pendingKeys = new Set((state.syncQueue || []).map(q => `${q.table}|${q.localKey}`));
 
     let changed = false;
+
+    if (Array.isArray(orders)) {
+      const prevOrd = JSON.stringify(clinicalOrders);
+      clinicalOrders = orders;
+      if (JSON.stringify(clinicalOrders) !== prevOrd) changed = true;
+    }
 
     if (Array.isArray(profs) && profs[0]) {
       const pr = profs[0];
@@ -2470,10 +2642,374 @@ function renderStudiesHtml() {
 }
 
 function renderEstudios() {
+  renderPatientOrders();
   const el = document.getElementById('patientStudiesList');
   if (el) el.innerHTML = renderStudiesHtml();
   const chk = document.getElementById('chkPatientAlarms');
   if (chk) chk.checked = !!state.settings.alarmsEnabled;
+}
+
+// ============================================================
+// 6C. OFFICIAL VERBATIM ORDERS, RX REPRINT CONTROL & PDF PRINT
+// ============================================================
+
+async function ensureDoctorBrandingLoaded() {
+  if (doctorBranding.letterhead_b64 && doctorBranding.signature_b64) return doctorBranding;
+  if (typeof fetch !== 'function') return doctorBranding;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_branding?branding_id=eq.dr_felipe_melgarejo&select=letterhead_b64,signature_b64&limit=1`, {
+      headers: sbHeaders()
+    });
+    if (r.ok) {
+      const rows = await r.json();
+      if (rows && rows[0]) {
+        doctorBranding = rows[0];
+      }
+    }
+  } catch (e) {}
+  return doctorBranding;
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderPatientOrders() {
+  const rxCont = document.getElementById('patientRxContainer');
+  const ordCont = document.getElementById('patientOfficialOrdersList');
+  if (!rxCont || !ordCont) return;
+
+  const rxOrders = clinicalOrders.filter(o => o.order_type === 'rx');
+  const otherOrders = clinicalOrders.filter(o => o.order_type !== 'rx');
+
+  if (!rxOrders.length) {
+    rxCont.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3)">Tu médico aún no cargó una receta en este espacio.</div>`;
+  } else {
+    rxCont.innerHTML = rxOrders.map(o => {
+      const canEmit = (Number(o.prints_remaining) || 0) > 0;
+      const statusHtml = canEmit
+        ? `<span class="goal-pill met">✅ Autorizada (${o.prints_remaining} ${o.prints_remaining===1?'emisión':'emisiones'} disponible)</span>`
+        : o.reprint_requested
+          ? `<span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">⏳ Reimpresión solicitada al Dr. Melgarejo</span>`
+          : `<span class="goal-pill off">🔒 Emitida · Requiere autorización para reimprimir</span>`;
+      return `
+        <div class="order-card rx-card">
+          <div style="font-weight:900;font-size:0.96rem">${escapeHtml(o.title)}</div>
+          <div style="font-size:0.76rem;color:var(--text-3);margin:2px 0 6px">Fecha: ${escapeHtml(o.order_date || 'Vigente')}${o.print_count ? ` · Emitida ${o.print_count}x` : ''}</div>
+          <div style="margin-bottom:10px">${statusHtml}</div>
+          ${canEmit ? `
+            <button class="btn-block-complete" onclick="confirmPatientEmitRx('${o.order_id}')">
+              🖨️ Emitir Receta Oficial (PDF / Imprimir)
+            </button>
+          ` : `
+            <button class="btn-primary" ${o.reprint_requested ? 'disabled style="opacity:0.65"' : ''} onclick="requestRxReprint('${o.order_id}')">
+              ${o.reprint_requested ? '⏳ Esperando autorización del Dr. Melgarejo' : '📩 Solicitar autorización de reimpresión'}
+            </button>
+          `}
+        </div>
+      `;
+    }).join('');
+  }
+
+  const typeIcon = { lab: '🧪', study: '📋', imaging: '🧲', indications: '📝' };
+  if (!otherOrders.length) {
+    ordCont.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3)">No hay pedidos de estudios cargados aún.</div>`;
+  } else {
+    ordCont.innerHTML = otherOrders.map(o => `
+      <div class="order-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:800;font-size:0.92rem">${typeIcon[o.order_type] || '📄'} ${escapeHtml(o.title)}</div>
+            <div style="font-size:0.75rem;color:var(--text-3);margin-top:2px">Fecha: ${escapeHtml(o.order_date || 'Vigente')}</div>
+          </div>
+          <button class="btn-secondary" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap" onclick="openOfficialOrder('${o.order_id}', false)">📄 Ver / PDF</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function renderDoctorOrders() {
+  const cont = document.getElementById('doctorOrdersList');
+  if (!cont) return;
+  if (!clinicalOrders.length) {
+    cont.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3)">Sin pedidos ni recetas cargadas para este paciente.</div>`;
+    return;
+  }
+  const typeLabel = { rx: '💊 Receta (RX)', lab: '🧪 Laboratorio', imaging: '🧲 Imagen', study: '📋 Estudio', indications: '📝 Indicaciones' };
+  cont.innerHTML = clinicalOrders.map(o => {
+    const isRx = o.order_type === 'rx';
+    return `
+      <div class="order-card ${isRx ? 'rx-card' : ''} ${o.reprint_requested ? 'req-reprint' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:0.72rem;font-weight:800;color:var(--gold)">${typeLabel[o.order_type] || o.order_type} · ${escapeHtml(o.order_date)}</div>
+            <div style="font-weight:900;font-size:0.94rem">${escapeHtml(o.title)}</div>
+            ${isRx ? `
+              <div style="font-size:0.76rem;margin-top:3px;font-weight:700;color:${o.reprint_requested ? 'var(--danger)' : 'var(--text-2)'}">
+                ${o.reprint_requested ? '🚨 El paciente solicitó reimpresión · ' : ''}
+                Emisiones habilitadas: <strong>${o.prints_remaining}</strong> · Ya emitida: ${o.print_count}x
+              </div>
+            ` : ''}
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">
+          ${isRx ? `
+            <button class="btn-block-complete" style="min-height:36px;padding:0 12px;width:auto;font-size:0.76rem" onclick="authorizeRxReprint('${o.order_id}', 1)">✅ Autorizar +1 reimpresión</button>
+            ${o.prints_remaining > 0 ? `<button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="authorizeRxReprint('${o.order_id}', 0)">🔒 Bloquear</button>` : ''}
+          ` : ''}
+          <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openOfficialOrder('${o.order_id}', true)">📄 Ver / PDF</button>
+          <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem" onclick="openOrderEditorModal('${o.order_id}')">✏️ Editar</button>
+          <button class="btn-secondary" style="padding:6px 10px;font-size:0.76rem;color:var(--danger)" onclick="deleteOfficialOrder('${o.order_id}')">Quitar</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function confirmPatientEmitRx(orderId) {
+  const o = clinicalOrders.find(x => x.order_id === orderId);
+  if (!o) return;
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🖨️ Emitir Receta Médica Oficial</h3>
+    <div style="font-size:0.86rem;color:var(--text-2);margin-bottom:14px">
+      Al emitir <strong>${escapeHtml(o.title)}</strong> se utilizará tu autorización vigente (quedarán <strong>${Math.max(0, (o.prints_remaining||1)-1)}</strong> emisiones). Luego podrás guardarla en PDF o imprimirla.
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="closeModal(); emitPatientRx('${orderId}')">✓ Emitir receta ahora</button>
+    </div>
+  `);
+}
+
+async function emitPatientRx(orderId) {
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/patient_order_action`, {
+      method: 'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({ p_order_id: orderId, p_action: 'consume_print' })
+    });
+    if (!resp.ok) {
+      showToast('Esta receta requiere autorización de reimpresión del médico');
+      return;
+    }
+    const res = await resp.json();
+    const o = clinicalOrders.find(x => x.order_id === orderId);
+    if (o) {
+      o.prints_remaining = res.prints_remaining;
+      o.print_count = res.print_count;
+      o.reprint_requested = false;
+    }
+    renderPatientOrders();
+    await openOfficialOrder(orderId, true);
+  } catch (e) {
+    showToast('Error de conexión al emitir receta');
+  }
+}
+
+async function requestRxReprint(orderId) {
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/patient_order_action`, {
+      method: 'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({ p_order_id: orderId, p_action: 'request_reprint' })
+    });
+    if (!resp.ok) throw new Error('RPC fail');
+    const o = clinicalOrders.find(x => x.order_id === orderId);
+    if (o) o.reprint_requested = true;
+    haptic('success');
+    renderPatientOrders();
+    showToast('📩 Solicitud enviada al Dr. Melgarejo');
+  } catch (e) {
+    showToast('Error de conexión al enviar solicitud');
+  }
+}
+
+async function authorizeRxReprint(orderId, mode) {
+  const o = clinicalOrders.find(x => x.order_id === orderId);
+  if (!o) return;
+  const nextRem = mode === 0 ? 0 : (Number(o.prints_remaining) || 0) + 1;
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&order_id=eq.${encodeURIComponent(orderId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ prints_remaining: nextRem, reprint_requested: false })
+    });
+    if (!resp.ok) throw new Error('Patch failed');
+    o.prints_remaining = nextRem;
+    o.reprint_requested = false;
+    haptic('success');
+    renderDoctorOrders();
+    renderPatientOrders();
+    renderMedico();
+    if (mode > 0) {
+      sendDoctorAlertDirect('Receta autorizada para emitir', `El Dr. Melgarejo autorizó la emisión/reimpresión de ${o.title}. Ingresá a la pestaña Estudios para emitir tu PDF oficial.`, '');
+      showToast('✅ Reimpresión autorizada (+1) y aviso enviado');
+    } else {
+      showToast('🔒 Emisión de receta bloqueada');
+    }
+  } catch (e) {
+    showToast('Error al actualizar autorización');
+  }
+}
+
+async function openOfficialOrder(orderId, skipConsume) {
+  const o = clinicalOrders.find(x => x.order_id === orderId);
+  if (!o) return;
+  showToast('Cargando formato oficial...');
+  const brand = await ensureDoctorBrandingLoaded();
+  currentOpenDocTitle = `${o.title.replace(/[^a-zA-Z0-9]+/g,'_')}_${(patientProfile.name || 'Paciente').replace(/[^a-zA-Z0-9]+/g,'_')}`;
+
+  const motiveHtml = (o.motive_text && o.motive_text.trim())
+    ? `<div class="official-motive-head">${o.order_type === 'rx' ? 'OBSERVACIONES / SUSPENSIONES:' : (o.order_type === 'indications' ? 'PAUTAS Y ALERTAS:' : 'MOTIVO DEL ESTUDIO:')}</div>
+       <pre class="official-pre">${escapeHtml(o.motive_text)}</pre>`
+    : '';
+
+  document.getElementById('officialPaperBody').innerHTML = `
+    ${brand.letterhead_b64
+      ? `<img src="${brand.letterhead_b64}" class="official-lh" alt="Dr. Felipe Melgarejo González" />`
+      : `<div style="text-align:center;border-bottom:2px dotted #222;padding-bottom:10px;margin-bottom:14px">
+           <div style="font-size:1.45rem;font-weight:900;font-style:italic">Dr. Felipe Melgarejo González</div>
+           <div style="font-size:0.88rem">Médico, Especialista en Medicina Interna. Reg. Prof. 23.499 · Asunción — Paraguay</div>
+         </div>`
+    }
+    <div class="official-meta">
+      <strong>PACIENTE:</strong> ${escapeHtml((patientProfile.name || '').toUpperCase())}${patientProfile.age ? ' — ' + escapeHtml(patientProfile.age.toUpperCase()) : ''}<br/>
+      ${patientProfile.ci ? `<strong>CÉDULA DE IDENTIDAD:</strong> ${escapeHtml(patientProfile.ci)}<br/>` : ''}
+      ${o.order_date ? `<strong>FECHA:</strong> ${escapeHtml(o.order_date)}` : ''}
+    </div>
+    <div class="official-title">${escapeHtml(o.title)}</div>
+    <pre class="official-pre">${escapeHtml(o.body_text)}</pre>
+    ${motiveHtml}
+    <div class="official-sig-wrap">
+      ${brand.signature_b64
+        ? `<img src="${brand.signature_b64}" alt="Firma y Sello Dr. Felipe Melgarejo" />`
+        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">Dr. Felipe Melgarejo<br/>Medicina Interna · Reg. Prof. 23.499</div>`
+      }
+    </div>
+    <div class="official-footer-bar"></div>
+  `;
+  document.getElementById('officialDocOverlay').classList.add('open');
+
+  // Record non-RX view/print telemetry cleanly
+  if (!skipConsume && o.order_type !== 'rx') {
+    fetch(`${SUPABASE_URL}/rest/v1/rpc/patient_order_action`, {
+      method: 'POST', headers: sbHeaders(),
+      body: JSON.stringify({ p_order_id: orderId, p_action: 'consume_print' })
+    }).catch(() => {});
+  }
+}
+
+function closeOfficialDoc() {
+  document.getElementById('officialDocOverlay').classList.remove('open');
+}
+
+function triggerOfficialPrint() {
+  if (isNative() && typeof window.AndroidBridge.printDocument === 'function') {
+    window.AndroidBridge.printDocument(currentOpenDocTitle);
+  } else {
+    window.print();
+  }
+}
+
+function openOrderEditorModal(editOrderId) {
+  const existing = editOrderId ? clinicalOrders.find(x => x.order_id === editOrderId) : null;
+  const todayStr = new Date().toLocaleDateString('es-PY');
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">${existing ? '✏️ Editar pedido / receta' : '➕ Nuevo pedido oficial / receta'}</h3>
+    <div style="max-height:68vh;overflow-y:auto;font-size:0.84rem">
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <div style="flex:1.2">
+          <label style="font-weight:800;display:block;margin-bottom:3px">Tipo de documento</label>
+          <select id="oeType" style="width:100%">
+            <option value="rx" ${existing && existing.order_type==='rx'?'selected':''}>💊 Receta Médica (RX)</option>
+            <option value="lab" ${existing && existing.order_type==='lab'?'selected':''}>🧪 Solicitud Laboratorio</option>
+            <option value="imaging" ${existing && existing.order_type==='imaging'?'selected':''}>🧲 Pedido de Imagen (RMN/Eco/TC)</option>
+            <option value="study" ${existing && existing.order_type==='study'?'selected':''}>📋 Estudio / Práctica</option>
+            <option value="indications" ${existing && existing.order_type==='indications'?'selected':''}>📝 Hoja de Indicaciones</option>
+          </select>
+        </div>
+        <div style="flex:0.8">
+          <label style="font-weight:800;display:block;margin-bottom:3px">Fecha</label>
+          <input type="text" id="oeDate" value="${existing ? escapeHtml(existing.order_date) : todayStr}" style="width:100%" />
+        </div>
+      </div>
+      <label style="font-weight:800;display:block;margin-bottom:3px">Título del documento</label>
+      <input type="text" id="oeTitle" value="${existing ? escapeHtml(existing.title) : ''}" placeholder="Ej: RESONANCIA MAGNÉTICA / RECETA MÉDICA (RX)" style="width:100%;margin-bottom:8px" />
+      <label style="font-weight:800;display:block;margin-bottom:3px">Texto exacto del pedido / indicaciones (tal como va impreso)</label>
+      <textarea id="oeBody" rows="6" placeholder="Escribí o pegá el texto exacto de tu pedido o RX..." style="width:100%;margin-bottom:8px;font-family:inherit;padding:9px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)">${existing ? escapeHtml(existing.body_text) : ''}</textarea>
+      <label style="font-weight:800;display:block;margin-bottom:3px">Motivo clínico / observaciones (redactado por vos · dejar vacío si no aplica)</label>
+      <textarea id="oeMotive" rows="4" placeholder="Opcional — nunca se genera automáticamente; solo aparece lo que vos escribas acá." style="width:100%;margin-bottom:10px;font-family:inherit;padding:9px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)">${existing ? escapeHtml(existing.motive_text) : ''}</textarea>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="saveOfficialOrder('${existing ? existing.order_id : ''}')">✓ Guardar y publicar</button>
+    </div>
+  `);
+}
+
+async function saveOfficialOrder(existingId) {
+  const order_type = document.getElementById('oeType').value || 'study';
+  const order_date = (document.getElementById('oeDate').value || '').trim();
+  const title = (document.getElementById('oeTitle').value || '').trim();
+  const body_text = (document.getElementById('oeBody').value || '').trim();
+  const motive_text = (document.getElementById('oeMotive').value || '').trim();
+  if (!title || !body_text) { showToast('Completá título y texto exacto del pedido'); return; }
+
+  const order_id = existingId || `ord_${order_type}_${Date.now()}`;
+  const existing = existingId ? clinicalOrders.find(x => x.order_id === existingId) : null;
+  const row = {
+    patient_key: PATIENT_KEY,
+    order_id,
+    order_type,
+    title,
+    order_date,
+    body_text,
+    motive_text,
+    prints_remaining: existing ? existing.prints_remaining : (order_type === 'rx' ? 1 : 99),
+    deleted: false
+  };
+
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?on_conflict=patient_key,order_id`, {
+      method: 'POST',
+      headers: doctorHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify(row)
+    });
+    if (!resp.ok) throw new Error('Save order failed');
+    const idx = clinicalOrders.findIndex(x => x.order_id === order_id);
+    if (idx >= 0) clinicalOrders[idx] = { ...clinicalOrders[idx], ...row };
+    else clinicalOrders.unshift({ ...row, print_count: 0, reprint_requested: false });
+    closeModal();
+    haptic('success');
+    renderDoctorOrders();
+    renderPatientOrders();
+    if (!existingId) {
+      sendDoctorAlertDirect('Nuevo documento médico disponible', `Tenés disponible "${title}" en tu pestaña Estudios listo para ver o guardar en PDF.`, '');
+    }
+    showToast('✓ Documento oficial guardado');
+  } catch (e) {
+    showToast('Error al guardar documento');
+  }
+}
+
+async function deleteOfficialOrder(orderId) {
+  try {
+    await refreshDoctorTokenIfNeeded();
+    await fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&order_id=eq.${encodeURIComponent(orderId)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ deleted: true })
+    });
+    clinicalOrders = clinicalOrders.filter(o => o.order_id !== orderId);
+    renderDoctorOrders();
+    renderPatientOrders();
+    showToast('Documento quitado');
+  } catch (e) {}
 }
 
 // ============================================================
@@ -3832,6 +4368,7 @@ function renderMedico() {
   renderDoctorPatientChips();
   renderDoctorAlertsSection();
   renderAdverseLists();
+  renderDoctorOrders();
   renderAdherenceHeatmap();
   renderClinicalCharts();
   renderProtocolEditor();
@@ -3858,6 +4395,10 @@ function renderMedico() {
   const apapHighIah = recentChks.filter(([,c]) => c.apapIah !== '' && c.apapIah != null && Number(c.apapIah) >= 5).length;
   const apapHighLeak = recentChks.filter(([,c]) => c.apapLeak !== '' && c.apapLeak != null && Number(c.apapLeak) >= 24).length;
 
+  const reprintReqs = clinicalOrders.filter(o => o.order_type === 'rx' && o.reprint_requested);
+  if (reprintReqs.length > 0) {
+    alerts.push(`<div class="alert-banner warn">💊 <strong>Solicitud de reimpresión de receta:</strong> ${reprintReqs.map(r => escapeHtml(r.title)).join(', ')}. Podés autorizarla abajo en 1 toque.</div>`);
+  }
   const unreviewedAdv = adverseReports.filter(r => !r.doctor_reviewed).length;
   if (unreviewedAdv > 0) {
     alerts.push(`<div class="alert-banner danger">🚨 <strong>${unreviewedAdv} reporte(s) de efectos adversos sin revisar</strong> (ver abajo con foto/detalle).</div>`);
@@ -4042,6 +4583,8 @@ async function checkForOtaUpdate() {
 
 window.onAppResume = function() { renderAll(); syncNativeAlarms(); runSync(false); checkForOtaUpdate(); };
 window.onAndroidBack = function() {
+  const docOv = document.getElementById('officialDocOverlay');
+  if (docOv && docOv.classList.contains('open')) { closeOfficialDoc(); return true; }
   const lb = document.getElementById('photoLightbox');
   if (lb && lb.classList.contains('open')) { closeLightbox(); return true; }
   const tb = document.getElementById('tutBackdrop');
