@@ -1056,6 +1056,23 @@
     border-color: var(--emerald-border);
     background: linear-gradient(135deg, var(--surface) 0%, rgba(20, 134, 101, 0.06) 100%);
   }
+  .act-time-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--gold-border, rgba(196, 154, 71, 0.35));
+    background: var(--gold-soft, rgba(196, 154, 71, 0.12));
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .act-time-pill:active { transform: scale(0.97); }
   .act-subbox {
     margin-top: 9px;
     padding: 9px 11px;
@@ -1972,10 +1989,13 @@
 
       <!-- HOME PHYSICAL ACTIVITY TRACKER (CARDIO + STRENGTH + MUSCLE GROUPS + MINUTES + INTENSITY) -->
       <div class="activity-card" id="homeActivityCard">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-          <div>
-            <div style="font-weight:800;font-size:0.92rem">🏋️ Actividad Física de Hoy</div>
-            <div style="font-size:0.74rem;color:var(--text-3)" id="homeActSummary">Tocá lo que hiciste hoy (podés combinar cardio y musculación)</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
+              <span style="font-weight:800;font-size:0.92rem">🏋️ Actividad Física de Hoy</span>
+              <button type="button" class="act-time-pill" id="homeActTimeBtn" onclick="openExerciseScheduleModal()">🕒 18:30 hs · Cambiar</button>
+            </div>
+            <div style="font-size:0.74rem;color:var(--text-3);margin-top:3px" id="homeActSummary">Tocá lo que hiciste hoy (podés combinar cardio y musculación)</div>
           </div>
           <span class="goal-pill off" id="homeActBadge">Pendiente</span>
         </div>
@@ -2681,7 +2701,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.8.1';
+const APP_VERSION  = '5.9.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -2836,9 +2856,9 @@ const BLOCKS = [
     id: 'tarde',
     title: 'Tarde · Movimiento & Opcional',
     icon: '🏋️',
-    window: '17:30 – 18:30',
-    alarmHour: 18, alarmMin: 0,
-    startMin: 1020, endMin: 1140,
+    window: '18:30 – 19:30',
+    alarmHour: 18, alarmMin: 30,
+    startMin: 1095, endMin: 1170,
     guidance: 'Entrenamiento de <strong>fuerza (priorizando piernas)</strong> o caminata 30–45 min. Evitar ejercicio vigoroso tarde en la noche (gatillo de SPI).',
     science: 'El ejercicio de fuerza vespertino mejora sensibilidad insulínica y reduce síntomas de Piernas Inquietas nocturnas. Si el Magnesio L-Treonato es de 3 cáps./día, dividir 1 cápsula en esta franja evita sobrecarga nocturna.'
   },
@@ -3376,6 +3396,14 @@ async function pullCloud(isManual) {
       } else if (n.note_key === 'studies' && !pendingKeys.has('vip_clinical_notes|studies')) {
         state.studies = { ...state.studies, ...(n.payload || {}) };
         changed = true;
+      } else if (n.note_key === 'exercise_schedule' && !pendingKeys.has('vip_clinical_notes|exercise_schedule')) {
+        const p = n.payload || {};
+        if (typeof p.time === 'string' && /^\d{2}:\d{2}$/.test(p.time)) {
+          state.settings = state.settings || {};
+          state.settings.exerciseTime = p.time;
+          if (typeof p.alarmEnabled === 'boolean') state.settings.exerciseAlarm = p.alarmEnabled;
+          changed = true;
+        }
       }
     }
 
@@ -3987,13 +4015,147 @@ function clearHomeActivity() {
   if (currentTab === 'checkin') renderCheckin();
 }
 
+function getExerciseSchedule() {
+  const raw = (state && state.settings && typeof state.settings.exerciseTime === 'string' && /^\d{2}:\d{2}$/.test(state.settings.exerciseTime))
+    ? state.settings.exerciseTime
+    : '18:30';
+  const [hStr, mStr] = raw.split(':');
+  const hour = Math.max(0, Math.min(23, parseInt(hStr, 10) || 18));
+  const min = Math.max(0, Math.min(59, parseInt(mStr, 10) || 30));
+  const startTotal = hour * 60 + min;
+  const endTotal = (startTotal + 60) % 1440;
+  const endH = Math.floor(endTotal / 60);
+  const endM = endTotal % 60;
+  const timeStr = `${pad2(hour)}:${pad2(min)}`;
+  const endStr = `${pad2(endH)}:${pad2(endM)}`;
+  const alarmEnabled = !(state && state.settings && state.settings.exerciseAlarm === false);
+  return {
+    timeStr,
+    hour,
+    min,
+    endStr,
+    window: `${timeStr} – ${endStr}`,
+    startMin: Math.max(0, startTotal - 15),
+    endMin: Math.min(1440, startTotal + 60),
+    alarmEnabled
+  };
+}
+
+function getExerciseTimeAdvice(timeStr) {
+  const [hStr, mStr] = (timeStr || '18:30').split(':');
+  const mins = (parseInt(hStr, 10) || 18) * 60 + (parseInt(mStr, 10) || 30);
+  if (mins >= 20 * 60) {
+    return {
+      cls: 'warn',
+      text: '⚠️ Horario nocturno tardío: el ejercicio intenso muy cerca de acostarte puede activar Piernas Inquietas (SPI) o demorar el sueño. Si entrenás a esta hora, priorizá intensidad leve/moderada.'
+    };
+  }
+  if (mins >= 16 * 60 && mins <= 19 * 60 + 30) {
+    return {
+      cls: 'ok',
+      text: `✓ Horario óptimo (${timeStr} hs): mejora sensibilidad insulínica vespertina y deja margen seguro antes de la cena liviana y el sueño nocturno.`
+    };
+  }
+  if (mins >= 11 * 60 + 30 && mins < 16 * 60) {
+    return {
+      cls: 'ok',
+      text: '✓ Buen horario de mediodía/siesta. Si coincidís con el almuerzo y bloque liposoluble, dejá 60–90 min tras comer para evitar reflujo.'
+    };
+  }
+  return {
+    cls: 'ok',
+    text: `✓ Excelente horario matutino (${timeStr} hs): activa el metabolismo temprano y cuida la arquitectura del sueño nocturno.`
+  };
+}
+
+function openExerciseScheduleModal() {
+  const sched = getExerciseSchedule();
+  const presets = ['07:00', '08:30', '17:30', '18:00', '18:30', '19:00', '19:30'];
+  const adv = getExerciseTimeAdvice(sched.timeStr);
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:900">🕒 Horario de Actividad Física</h3>
+    <div style="font-size:0.81rem;color:var(--text-2);margin-bottom:10px">
+      Elegí la hora habitual en la que podés entrenar. Se actualiza automáticamente en tu cronograma diario y en tu recordatorio.
+    </div>
+    <div style="font-size:0.74rem;font-weight:800;color:var(--text-3);margin-bottom:6px">Horarios sugeridos (tocá uno):</div>
+    <div class="scale-row" id="exPresetRow" style="margin-bottom:10px">
+      ${presets.map(t => `
+        <button type="button" class="scale-chip ${sched.timeStr === t ? 'active-ok' : ''}" data-ex-preset="${t}" onclick="selectExercisePresetTime('${t}')">
+          ${t === '18:30' ? '18:30 ★' : t}
+        </button>
+      `).join('')}
+    </div>
+    <label style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:4px">O elegí cualquier hora exacta:</label>
+    <input type="time" id="exTimePickerInput" value="${sched.timeStr}" oninput="updateExerciseTimeAdvice(this.value)" style="width:100%;margin-bottom:10px;font-size:1rem;font-weight:800" />
+    <div id="exTimeAdviceBox" class="alert-banner ${adv.cls}" style="margin-bottom:10px;font-size:0.79rem">${adv.text}</div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;margin-bottom:12px;cursor:pointer">
+      <input type="checkbox" id="chkExTimeAlarm" ${sched.alarmEnabled ? 'checked' : ''} style="width:18px;height:18px" />
+      <span>🔔 Recordatorio diario en este horario</span>
+    </label>
+    <div style="display:flex;gap:10px">
+      <button type="button" class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button type="button" class="btn-primary" style="flex:1.3" onclick="saveExerciseSchedule()">✓ Guardar horario</button>
+    </div>
+  `);
+}
+
+function selectExercisePresetTime(t) {
+  const inp = document.getElementById('exTimePickerInput');
+  if (inp) inp.value = t;
+  document.querySelectorAll('#exPresetRow [data-ex-preset]').forEach(btn => {
+    btn.classList.toggle('active-ok', btn.getAttribute('data-ex-preset') === t);
+  });
+  updateExerciseTimeAdvice(t);
+  haptic('light');
+}
+
+function updateExerciseTimeAdvice(t) {
+  if (!t || !/^\d{2}:\d{2}$/.test(t)) return;
+  document.querySelectorAll('#exPresetRow [data-ex-preset]').forEach(btn => {
+    btn.classList.toggle('active-ok', btn.getAttribute('data-ex-preset') === t);
+  });
+  const box = document.getElementById('exTimeAdviceBox');
+  if (!box) return;
+  const adv = getExerciseTimeAdvice(t);
+  box.className = `alert-banner ${adv.cls}`;
+  box.textContent = adv.text;
+}
+
+function saveExerciseSchedule() {
+  const val = (document.getElementById('exTimePickerInput')?.value || '18:30').trim();
+  if (!/^\d{2}:\d{2}$/.test(val)) {
+    showToast('Elegí un horario válido (ej. 18:30)');
+    return;
+  }
+  const alarmEnabled = !!(document.getElementById('chkExTimeAlarm')?.checked);
+  state.settings = state.settings || {};
+  state.settings.exerciseTime = val;
+  state.settings.exerciseAlarm = alarmEnabled;
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'exercise_schedule', {
+    note_key: 'exercise_schedule',
+    payload: { time: val, alarmEnabled }
+  });
+  saveState();
+  syncNativeAlarms();
+  closeModal();
+  haptic('success');
+  renderAll();
+  showToast(`🕒 Horario de actividad física guardado: ${val} hs`);
+}
+
 function renderHomeActivityCard() {
   const card = document.getElementById('homeActivityCard');
   const typesRow = document.getElementById('homeActTypesRow');
   const detWrap = document.getElementById('homeActDetailsWrap');
   const badge = document.getElementById('homeActBadge');
   const sumEl = document.getElementById('homeActSummary');
+  const timeBtn = document.getElementById('homeActTimeBtn');
   if (!card || !typesRow || !detWrap) return;
+
+  const sched = getExerciseSchedule();
+  if (timeBtn) {
+    timeBtn.textContent = `🕒 ${sched.timeStr} hs · Cambiar`;
+  }
 
   const c = getTodayCheckin();
   const d = ensureExerciseDetails(c);
@@ -7649,11 +7811,18 @@ function renderCrono() {
   `;
 
   // Render Blocks
+  const exSched = getExerciseSchedule();
+  const todayChkForBlocks = getTodayCheckin();
+  const todayExDone = !!(todayChkForBlocks && todayChkForBlocks.exerciseDone);
   document.getElementById('blocksContainer').innerHTML = BLOCKS.map(b => {
+    const isTarde = b.id === 'tarde';
+    const bWindow = isTarde ? exSched.window : b.window;
+    const bStartMin = isTarde ? exSched.startMin : b.startMin;
+    const bEndMin = isTarde ? exSched.endMin : b.endMin;
     const bMeds = meds.filter(m => m.block === b.id);
     const done = bMeds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
-    const isComplete = bMeds.length > 0 && done === bMeds.length;
-    const isCurrent = nowMin >= b.startMin && nowMin <= b.endMin && !isComplete;
+    const isComplete = bMeds.length > 0 ? (done === bMeds.length) : (isTarde && todayExDone);
+    const isCurrent = nowMin >= bStartMin && nowMin <= bEndMin && !isComplete;
     const remaining = bMeds.length - done;
 
     return `
@@ -7664,16 +7833,19 @@ function renderCrono() {
               <span style="font-size:1.2rem">${b.icon}</span>
               <span class="block-title">${b.title}</span>
             </div>
-            <div class="block-time">🕒 ${b.window}</div>
+            <div class="block-time" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span>🕒 ${bWindow}</span>
+              ${isTarde ? `<button type="button" class="act-time-pill" style="margin-top:0;padding:2px 8px;font-size:0.68rem" onclick="openExerciseScheduleModal()">Cambiar horario</button>` : ''}
+            </div>
           </div>
           ${bMeds.length > 0
             ? `<span class="block-progress-pill ${isComplete ? 'done' : ''}">${isComplete ? '✓ Listo' : `${done}/${bMeds.length}`}</span>`
-            : `<span class="block-progress-pill">Hábito</span>`
+            : `<span class="block-progress-pill ${isComplete ? 'done' : ''}">${isComplete ? '✓ Hecho' : 'Hábito'}</span>`
           }
         </div>
         <div class="block-guidance">
           <span>✦</span>
-          <div>${b.guidance}${(b.id === 'presueno' && hasApapReminder()) ? ' <strong style="color:var(--gold)">😷 Recordatorio 22:15 hs: preparar y colocarte tu APAP antes de dormir.</strong>' : ''}</div>
+          <div>${b.guidance}${(isTarde && todayExDone && todayChkForBlocks.exerciseType) ? ` <strong style="color:var(--emerald)">✓ Hoy: ${escapeHtml(todayChkForBlocks.exerciseType)}</strong>` : ''}${(b.id === 'presueno' && hasApapReminder()) ? ' <strong style="color:var(--gold)">😷 Recordatorio 22:15 hs: preparar y colocarte tu APAP antes de dormir.</strong>' : ''}</div>
         </div>
         <div class="block-body">
           ${bMeds.map(m => {
@@ -8323,15 +8495,25 @@ function renderMedico() {
 function syncNativeAlarms() {
   if (!isNative()) return;
   const apapRem = hasApapReminder();
-  const arr = BLOCKS.map(b => ({
-    hour: b.alarmHour, minute: b.alarmMin, weekday: -1,
-    title: (b.id === 'presueno' && apapRem)
-      ? `${b.icon} Pre-Sueño + 😷 Recordatorio APAP`
-      : `${b.icon} ChronoMed VIP · ${b.title.split('·')[0].trim()}`,
-    body: (b.id === 'presueno' && apapRem)
-      ? `22:15 hs — Tomar bloque Pre-Sueño y preparar/colocarte tu APAP antes de acostarte.`
-      : `Franja ${b.window} — tocá para registrar tu bloque de cronoterapia.`
-  }));
+  const exSched = getExerciseSchedule();
+  const arr = BLOCKS.filter(b => !(b.id === 'tarde' && !exSched.alarmEnabled && !getActiveMeds().some(m => m.block === 'tarde'))).map(b => {
+    const isTarde = b.id === 'tarde';
+    return {
+      hour: isTarde ? exSched.hour : b.alarmHour,
+      minute: isTarde ? exSched.min : b.alarmMin,
+      weekday: -1,
+      title: (b.id === 'presueno' && apapRem)
+        ? `${b.icon} Pre-Sueño + 😷 Recordatorio APAP`
+        : isTarde
+          ? `${b.icon} Actividad Física · ${exSched.timeStr} hs`
+          : `${b.icon} ChronoMed VIP · ${b.title.split('·')[0].trim()}`,
+      body: (b.id === 'presueno' && apapRem)
+        ? `22:15 hs — Tomar bloque Pre-Sueño y preparar/colocarte tu APAP antes de acostarte.`
+        : isTarde
+          ? `Franja ${exSched.window} — momento de tu entrenamiento (bici, caminata o musculación). Tocá para registrarlo.`
+          : `Franja ${b.window} — tocá para registrar tu bloque de cronoterapia.`
+    };
+  });
   const wkAlarm = getWeeklyConfig();
   if (wkAlarm && wkAlarm.enabled) {
     arr.push({
