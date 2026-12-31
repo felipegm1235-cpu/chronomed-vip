@@ -2681,7 +2681,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.8.0';
+const APP_VERSION  = '5.8.1';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -4591,6 +4591,30 @@ async function patientMarkOrderDone(orderId) {
   }
 }
 
+async function supersedeStudyDoctorAlerts(orderTitle) {
+  if (!orderTitle) return;
+  const norm = String(orderTitle).trim();
+  const toClear = doctorAlerts.filter(a =>
+    !a.acknowledged_at &&
+    !a.deleted &&
+    (
+      (a.title === 'Estudio verificado ✓' && String(a.message || '').includes(norm)) ||
+      a.title === `Recordatorio de estudio: ${norm}` ||
+      (String(a.title || '').startsWith('Recordatorio de estudio:') && String(a.title || '').includes(norm))
+    )
+  );
+  if (!toClear.length) return;
+  const nowIso = new Date().toISOString();
+  toClear.forEach(a => { a.deleted = true; a.acknowledged_at = nowIso; });
+  await Promise.all(toClear.map(a =>
+    fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&alert_id=eq.${encodeURIComponent(a.alert_id)}`, {
+      method: 'PATCH',
+      headers: doctorHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ deleted: true, acknowledged_at: nowIso })
+    }).catch(() => {})
+  ));
+}
+
 async function doctorVerifyOrder(orderId) {
   const o = clinicalOrders.find(x => x.order_id === orderId);
   if (!o) return;
@@ -4612,6 +4636,7 @@ async function doctorVerifyOrder(orderId) {
     o.doctor_verified_at = nowIso;
     o.daily_reminder = false;
     o.patient_done_at = o.patient_done_at || nowIso;
+    await supersedeStudyDoctorAlerts(o.title);
     haptic('success');
     syncNativeAlarms();
     renderAll();
@@ -4665,12 +4690,14 @@ async function doctorReactivateStudyAlarm(orderId) {
     o.patient_done_at = null;
     o.doctor_verified = false;
     o.doctor_verified_at = null;
+    dismissedStudyBannerIds.delete(orderId);
+    await supersedeStudyDoctorAlerts(o.title);
     closeModal();
     haptic('success');
     syncNativeAlarms();
     renderAll();
     if (msg) {
-      sendDoctorAlertDirect(`Recordatorio de estudio: ${o.title}`, msg, '');
+      fireWebPush('patient', `🔔 Recordatorio de estudio: ${o.title}`, msg);
     }
     showToast('🔔 Alarma diaria activada y paciente notificado');
   } catch (e) {
@@ -6940,7 +6967,20 @@ async function acknowledgeDoctorAlert(alertId) {
 function renderDoctorAlertsBanner() {
   const cont = document.getElementById('doctorAlertsBannerContainer');
   if (!cont) return;
-  const unread = doctorAlerts.filter(a => !a.acknowledged_at && !a.deleted);
+  const unread = doctorAlerts.filter(a => {
+    if (a.acknowledged_at || a.deleted) return false;
+    // Never show stale/contradictory study alerts when the study's live status has already moved on
+    if (a.title === 'Estudio verificado ✓') {
+      const staleUnverified = clinicalOrders.some(o => o.order_type !== 'rx' && !o.deleted && !o.doctor_verified && o.title && String(a.message || '').includes(o.title));
+      if (staleUnverified) return false;
+    }
+    if (String(a.title || '').startsWith('Recordatorio de estudio:')) {
+      const matchingOrder = clinicalOrders.find(o => o.order_type !== 'rx' && !o.deleted && o.title && a.title.includes(o.title));
+      // Hide redundant alert card if the dedicated red study reminder banner is active OR study is already verified
+      if (matchingOrder && (matchingOrder.daily_reminder || matchingOrder.doctor_verified)) return false;
+    }
+    return true;
+  });
   if (!unread.length) { cont.innerHTML = ''; return; }
   cont.innerHTML = unread.map(a => `
     <div class="doc-alert-banner">
