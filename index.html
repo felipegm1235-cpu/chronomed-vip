@@ -1100,6 +1100,74 @@
     margin-bottom: 14px;
     box-shadow: var(--shadow-sm);
   }
+  .sub-panel {
+    display: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+  }
+  .sub-panel.open { display: block; }
+  .sub-panel.warn-panel {
+    background: var(--warn-bg);
+    border-color: var(--warn);
+  }
+  .sub-panel.danger-panel {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+  }
+  .apap-choice-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 6px 0 8px;
+  }
+  .apap-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-weight: 800;
+    font-size: 0.84rem;
+    cursor: pointer;
+    text-align: center;
+  }
+  .apap-btn.yes-on {
+    background: var(--emerald-bg);
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+  .apap-btn.no-on {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .order-card.order-pending {
+    border: 2px solid #D97706;
+    border-left: 6px solid #DC2626;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.11), rgba(220, 38, 38, 0.05));
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.16);
+  }
+  .order-urgent-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #DC2626;
+    color: #FFFFFF;
+    font-size: 0.69rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .diet-card {
+    background: linear-gradient(135deg, rgba(20, 134, 101, 0.08), rgba(212, 175, 106, 0.08));
+    border: 1.5px solid var(--emerald-border);
+  }
   .tut-progress-track {
     width: 100%;
     height: 6px;
@@ -1788,14 +1856,25 @@
 
       <div class="card">
         <h3 class="card-title">😴 APAP, Sueño REM y Piernas Inquietas (Anoche)</h3>
-        <div class="habit-pill" id="pillApapUsed" onclick="toggleCheckinBool('apapUsed')" style="margin-bottom:8px">
-          <span>😷 Uso de APAP (mascarilla facial) anoche</span>
-          <strong id="lblApapUsed">SÍ ✓</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <span style="font-size:0.82rem;font-weight:800">😷 ¿Usaste tu APAP (mascarilla) anoche?</span>
+          <span id="lblApapUsed" style="font-size:0.74rem;font-weight:900;color:var(--warn)">⏳ Sin responder</span>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div class="apap-choice-row">
+          <button type="button" class="apap-btn" id="btnApapYes" onclick="setApapUsed(true)">✅ SÍ usé APAP</button>
+          <button type="button" class="apap-btn" id="btnApapNo" onclick="setApapUsed(false)">❌ NO usé APAP</button>
+        </div>
+        <div class="sub-panel danger-panel" id="apapNoReasonPanel">
+          <div style="font-size:0.78rem;font-weight:800;color:var(--danger);margin-bottom:6px">
+            ¿Por qué no pudiste usar el APAP anoche? (ayuda al Dr. Melgarejo a ajustar mascarilla/presión):
+          </div>
+          <div class="scale-row" id="apapReasonRow" style="margin-bottom:6px"></div>
+          <input type="text" id="chkApapNoReasonText" placeholder="Detalle opcional..." style="width:100%" oninput="setApapNoReasonCustom(this.value)" />
+        </div>
+        <div id="apapMetricsRow" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
           <div>
             <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">IAH del APAP (meta &lt; 5/h)</label>
-            <input type="number" step="0.1" id="chkApapIah" placeholder="ej. 4.2 (previo 6)" style="width:100%" />
+            <input type="number" step="0.1" id="chkApapIah" placeholder="ej. 4.2" style="width:100%" />
           </div>
           <div>
             <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Fuga L/min (meta &lt; 24)</label>
@@ -1816,8 +1895,17 @@
 
       <div class="card">
         <h3 class="card-title">🍽️ Tolerancia Digestiva, Mareos y Comidas</h3>
-        <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:6px">Reflujo, pesadez o eructos tras el bloque liposoluble</div>
+        <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:6px">Reflujo, pesadez, náuseas o molestias digestivas hoy</div>
         <div class="scale-row" id="giScaleRow"></div>
+        <div class="sub-panel warn-panel" id="giDetailPanel">
+          <div style="font-size:0.78rem;font-weight:800;color:#B45309;margin-bottom:5px">🍽️ ¿Qué comiste antes de la molestia?</div>
+          <div class="scale-row" id="giMealRow" style="margin-bottom:6px"></div>
+          <input type="text" id="chkGiMealCustom" placeholder="Detalle de comida (opcional)..." style="width:100%;margin-bottom:8px" oninput="setGiMealCustom(this.value)" />
+          <div style="font-size:0.78rem;font-weight:800;color:#B45309;margin-bottom:5px">⏱️ ¿Hace cuánto tiempo comiste?</div>
+          <div class="scale-row" id="giMealAgoRow" style="margin-bottom:8px"></div>
+          <div style="font-size:0.78rem;font-weight:800;color:#B45309;margin-bottom:5px">🩺 ¿Presentaste alguno de estos síntomas? (podés marcar varios)</div>
+          <div class="scale-row" id="giSymptomsRow"></div>
+        </div>
         <div class="habit-pill" id="pillDizziness" onclick="toggleCheckinBool('dizziness')" style="margin-top:8px">
           <span>💫 ¿Mareos o baja de presión hoy (al pararse)?</span>
           <strong id="lblDizziness">NO</strong>
@@ -1829,6 +1917,15 @@
         <h3 class="card-title">😴 Sueño, Energía y Pilares de Hoy</h3>
         <div style="font-size:0.8rem;font-weight:800;color:var(--text-2)">Calidad de sueño (1–5):</div>
         <div class="scale-row" id="sleepScaleRow"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin:6px 0 10px">
+          <div style="flex:1">
+            <label style="font-size:0.76rem;font-weight:800;color:var(--text-2);display:block;margin-bottom:4px">⏱️ Horas dormidas anoche (opcional):</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <div class="scale-row" id="sleepHoursQuickRow" style="margin:0;flex:1"></div>
+              <input type="number" step="0.5" min="0" max="16" id="chkSleepHours" placeholder="ej. 7" style="width:74px;text-align:center" oninput="setSleepHoursInput(this.value)" />
+            </div>
+          </div>
+        </div>
         <div style="font-size:0.8rem;font-weight:800;color:var(--text-2)">Energía matutina (1–5):</div>
         <div class="scale-row" id="energyScaleRow"></div>
 
@@ -1851,9 +1948,17 @@
               </div>
             </div>
           </div>
-          <div class="habit-pill" id="pillExercise" onclick="toggleCheckinBool('exerciseDone')">
-            <span>🏋️ Fuerza piernas / caminata 30–45 min</span>
-            <strong id="lblExercise">Pendiente</strong>
+          <div>
+            <div class="habit-pill" id="pillExercise" onclick="toggleCheckinBool('exerciseDone')">
+              <span>🏋️ Actividad física / ejercicio hoy</span>
+              <strong id="lblExercise">Pendiente</strong>
+            </div>
+            <div class="sub-panel" id="exerciseDetailPanel">
+              <div style="font-size:0.78rem;font-weight:800;color:var(--emerald);margin-bottom:5px">
+                🏃 ¿Qué tipo de ejercicio hiciste hoy?
+              </div>
+              <div class="scale-row" id="exerciseTypeRow"></div>
+            </div>
           </div>
           <div class="habit-pill" id="pillLightDinner" onclick="toggleCheckinBool('lightDinner')">
             <span>🥗 Cena liviana ~3 h antes de dormir</span>
@@ -1903,20 +2008,30 @@
 
       <div class="card">
         <h3 class="card-title">📄 Pedidos Oficiales del Médico (PDF / Imprimir)</h3>
-        <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">
-          Pedidos exactos redactados por el Dr. Felipe Melgarejo listos para presentar en laboratorio o centro de imágenes:
-        </div>
+        <div id="patientPendingOrdersSummary"></div>
         <div id="patientOfficialOrdersList"></div>
       </div>
 
-      <div class="card" id="patientSharedEvolutionsCard" style="display:none">
-        <h3 class="card-title">📁 Informes de Consulta Compartidos</h3>
-        <div id="patientSharedEvolutionsList"></div>
+      <!-- PERSONALIZED NUTRITION & DIET RECOMMENDATIONS -->
+      <div class="card diet-card" id="patientNutritionCard" style="display:none">
+        <h3 class="card-title" style="color:var(--emerald)">🥗 Plan Nutricional y Dieta Recomendada</h3>
+        <div id="patientNutritionBody" style="font-size:0.84rem;color:var(--text);line-height:1.55;white-space:pre-wrap"></div>
       </div>
 
-      <div class="card">
-        <h3 class="card-title">📈 Evolución de tus Laboratorios</h3>
+      <!-- PATIENT PERSONAL MEDICAL HISTORY (DIAGNOSES, PAST LABS & SHARED STUDIES) -->
+      <div class="card" id="patientMedicalHistoryCard" style="border-color:var(--gold-border)">
+        <h3 class="card-title">🗂️ Mi Historia Clínica (Diagnósticos y Estudios Anteriores)</h3>
+        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
+          Tu resumen clínico siempre a mano desde el teléfono: diagnósticos, laboratorios históricos e informes compartidos por tu médico.
+        </div>
+        <div id="patientDiagnosesBox" style="background:var(--surface-2);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;line-height:1.5"></div>
+        <div id="patientSharedEvolutionsCard" style="display:none;margin-bottom:10px">
+          <div style="font-size:0.76rem;font-weight:900;color:var(--gold);text-transform:uppercase;margin-bottom:6px">📁 Estudios e Informes Anteriores</div>
+          <div id="patientSharedEvolutionsList"></div>
+        </div>
+        <div style="font-size:0.76rem;font-weight:900;color:var(--gold);text-transform:uppercase;margin-bottom:6px">📈 Evolución e Historial de Laboratorios</div>
         <div id="patientLabTrendsBox"></div>
+        <div id="patientLabHistoryList" style="margin-top:8px"></div>
       </div>
 
       <div class="card">
@@ -2113,9 +2228,10 @@
         </div>
         <div id="protocolEditorList"></div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
-          <button class="btn-secondary" style="flex:1;font-size:0.76rem" onclick="openWeeklyConfigModal()">💉 Semanal</button>
-          <button class="btn-secondary" style="flex:1;font-size:0.76rem" onclick="openProteinGoalModal()">🥩 Proteína</button>
-          <button class="btn-secondary" style="flex:1;font-size:0.76rem" onclick="openAddStudyModal()">📋 + Estudio</button>
+          <button class="btn-secondary" style="flex:1;font-size:0.75rem" onclick="openWeeklyConfigModal()">💉 Semanal</button>
+          <button class="btn-secondary" style="flex:1;font-size:0.75rem" onclick="openDietEditorModal()">🥗 Dieta</button>
+          <button class="btn-secondary" style="flex:1;font-size:0.75rem" onclick="openProteinGoalModal()">🥩 Proteína</button>
+          <button class="btn-secondary" style="flex:1;font-size:0.75rem" onclick="openAddStudyModal()">📋 + Estudio</button>
         </div>
       </div>
 
@@ -2330,7 +2446,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.4.0';
+const APP_VERSION  = '5.5.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -2347,6 +2463,51 @@ const ALCOHOL_TYPES = [
   '🥃 Whisky / Destilados',
   '🍹 Trago / Caipirinha',
   'Otro'
+];
+
+const EXERCISE_TYPES = [
+  '🏋️ Fuerza (piernas)',
+  '💪 Fuerza (cuerpo completo)',
+  '🚶 Caminata 30–45 min',
+  '🚴 Bicicleta / Elíptica',
+  '🏃 Cardio / Trote',
+  '🏊 Natación / Deporte',
+  '🧘 Movilidad / Estiramiento',
+  'Otro'
+];
+
+const APAP_NO_REASONS = [
+  '😴 Me quedé dormido sin ponérmelo',
+  '😷 Incomodidad / fuga mascarilla',
+  '🤧 Congestión nasal / sequedad',
+  '✈️ Viaje / fuera de casa',
+  '⚡ Olvido / cansancio',
+  'Otro motivo'
+];
+
+const GI_MEAL_OPTIONS = [
+  '🍖 Comida grasosa / frita',
+  '🍽️ Porción abundante',
+  '🌶️ Condimentos / salsas',
+  '🥩 Carne / comida pesada',
+  '☕ Café / mate / ácido',
+  '🥗 Comida liviana',
+  'Otro'
+];
+
+const GI_MEAL_AGO_OPTIONS = [
+  '< 1 hora',
+  '1 – 2 horas',
+  '2 – 4 horas',
+  '> 4 horas'
+];
+
+const GI_SYMPTOM_OPTIONS = [
+  '🤢 Náuseas',
+  '💩 Diarrea',
+  '🔥 Acidez / reflujo',
+  '🎈 Pesadez / distensión',
+  '🤮 Vómitos'
 ];
 
 let authSession = (function() {
@@ -2914,14 +3075,22 @@ async function pullCloud(isManual) {
         spiScore: c.spi_score,
         spiAfterMelatonin: !!c.spi_after_melatonin,
         giTolerance: c.gi_tolerance || 'ninguno',
+        giMeal: c.gi_meal || '',
+        giMealAgo: c.gi_meal_ago || '',
+        giNausea: !!c.gi_nausea,
+        giDiarrhea: !!c.gi_diarrhea,
+        giSymptoms: c.gi_symptoms || '',
         sleepScore: c.sleep_score,
+        sleepHours: c.sleep_hours ?? '',
         energyScore: c.energy_score,
         noAlcohol: c.no_alcohol !== false,
         alcoholType: c.alcohol_type || '',
         alcoholUnits: Number(c.alcohol_units) || 0,
         exerciseDone: !!c.exercise_done,
+        exerciseType: c.exercise_type || '',
         lightDinner: !!c.light_dinner,
-        apapUsed: c.apap_used !== false,
+        apapUsed: (c.apap_used === true || c.apap_used === false) ? c.apap_used : null,
+        apapNoReason: c.apap_no_reason || '',
         apapIah: c.apap_iah ?? '',
         apapLeak: c.apap_leak ?? '',
         rbdEpisode: !!c.rbd_episode,
@@ -3082,11 +3251,25 @@ function confirmSkip(medId) {
 // 5. WEEKLY TIRZEPATIDA SC + INJECTION SITE ROTATION
 // ============================================================
 
+function getActiveSites() {
+  const pr = ensurePatientProtocol();
+  if (Array.isArray(pr.injectionSites) && pr.injectionSites.length > 0) return pr.injectionSites;
+  return SITES;
+}
+
 function getRecommendedSite() {
-  if (!state.injections || state.injections.length === 0) return SITES[0];
+  const sites = getActiveSites();
+  if (!state.injections || state.injections.length === 0) return sites[0];
   const last = state.injections[0].site;
-  const idx = SITES.indexOf(last);
-  return SITES[(idx + 1) % SITES.length];
+  const idx = sites.indexOf(last);
+  return sites[(idx + 1) % sites.length];
+}
+
+function hasApapReminder() {
+  const pr = ensurePatientProtocol();
+  if (pr.apapReminder === true) return true;
+  if (pr.apapReminder === false) return false;
+  return /apap|cpap|saos/i.test(patientProfile.diagnoses || '');
 }
 
 function saveWeeklyInjection() {
@@ -3161,14 +3344,22 @@ function getTodayCheckin() {
       spiScore: 0,
       spiAfterMelatonin: false,
       giTolerance: 'ninguno',
+      giMeal: '',
+      giMealAgo: '',
+      giNausea: false,
+      giDiarrhea: false,
+      giSymptoms: '',
       sleepScore: 4,
+      sleepHours: '',
       energyScore: 4,
       noAlcohol: true,
       alcoholType: '',
       alcoholUnits: 0,
       exerciseDone: false,
+      exerciseType: '',
       lightDinner: false,
-      apapUsed: true,
+      apapUsed: null,
+      apapNoReason: '',
       apapIah: '',
       apapLeak: '',
       rbdEpisode: false,
@@ -3273,14 +3464,22 @@ function syncCheckinObj(k, c) {
     spi_score: c.spiScore,
     spi_after_melatonin: !!c.spiAfterMelatonin,
     gi_tolerance: c.giTolerance || 'ninguno',
+    gi_meal: c.giTolerance && c.giTolerance !== 'ninguno' ? (c.giMeal || '') : '',
+    gi_meal_ago: c.giTolerance && c.giTolerance !== 'ninguno' ? (c.giMealAgo || '') : '',
+    gi_nausea: c.giTolerance && c.giTolerance !== 'ninguno' ? !!c.giNausea : false,
+    gi_diarrhea: c.giTolerance && c.giTolerance !== 'ninguno' ? !!c.giDiarrhea : false,
+    gi_symptoms: c.giTolerance && c.giTolerance !== 'ninguno' ? (c.giSymptoms || '') : '',
     sleep_score: c.sleepScore,
+    sleep_hours: (c.sleepHours === '' || c.sleepHours == null) ? null : Number(c.sleepHours),
     energy_score: c.energyScore,
     no_alcohol: !!c.noAlcohol,
     alcohol_type: c.noAlcohol ? '' : (c.alcoholType || ''),
     alcohol_units: c.noAlcohol ? 0 : (Number(c.alcoholUnits) || 0),
     exercise_done: !!c.exerciseDone,
+    exercise_type: c.exerciseDone ? (c.exerciseType || '') : '',
     light_dinner: !!c.lightDinner,
-    apap_used: c.apapUsed !== false,
+    apap_used: (c.apapUsed === true || c.apapUsed === false) ? c.apapUsed : null,
+    apap_no_reason: c.apapUsed === false ? (c.apapNoReason || '') : '',
     apap_iah: c.apapIah === '' || c.apapIah == null ? null : Number(c.apapIah),
     apap_leak: c.apapLeak === '' || c.apapLeak == null ? null : Number(c.apapLeak),
     rbd_episode: !!c.rbdEpisode,
@@ -3294,6 +3493,81 @@ function syncCheckinObj(k, c) {
   });
 }
 
+function setApapUsed(val) {
+  const c = getTodayCheckin();
+  c.apapUsed = val;
+  if (val === true) c.apapNoReason = '';
+  haptic('light');
+  renderCheckin();
+}
+
+function setApapNoReason(reason) {
+  const c = getTodayCheckin();
+  c.apapUsed = false;
+  c.apapNoReason = reason;
+  haptic('light');
+  renderCheckin();
+}
+
+function setApapNoReasonCustom(txt) {
+  const c = getTodayCheckin();
+  c.apapUsed = false;
+  c.apapNoReason = txt;
+}
+
+function setExerciseType(t) {
+  const c = getTodayCheckin();
+  c.exerciseDone = true;
+  c.exerciseType = t;
+  haptic('light');
+  renderCheckin();
+}
+
+function setGiMeal(m) {
+  const c = getTodayCheckin();
+  c.giMeal = m;
+  haptic('light');
+  renderCheckin();
+}
+
+function setGiMealCustom(txt) {
+  const c = getTodayCheckin();
+  c.giMeal = txt;
+}
+
+function setGiMealAgo(ago) {
+  const c = getTodayCheckin();
+  c.giMealAgo = ago;
+  haptic('light');
+  renderCheckin();
+}
+
+function toggleGiSymptom(sym) {
+  const c = getTodayCheckin();
+  const list = (c.giSymptoms || '').split('|').filter(Boolean);
+  const idx = list.indexOf(sym);
+  if (idx >= 0) list.splice(idx, 1);
+  else list.push(sym);
+  c.giSymptoms = list.join('|');
+  c.giNausea = list.some(s => /náusea/i.test(s));
+  c.giDiarrhea = list.some(s => /diarrea/i.test(s));
+  haptic('light');
+  renderCheckin();
+}
+
+function setSleepHours(hrs) {
+  const c = getTodayCheckin();
+  c.sleepHours = hrs;
+  haptic('light');
+  renderCheckin();
+}
+
+function setSleepHoursInput(val) {
+  const c = getTodayCheckin();
+  const n = parseFloat(val);
+  c.sleepHours = isNaN(n) ? '' : Math.max(0, Math.min(16, n));
+}
+
 function setCheckinVal(field, val) {
   const c = getTodayCheckin();
   c[field] = val;
@@ -3304,6 +3578,9 @@ function setCheckinVal(field, val) {
 function toggleCheckinBool(field) {
   const c = getTodayCheckin();
   c[field] = !c[field];
+  if (field === 'exerciseDone') {
+    if (!c.exerciseDone) c.exerciseType = '';
+  }
   if (field === 'noAlcohol') {
     if (c.noAlcohol) {
       c.alcoholType = '';
@@ -3346,8 +3623,14 @@ function saveDailyCheckin() {
   const g = parseInt(document.getElementById('chkGlucose').value, 10);
   const iah = parseFloat(document.getElementById('chkApapIah').value);
   const leak = parseFloat(document.getElementById('chkApapLeak').value);
+  const sh = parseFloat(document.getElementById('chkSleepHours')?.value);
+  if (c.apapUsed === false && !(c.apapNoReason || '').trim()) {
+    showToast('Indicá brevemente por qué no usaste el APAP anoche');
+    return;
+  }
   c.apapIah = isNaN(iah) ? '' : iah;
   c.apapLeak = isNaN(leak) ? '' : leak;
+  c.sleepHours = isNaN(sh) ? '' : Math.max(0, Math.min(16, sh));
   c.weightKg = isNaN(w) ? '' : w;
   c.glucose = isNaN(g) ? '' : g;
   c.bp = (document.getElementById('chkBp').value || '').trim();
@@ -3398,6 +3681,41 @@ function renderEstudios() {
   renderPatientSharedEvolutions();
   renderPatientLabTrends();
   updatePushUiStatus();
+
+  // Personalized Diet / Nutrition Recommendations
+  const nCard = document.getElementById('patientNutritionCard');
+  const nBody = document.getElementById('patientNutritionBody');
+  const dietTxt = (ensurePatientProtocol().nutritionGuide || '').trim();
+  if (nCard && nBody) {
+    if (dietTxt) {
+      nCard.style.display = 'block';
+      nBody.textContent = dietTxt;
+    } else {
+      nCard.style.display = 'none';
+      nBody.textContent = '';
+    }
+  }
+
+  // Patient Personal Medical History (Diagnoses + Historical Lab Table)
+  const diagBox = document.getElementById('patientDiagnosesBox');
+  if (diagBox) {
+    const dx = (patientProfile.diagnoses || '').trim();
+    diagBox.innerHTML = dx
+      ? `<div style="font-size:0.73rem;font-weight:900;color:var(--gold);text-transform:uppercase;margin-bottom:4px">🩺 Mis Diagnósticos</div><div>${escapeHtml(dx)}</div>`
+      : `<div style="font-size:0.78rem;color:var(--text-3)">Tu médico aún no cargó diagnósticos en esta ficha.</div>`;
+  }
+  const pLabList = document.getElementById('patientLabHistoryList');
+  if (pLabList) {
+    const activeLabs = labHistory.filter(r => !r.deleted);
+    const labels = { ldl: 'LDL', ferritin: 'Ferritina', prolactin: 'PRL', vitD: 'Vit D', hba1c: 'HbA1c', testo: 'Testo', pcr_us: 'PCR-us', tsh: 'TSH' };
+    pLabList.innerHTML = activeLabs.length
+      ? activeLabs.map(r => {
+          const chips = Object.entries(r.values_json || {}).map(([k, v]) => `<strong>${labels[k] || escapeHtml(k)}:</strong> ${escapeHtml(v)}`).join(' · ');
+          return `<div class="lab-hist-row"><div style="flex:1"><div style="font-weight:800;color:var(--gold)">📅 ${escapeHtml(formatIsoDatePy(r.lab_date))}${r.notes ? ' · ' + escapeHtml(r.notes) : ''}</div><div style="color:var(--text-2);margin-top:2px">${chips}</div></div></div>`;
+        }).join('')
+      : '';
+  }
+
   const el = document.getElementById('patientStudiesList');
   if (el) el.innerHTML = renderStudiesHtml();
   const gCard = document.getElementById('patientGoalsCard');
@@ -3414,6 +3732,28 @@ function renderEstudios() {
   }
   const chk = document.getElementById('chkPatientAlarms');
   if (chk) chk.checked = !!state.settings.alarmsEnabled;
+}
+
+function openDietEditorModal() {
+  const pr = ensurePatientProtocol();
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">🥗 Plan Nutricional / Dieta Recomendada</h3>
+    <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
+      Aparecerá destacado para el paciente en su pestaña <strong>Estudios</strong> con sus pautas exactas de alimentación.
+    </div>
+    <textarea id="dietGuideInput" rows="7" placeholder="Ej:&#10;• Desayuno alto en proteínas...&#10;• Almuerzo principal con grasas saludables...&#10;• Cena liviana 3h antes de dormir..." style="width:100%;margin-bottom:12px;font-family:inherit;padding:9px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)">${escapeHtml(pr.nutritionGuide || '')}</textarea>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="saveDietGuide()">✓ Guardar dieta</button>
+    </div>
+  `);
+}
+
+function saveDietGuide() {
+  const pr = ensurePatientProtocol();
+  pr.nutritionGuide = (document.getElementById('dietGuideInput')?.value || '').trim();
+  closeModal();
+  persistPatientProtocol('Tu médico actualizó tu Plan Nutricional y Dieta Recomendada (ver en pestaña Estudios).');
 }
 
 // ============================================================
@@ -3481,33 +3821,48 @@ function renderPatientOrders() {
   }
 
   const typeIcon = { lab: '🧪', study: '📋', imaging: '🧲', indications: '📝' };
+  const sumEl = document.getElementById('patientPendingOrdersSummary');
+  const pendingOrdersCount = otherOrders.filter(o => !o.doctor_verified && !o.patient_done_at).length;
+  if (sumEl) {
+    if (pendingOrdersCount > 0) {
+      sumEl.innerHTML = `<div class="alert-banner danger" style="margin-bottom:10px;font-weight:800">🚨 Tenés <strong>${pendingOrdersCount}</strong> pedido(s) médico(s) <strong>PENDIENTE(S) DE REALIZAR</strong>. Tocá <em>Ver / PDF</em> para presentar en el laboratorio y luego subí tu resultado.</div>`;
+    } else if (otherOrders.length > 0) {
+      sumEl.innerHTML = `<div style="font-size:0.78rem;color:var(--emerald);font-weight:800;margin-bottom:10px">✓ No tenés estudios sin realizar en este momento.</div>`;
+    } else {
+      sumEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-3);margin-bottom:8px">Pedidos exactos redactados por el Dr. Felipe Melgarejo:</div>`;
+    }
+  }
+
   if (!otherOrders.length) {
     ordCont.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3)">No hay pedidos de estudios cargados aún.</div>`;
   } else {
     ordCont.innerHTML = otherOrders.map(o => {
+      const isPending = !o.doctor_verified && !o.patient_done_at;
+      const topUrgentBadge = isPending
+        ? `<div class="order-urgent-tag">🚨 PENDIENTE · FALTA REALIZAR${o.daily_reminder ? ' (AVISO DIARIO)' : ''}</div>`
+        : '';
       const statusPill = o.doctor_verified
-        ? `<span class="goal-pill met">✅ Verificado por Dr. Melgarejo</span>`
+        ? `<span class="goal-pill met">✅ Realizado y Verificado por Dr. Melgarejo</span>`
         : o.patient_done_at
-          ? `<span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">⏳ Realizado · Esperando verificación médica</span>`
-          : o.daily_reminder
-            ? `<span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">🔔 Aviso diario activo hasta confirmar</span>`
-            : '';
+          ? `<span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">⏳ Marcaste realizado · Esperando verificación médica</span>`
+          : '';
       const uploadsHtml = renderOrderUploadsHtml(o.order_id);
       return `
-        <div class="order-card">
+        <div class="order-card ${isPending ? 'order-pending' : ''}">
+          ${topUrgentBadge}
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
             <div style="flex:1;min-width:0">
-              <div style="font-weight:800;font-size:0.92rem">${typeIcon[o.order_type] || '📄'} ${escapeHtml(o.title)}</div>
-              <div style="font-size:0.75rem;color:var(--text-3);margin-top:2px">Fecha: ${escapeHtml(o.order_date || 'Vigente')}</div>
+              <div style="font-weight:900;font-size:0.95rem">${typeIcon[o.order_type] || '📄'} ${escapeHtml(o.title)}</div>
+              <div style="font-size:0.76rem;color:var(--text-2);margin-top:2px;font-weight:700">Fecha del pedido: ${escapeHtml(o.order_date || 'Vigente')}</div>
               ${statusPill ? `<div style="margin-top:6px">${statusPill}</div>` : ''}
             </div>
-            <button class="btn-secondary" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap" onclick="openOfficialOrder('${o.order_id}', false)">📄 Ver / PDF</button>
+            <button class="btn-secondary" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap;font-weight:800" onclick="openOfficialOrder('${o.order_id}', false)">📄 Ver / PDF</button>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
-            ${!o.doctor_verified && !o.patient_done_at ? `
-              <button class="btn-block-complete" style="min-height:36px;padding:0 12px;width:auto;font-size:0.77rem" onclick="confirmPatientMarkStudyDone('${o.order_id}')">✓ Ya me lo hice</button>
+            ${isPending ? `
+              <button class="btn-block-complete" style="min-height:38px;padding:0 13px;width:auto;font-size:0.78rem" onclick="confirmPatientMarkStudyDone('${o.order_id}')">✓ Ya me lo hice</button>
             ` : ''}
-            <button class="btn-secondary" style="padding:6px 11px;font-size:0.77rem;font-weight:800" onclick="openStudyUploadModal('${o.order_id}')">📎 Subir resultado (Foto/PDF)</button>
+            <button class="btn-secondary" style="padding:7px 11px;font-size:0.77rem;font-weight:800" onclick="openStudyUploadModal('${o.order_id}')">📎 Subir resultado (Foto/PDF)</button>
           </div>
           ${uploadsHtml}
         </div>
@@ -5276,6 +5631,8 @@ function removeProtocolMed(medId) {
 
 function openWeeklyConfigModal() {
   const w = getWeeklyConfig();
+  const sites = getActiveSites();
+  const abdOnly = !sites.some(s => /muslo/i.test(s));
   openModal(`
     <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">💉 Configurar inyectable semanal</h3>
     <div style="font-size:0.84rem">
@@ -5286,7 +5643,14 @@ function openWeeklyConfigModal() {
       <label style="font-weight:800;display:block;margin:8px 0 3px">Nombre y dosis semanal</label>
       <input type="text" id="wkName" value="${escapeHtml(w.name || '')}" placeholder="Ej: Tirzepatida 7.5 mg SC / Semaglutida 1 mg SC" style="width:100%;margin-bottom:8px" />
       <label style="font-weight:800;display:block;margin-bottom:3px">Etiqueta corta de dosis</label>
-      <input type="text" id="wkDose" value="${escapeHtml(w.doseLabel || '')}" placeholder="Ej: 7.5 mg" style="width:100%;margin-bottom:12px" />
+      <input type="text" id="wkDose" value="${escapeHtml(w.doseLabel || '')}" placeholder="Ej: 7.5 mg" style="width:100%;margin-bottom:8px" />
+      <div class="setting-row" style="padding-bottom:8px">
+        <div>
+          <div style="font-weight:800;font-size:0.84rem">Rotación solo abdominal (sin muslos)</div>
+          <div style="font-size:0.72rem;color:var(--text-3)">Usa los 4 cuadrantes abdominales</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="wkAbdOnly" ${abdOnly ? 'checked' : ''} /><span class="slider"></span></label>
+      </div>
     </div>
     <div style="display:flex;gap:10px">
       <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
@@ -5298,9 +5662,14 @@ function openWeeklyConfigModal() {
 function saveWeeklyConfig() {
   const pr = ensurePatientProtocol();
   const enabled = document.getElementById('wkEnabled').checked;
-  const name = (document.getElementById('wkName').value || 'Tirzepatida 10 mg SC').trim();
+  const name = (document.getElementById('wkName').value || 'Inyectable semanal SC').trim();
   const doseLabel = (document.getElementById('wkDose').value || '').trim();
+  const abdOnly = !!(document.getElementById('wkAbdOnly') && document.getElementById('wkAbdOnly').checked);
   pr.weekly = { enabled, name, doseLabel };
+  pr.injectionSites = abdOnly
+    ? ['Abdomen Superior Derecho', 'Abdomen Inferior Derecho', 'Abdomen Superior Izquierdo', 'Abdomen Inferior Izquierdo']
+    : ['Abdomen Derecho', 'Abdomen Izquierdo', 'Muslo Derecho', 'Muslo Izquierdo'];
+  selectedSite = null;
   closeModal();
   persistPatientProtocol(enabled ? `Esquema semanal actualizado: ${name}.` : 'Se desactivó el bloque de inyectable semanal.');
 }
@@ -6214,7 +6583,7 @@ function renderCrono() {
         </div>
         <div class="block-guidance">
           <span>✦</span>
-          <div>${b.guidance}</div>
+          <div>${b.guidance}${(b.id === 'presueno' && hasApapReminder()) ? ' <strong style="color:var(--gold)">😷 Recordatorio 22:15 hs: preparar y colocarte tu APAP antes de dormir.</strong>' : ''}</div>
         </div>
         <div class="block-body">
           ${bMeds.map(m => {
@@ -6330,9 +6699,11 @@ function renderSemanal() {
     `;
   }
 
-  document.getElementById('siteGrid').innerHTML = SITES.map(s => `
-    <button type="button" class="site-btn ${selectedSite===s?'active':''} ${recSite===s?'recommended':''}" onclick="selectedSite='${s}'; renderSemanal()">
-      ${s}
+  const activeSites = getActiveSites();
+  if (!selectedSite || !activeSites.includes(selectedSite)) selectedSite = recSite;
+  document.getElementById('siteGrid').innerHTML = activeSites.map(s => `
+    <button type="button" class="site-btn ${selectedSite===s?'active':''} ${recSite===s?'recommended':''}" onclick="selectedSite='${escapeHtml(s)}'; renderSemanal()">
+      ${escapeHtml(s)}
     </button>
   `).join('');
 
@@ -6360,8 +6731,31 @@ function renderCheckin() {
   const c = getTodayCheckin();
   renderAdverseLists();
 
-  document.getElementById('pillApapUsed').classList.toggle('on', c.apapUsed !== false);
-  document.getElementById('lblApapUsed').textContent = c.apapUsed !== false ? 'SÍ ✓' : 'NO ⚠️';
+  // Tri-state APAP (null = unanswered, true = YES, false = NO + mandatory reason)
+  const bYes = document.getElementById('btnApapYes');
+  const bNo = document.getElementById('btnApapNo');
+  const lblApap = document.getElementById('lblApapUsed');
+  const noPanel = document.getElementById('apapNoReasonPanel');
+  const metRow = document.getElementById('apapMetricsRow');
+  if (bYes) bYes.className = 'apap-btn' + (c.apapUsed === true ? ' yes-on' : '');
+  if (bNo) bNo.className = 'apap-btn' + (c.apapUsed === false ? ' no-on' : '');
+  if (lblApap) {
+    if (c.apapUsed === true) { lblApap.textContent = 'SÍ ✓'; lblApap.style.color = 'var(--emerald)'; }
+    else if (c.apapUsed === false) { lblApap.textContent = 'NO ⚠️'; lblApap.style.color = 'var(--danger)'; }
+    else { lblApap.textContent = '⏳ Sin responder'; lblApap.style.color = 'var(--warn)'; }
+  }
+  if (noPanel) {
+    noPanel.classList.toggle('open', c.apapUsed === false);
+    const rRow = document.getElementById('apapReasonRow');
+    if (rRow) {
+      rRow.innerHTML = APAP_NO_REASONS.map(r =>
+        `<button type="button" class="scale-chip ${c.apapNoReason === r ? 'active-danger' : ''}" style="height:auto;padding:6px 9px;font-size:0.75rem" onclick="setApapNoReason('${r.replace(/'/g, "\\'")}')">${r}</button>`
+      ).join('');
+    }
+    const rTxt = document.getElementById('chkApapNoReasonText');
+    if (rTxt && document.activeElement !== rTxt) rTxt.value = c.apapNoReason || '';
+  }
+  if (metRow) metRow.style.display = c.apapUsed === false ? 'none' : 'grid';
   document.getElementById('chkApapIah').value = c.apapIah ?? '';
   document.getElementById('chkApapLeak').value = c.apapLeak ?? '';
 
@@ -6397,9 +6791,49 @@ function renderCheckin() {
     return `<button type="button" class="scale-chip ${cls}" onclick="setCheckinVal('giTolerance','${o.id}')">${o.label}</button>`;
   }).join('');
 
+  // Detailed GI panel (what did you eat, how long ago, nausea/diarrhea/etc.)
+  const giPanel = document.getElementById('giDetailPanel');
+  if (giPanel) {
+    const hasGi = !!(c.giTolerance && c.giTolerance !== 'ninguno');
+    giPanel.classList.toggle('open', hasGi);
+    if (hasGi) {
+      const mRow = document.getElementById('giMealRow');
+      if (mRow) {
+        mRow.innerHTML = GI_MEAL_OPTIONS.map(m =>
+          `<button type="button" class="scale-chip ${c.giMeal === m ? 'active-warn' : ''}" style="height:auto;padding:5px 9px;font-size:0.75rem" onclick="setGiMeal('${m.replace(/'/g, "\\'")}')">${m}</button>`
+        ).join('');
+      }
+      const mIn = document.getElementById('chkGiMealCustom');
+      if (mIn && document.activeElement !== mIn) mIn.value = c.giMeal || '';
+
+      const aRow = document.getElementById('giMealAgoRow');
+      if (aRow) {
+        aRow.innerHTML = GI_MEAL_AGO_OPTIONS.map(a =>
+          `<button type="button" class="scale-chip ${c.giMealAgo === a ? 'active-warn' : ''}" style="height:auto;padding:5px 9px;font-size:0.75rem" onclick="setGiMealAgo('${a}')">${a}</button>`
+        ).join('');
+      }
+      const sRow = document.getElementById('giSymptomsRow');
+      const curSyms = new Set((c.giSymptoms || '').split('|').filter(Boolean));
+      if (sRow) {
+        sRow.innerHTML = GI_SYMPTOM_OPTIONS.map(s =>
+          `<button type="button" class="scale-chip ${curSyms.has(s) ? 'active-danger' : ''}" style="height:auto;padding:5px 9px;font-size:0.75rem" onclick="toggleGiSymptom('${s.replace(/'/g, "\\'")}')">${s}</button>`
+        ).join('');
+      }
+    }
+  }
+
   document.getElementById('sleepScaleRow').innerHTML = [1,2,3,4,5].map(n =>
     `<button type="button" class="scale-chip ${c.sleepScore===n?'active':''}" onclick="setCheckinVal('sleepScore',${n})">${n} ★</button>`
   ).join('');
+  const shRow = document.getElementById('sleepHoursQuickRow');
+  if (shRow) {
+    shRow.innerHTML = [5, 6, 7, 8].map(h =>
+      `<button type="button" class="scale-chip ${Number(c.sleepHours)===h?'active':''}" style="height:34px;padding:0 8px;font-size:0.76rem" onclick="setSleepHours(${h})">${h} h</button>`
+    ).join('');
+  }
+  const shIn = document.getElementById('chkSleepHours');
+  if (shIn && document.activeElement !== shIn) shIn.value = c.sleepHours ?? '';
+
   document.getElementById('energyScaleRow').innerHTML = [1,2,3,4,5].map(n =>
     `<button type="button" class="scale-chip ${c.energyScore===n?'active':''}" onclick="setCheckinVal('energyScore',${n})">${n} ⚡</button>`
   ).join('');
@@ -6422,8 +6856,23 @@ function renderCheckin() {
     const uVal = document.getElementById('alcoholUnitsVal');
     if (uVal) uVal.textContent = `${alcUnits || 1} ${(alcUnits || 1) === 1 ? 'trago' : 'tragos'}`;
   }
+
+  // Interactive exercise panel
   document.getElementById('pillExercise').classList.toggle('on', !!c.exerciseDone);
-  document.getElementById('lblExercise').textContent = c.exerciseDone ? 'Hecho ✓' : 'Pendiente';
+  document.getElementById('lblExercise').textContent = c.exerciseDone
+    ? (c.exerciseType ? `${c.exerciseType} ✓` : 'Hecho ✓')
+    : 'Pendiente';
+  const exPanel = document.getElementById('exerciseDetailPanel');
+  if (exPanel) {
+    exPanel.classList.toggle('open', !!c.exerciseDone);
+    const exRow = document.getElementById('exerciseTypeRow');
+    if (exRow) {
+      exRow.innerHTML = EXERCISE_TYPES.map(t =>
+        `<button type="button" class="scale-chip ${c.exerciseType === t ? 'active-ok' : ''}" style="height:auto;padding:6px 9px;font-size:0.75rem" onclick="setExerciseType('${t.replace(/'/g, "\\'")}')">${t}</button>`
+      ).join('');
+    }
+  }
+
   document.getElementById('pillLightDinner').classList.toggle('on', !!c.lightDinner);
   document.getElementById('lblLightDinner').textContent = c.lightDinner ? 'Cumplida ✓' : 'Pendiente';
 
@@ -6652,14 +7101,30 @@ function renderMedico() {
   if (spiMelCount > 0) {
     alerts.push(`<div class="alert-banner danger">🦵 <strong>SPI / Nocturno (${spiMelCount} noche/s):</strong> SPI ≥ 5 o empeoramiento nocturno. Evaluar ajuste de melatonina y controlar ferritina.</div>`);
   }
+  const apapMissedRows = recentChks.filter(([,c]) => c.apapUsed === false);
+  const apapUnanswered = recentChks.filter(([,c]) => c.apapUsed === null || c.apapUsed === undefined).length;
+  if (apapMissedRows.length > 0) {
+    const reasons = apapMissedRows.map(([dk, c]) => `${formatHumanDate(dk)}: ${escapeHtml(c.apapNoReason || 'Sin motivo')}`).join(' · ');
+    alerts.push(`<div class="alert-banner danger">😷 <strong>APAP NO utilizado (${apapMissedRows.length} noche/s):</strong> ${reasons}.</div>`);
+  } else if (hasApapReminder() && apapUnanswered > 0) {
+    alerts.push(`<div class="alert-banner warn">😷 <strong>APAP sin registrar (${apapUnanswered} check-in/s):</strong> verificar adherencia a mascarilla en próxima consulta.</div>`);
+  }
   if (apapHighIah > 0 || apapHighLeak > 0) {
     alerts.push(`<div class="alert-banner warn">😷 <strong>APAP fuera de meta:</strong> ${apapHighIah ? `${apapHighIah} noche(s) con IAH ≥ 5/h` : ''}${apapHighIah && apapHighLeak ? ' · ' : ''}${apapHighLeak ? `${apapHighLeak} noche(s) con fuga ≥ 24 L/min` : ''}. Revisar ajuste de mascarilla.</div>`);
   }
   if (rbdCount > 0) {
     alerts.push(`<div class="alert-banner warn">🌙 <strong>Episodios REM / RBD (${rbdCount} noche/s):</strong> pesadillas o movimientos bruscos registrados. Evaluar Polisomnografía.</div>`);
   }
-  if (giBadCount > 0) {
-    alerts.push(`<div class="alert-banner warn">🍽️ <strong>Tolerancia GI (${giBadCount}d):</strong> reflujo/pesadez moderada-severa. Reforzar toma a mitad del almuerzo.</div>`);
+  const giDetails = recentChks.filter(([,c]) => c.giTolerance && c.giTolerance !== 'ninguno');
+  if (giBadCount > 0 || giDetails.some(([,c]) => c.giNausea || c.giDiarrhea)) {
+    const detTxt = giDetails.slice(0, 3).map(([dk, c]) => {
+      const parts = [c.giTolerance];
+      if (c.giSymptoms) parts.push(c.giSymptoms.split('|').join(', '));
+      if (c.giMeal) parts.push(c.giMeal);
+      if (c.giMealAgo) parts.push('hace ' + c.giMealAgo);
+      return `${formatHumanDate(dk)}: ${escapeHtml(parts.join(' · '))}`;
+    }).join(' | ');
+    alerts.push(`<div class="alert-banner warn">🍽️ <strong>Tolerancia GI (${giDetails.length}d):</strong> ${detTxt}.</div>`);
   }
   if (alcBreach > 0) {
     alerts.push(`<div class="alert-banner warn">🍷 <strong>Alcohol registrado (${alcBreach}d):</strong> ${alcSummary} — correlacionar con síntomas nocturnos de SPI y sueño.</div>`);
@@ -6743,10 +7208,15 @@ function renderMedico() {
 
 function syncNativeAlarms() {
   if (!isNative()) return;
+  const apapRem = hasApapReminder();
   const arr = BLOCKS.map(b => ({
     hour: b.alarmHour, minute: b.alarmMin, weekday: -1,
-    title: `${b.icon} ChronoMed VIP · ${b.title.split('·')[0].trim()}`,
-    body: `Franja ${b.window} — tocá para registrar tu bloque de cronoterapia.`
+    title: (b.id === 'presueno' && apapRem)
+      ? `${b.icon} Pre-Sueño + 😷 Recordatorio APAP`
+      : `${b.icon} ChronoMed VIP · ${b.title.split('·')[0].trim()}`,
+    body: (b.id === 'presueno' && apapRem)
+      ? `22:15 hs — Tomar bloque Pre-Sueño y preparar/colocarte tu APAP antes de acostarte.`
+      : `Franja ${b.window} — tocá para registrar tu bloque de cronoterapia.`
   }));
   const wkAlarm = getWeeklyConfig();
   if (wkAlarm && wkAlarm.enabled) {
