@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0D151C" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ChronoMed VIP" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<title>ChronoMed VIP · Dr. Felipe Melgarejo</title>
+<style>
+  :root {
+    --bg: #F3F5F7;
+    --surface: #FFFFFF;
+    --surface-2: #ECEFF2;
+    --border: #DCE2E8;
+    --text: #0F1923;
+    --text-2: #4A5A6A;
+    --text-3: #7A8A99;
+    --obsidian: #0D151C;
+    --obsidian-2: #162430;
+    --gold: #B99242;
+    --gold-bright: #D4AF6A;
+    --gold-bg: #FBF5E8;
+    --gold-border: #E8D2A2;
+    --emerald: #148665;
+    --emerald-bright: #1FA87F;
+    --emerald-bg: #E3F6EF;
+    --emerald-border: #9CE0C9;
+    --warn: #B45309;
+    --warn-bg: #FEF3C7;
+    --warn-border: #FCD34D;
+    --danger: #BE123C;
+    --danger-bg: #FFE4E6;
+    --danger-border: #FDA4AF;
+    --shadow: 0 2px 12px rgba(13, 21, 28, 0.06);
+    --shadow-lg: 0 10px 28px rgba(13, 21, 28, 0.12);
+    --radius: 18px;
+    --fs-base: 16px;
+  }
+
+  html.dark {
+    --bg: #080D12;
+    --surface: #111A22;
+    --surface-2: #182530;
+    --border: #253645;
+    --text: #EFF4F8;
+    --text-2: #A6B8C8;
+    --text-3: #6F8395;
+    --gold: #D4AF6A;
+    --gold-bg: #262014;
+    --gold-border: #5C4924;
+    --emerald: #2EC498;
+    --emerald-bg: #0E2B23;
+    --emerald-border: #1D5C49;
+    --warn: #FBBF24;
+    --warn-bg: #2D220E;
+    --warn-border: #5E4516;
+    --danger: #FB7185;
+    --danger-bg: #32121B;
+    --danger-border: #682132;
+    --shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  html.large-text { --fs-base: 18.5px; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: var(--fs-base);
+    line-height: 1.42;
+    overscroll-behavior-y: contain;
+  }
+  body { padding-bottom: 92px; min-height: 100vh; }
+
+  /* Luxury Concierge Header */
+  .app-header {
+    background: linear-gradient(145deg, #0D151C 0%, #162634 100%);
+    color: #FFFFFF;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid rgba(212, 175, 106, 0.28);
+    box-shadow: 0 6px 20px rgba(8, 13, 18, 0.25);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .patient-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .monogram {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-bright);
+    background: linear-gradient(135deg, #162634 0%, #0D151C 100%);
+    color: var(--gold-bright);
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .vip-kicker {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+  }
+
+  .patient-name {
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    border: 1px solid rgba(212, 175, 106, 0.3);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .icon-btn.active { background: var(--gold-bright); color: #0D151C; }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08);
+    color: #E2E8F0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sync-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #34D399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+  }
+  .sync-pill.offline .sync-dot { background: #FBBF24; }
+
+  .date-pill {
+    font-size: 0.74rem;
+    color: rgba(255,255,255,0.82);
+    font-weight: 600;
+  }
+
+  .container {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 14px 14px 28px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Executive Daily Adherence Hero */
+  .hero-adherence {
+    background: linear-gradient(135deg, #0D151C 0%, #172A3A 100%);
+    color: #FFFFFF;
+    border-radius: 22px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ring-wrap {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+  }
+  .ring-wrap svg { transform: rotate(-90deg); width: 82px; height: 82px; }
+  .ring-val {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+  .ring-sub { font-size: 0.62rem; opacity: 0.75; margin-top: 2px; font-weight: 700; }
+
+  .hero-stats { flex: 1; min-width: 0; }
+  .hero-greeting {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold-bright);
+    font-weight: 800;
+  }
+  .hero-headline {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin: 3px 0 6px;
+    line-height: 1.25;
+  }
+  .hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hero-chip {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    color: #F1F5F9;
+  }
+  .hero-chip.gold {
+    background: rgba(212, 175, 106, 0.2);
+    color: var(--gold-bright);
+  }
+
+  /* Chronotherapy Block Card */
+  .block-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .block-card.is-current {
+    border-color: var(--gold);
+    border-width: 2px;
+  }
+  .block-card.is-complete {
+    border-color: var(--emerald-border);
+  }
+
+  .block-head {
+    padding: 13px 15px 10px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .block-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .block-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+  }
+  .block-time {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-top: 2px;
+  }
+  .block-progress-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    background: var(--surface-2);
+    color: var(--text-2);
+    flex-shrink: 0;
+  }
+  .block-progress-pill.done {
+    background: var(--emerald-bg);
+    color: var(--emerald);
+  }
+
+  .block-guidance {
+    background: var(--gold-bg);
+    color: var(--text);
+    padding: 9px 15px;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--gold-border);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .block-guidance strong { color: var(--gold); }
+
+  .block-body { padding: 10px 14px 14px; }
+
+  .med-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .med-row:last-of-type { border-bottom: none; }
+
+  .med-info { flex: 1; min-width: 0; }
+  .med-name {
+    font-weight: 800;
+    font-size: 0.96rem;
+    line-height: 1.25;
+  }
+  .med-dose {
+    font-size: 0.8rem;
+    color: var(--text-2);
+    margin-top: 2px;
+  }
+  .med-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-top: 4px;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .med-tag.rx { background: #E0F2FE; color: #0369A1; }
+  html.dark .med-tag.rx { background: #0E2F44; color: #7DD3FC; }
+  .med-tag.warn { background: var(--warn-bg); color: var(--warn); }
+
+  .med-check-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .check-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-3);
+    font-size: 1.15rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .check-circle:active { transform: scale(0.92); }
+  .check-circle.taken {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #FFFFFF;
+  }
+  .check-circle.skipped {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn);
+  }
+
+  .med-stamp {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--emerald);
+  }
+  .med-stamp.skipped { color: var(--warn); }
+
+  .mini-skip-link {
+    background: none;
+    border: none;
+    color: var(--text-3);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  .block-actions {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-block-complete {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #148665 0%, #1CA37B 100%);
+    color: #FFFFFF;
+    font-size: 0.94rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(20, 134, 101, 0.25);
+  }
+  .btn-block-complete:active { transform: scale(0.98); }
+
+  .science-toggle {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    border-radius: 11px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .science-box {
+    display: none;
+    font-size: 0.82rem;
+    color: var(--text-2);
+    background: var(--surface-2);
+    padding: 10px 12px;
+    border-radius: 11px;
+    line-height: 1.48;
+  }
+  .science-box.open { display: block; }
+
+  /* Generic Cards & Buttons */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 1.02rem;
+    font-weight: 800;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 14px;
+    background: var(--obsidian);
+    color: var(--gold-bright);
+    border: 1px solid rgba(212, 175, 106, 0.4);
+    font-size: 0.94rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  html.dark .btn-primary { background: var(--gold-bright); color: #0D151C; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Injection Site Grid */
+  .site-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .site-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 13px;
+    padding: 11px 10px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .site-btn.active {
+    background: var(--emerald-bg);
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+  .site-btn.recommended::after {
+    content: " ★ Sugerido";
+    display: block;
+    font-size: 0.68rem;
+    color: var(--gold);
+    margin-top: 2px;
+  }
+
+  /* Check-in Scales */
+  .scale-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin: 6px 0 10px;
+  }
+  .scale-chip {
+    min-width: 36px;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scale-chip.active {
+    background: var(--obsidian);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+  .scale-chip.active-ok { background: var(--emerald); border-color: var(--emerald); color: #FFF; }
+  .scale-chip.active-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .scale-chip.active-danger { background: var(--danger); border-color: var(--danger); color: #FFF; }
+
+  .habit-toggle-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .habit-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    border-radius: 13px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .habit-pill.on {
+    background: var(--emerald-bg);
+    border-color: var(--emerald-border);
+    color: var(--emerald);
+  }
+
+  /* Physician Analytics Bars */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .kpi-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 15px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .kpi-num {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--emerald);
+  }
+  .kpi-lbl {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+
+  .bar-row { margin-bottom: 10px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    height: 9px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--emerald) 0%, var(--gold-bright) 100%);
+  }
+
+  .alert-banner {
+    border-radius: 13px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .alert-banner.danger { background: var(--danger-bg); border: 1.5px solid var(--danger-border); color: var(--danger); }
+  .alert-banner.warn { background: var(--warn-bg); border: 1.5px solid var(--warn-border); color: var(--warn); }
+  .alert-banner.ok { background: var(--emerald-bg); border: 1.5px solid var(--emerald-border); color: var(--emerald); }
+
+  input[type="number"], input[type="text"], input[type="time"], select {
+    font-family: inherit;
+    font-size: 0.94rem;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 4px calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 50;
+    box-shadow: 0 -4px 18px rgba(0,0,0,0.06);
+  }
+  .nav-item {
+    flex: 1;
+    border: none;
+    background: none;
+    color: var(--text-3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .nav-pill {
+    width: 52px;
+    height: 30px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+  }
+  .nav-item.active { color: var(--obsidian); }
+  html.dark .nav-item.active { color: var(--gold-bright); }
+  .nav-item.active .nav-pill { background: var(--gold-bg); border: 1px solid var(--gold-border); }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(8, 13, 18, 0.68);
+    display: none; align-items: flex-end; justify-content: center;
+    z-index: 120; padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 520px;
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 20px 18px 18px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 88px; left: 50%;
+    transform: translateX(-50%) translateY(18px);
+    background: var(--obsidian);
+    color: #FFFFFF;
+    border: 1px solid rgba(212, 175, 106, 0.4);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 150;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0;
+    background: #CBD5E1; border-radius: 999px; transition: 0.2s; cursor: pointer;
+  }
+  html.dark .slider { background: #334155; }
+  .slider:before {
+    content: ""; position: absolute; width: 22px; height: 22px; left: 3px; bottom: 3px;
+    background: #FFF; border-radius: 50%; transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--emerald); }
+  .switch input:checked + .slider:before { transform: translateX(22px); }
+
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+
+  /* Hydration Tracker Bar */
+  .water-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 15px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .water-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .water-btns {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .water-btn {
+    flex: 1;
+    border: 1.5px solid #93C5FD;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border-radius: 10px;
+    padding: 7px 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  html.dark .water-btn {
+    background: #10253B;
+    border-color: #2563EB;
+    color: #93C5FD;
+  }
+  .water-btn:active { transform: scale(0.96); }
+
+  /* Pending Studies Cards */
+  .study-row {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .study-row:last-child { border-bottom: none; }
+  .study-status-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .study-status-btn.st-agendado { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .study-status-btn.st-realizado { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
+
+  .goal-pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    margin: 2px 4px 2px 0;
+  }
+  .goal-pill.met { background: var(--emerald-bg); color: var(--emerald); }
+  .goal-pill.off { background: var(--danger-bg); color: var(--danger); }
+
+  /* Physician PIN Lock Screen */
+  .pin-card {
+    background: linear-gradient(155deg, #0D151C 0%, #162634 100%);
+    color: #FFFFFF;
+    border: 1.5px solid rgba(212, 175, 106, 0.42);
+    border-radius: 24px;
+    padding: 26px 20px 22px;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+  }
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 18px 0 22px;
+  }
+  .pin-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(212, 175, 106, 0.55);
+    transition: all 0.14s ease;
+  }
+  .pin-dot.filled {
+    background: var(--gold-bright);
+    border-color: var(--gold-bright);
+    transform: scale(1.12);
+  }
+  .pin-dot.error {
+    background: #FB7185;
+    border-color: #FB7185;
+  }
+  .pin-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+  .pin-key {
+    height: 54px;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.08);
+    color: #FFFFFF;
+    font-size: 1.3rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .pin-key:active {
+    background: rgba(212, 175, 106, 0.28);
+    transform: scale(0.95);
+  }
+  .ios-install-banner {
+    display: none;
+    background: var(--gold-bg);
+    border: 1.5px solid var(--gold-border);
+    border-radius: 14px;
+    padding: 10px 13px;
+    margin-bottom: 12px;
+    font-size: 0.8rem;
+    color: var(--text);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ios-install-banner.show { display: flex; }
+</style>
+</head>
+<body>
+
+  <!-- LUXURY CONCIERGE HEADER -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="patient-wrap">
+        <div class="monogram" id="patientMonogram">VIP</div>
+        <div style="min-width:0">
+          <div class="vip-kicker">Dr. Felipe Melgarejo · Reg. Prof. 23.499</div>
+          <div class="patient-name" id="patientHeaderName">Paciente VIP</div>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="icon-btn" id="btnFont" onclick="toggleLargeText()" title="Texto grande">A+</button>
+        <button class="icon-btn" id="btnDark" onclick="toggleDarkMode()" title="Modo oscuro">🌙</button>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="date-pill" id="headerDateLabel">Hoy · Cronoterapia</span>
+      <button class="sync-pill" id="syncPill" onclick="manualSyncNow()">
+        <span class="sync-dot"></span>
+        <span id="syncPillText">Conectando...</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: CRONOTERAPIA DIARIA -->
+    <section id="tab-crono" class="tab-panel active">
+      <div class="ios-install-banner" id="iosInstallBanner">
+        <div>📲 <strong>Instalar en iPhone:</strong> tocá <strong>Compartir (↑)</strong> en Safari → <strong>Agregar a pantalla de inicio</strong>.</div>
+        <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="dismissIosBanner()">✕</button>
+      </div>
+      <div id="heroContainer"></div>
+
+      <!-- HYDRATION 2.5L DAILY GOAL (TIRZEPATIDA + ANTI-HIPOTENSIÓN) -->
+      <div class="water-card">
+        <div class="water-top">
+          <div>
+            <div style="font-weight:800;font-size:0.92rem">💧 Hidratación diaria · Meta 2,5 L</div>
+            <div style="font-size:0.74rem;color:var(--text-3)">Clave para prevenir mareos/hipotensión con Tirzepatida</div>
+          </div>
+          <div style="font-weight:900;font-size:1.05rem;color:#1D4ED8" id="waterValLabel">0.0 / 2.5 L</div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="waterBarFill" style="width:0%;background:linear-gradient(90deg,#2563EB,#38BDF8)"></div>
+        </div>
+        <div class="water-btns">
+          <button class="water-btn" onclick="addWater(250)">+ 250 ml (1 vaso)</button>
+          <button class="water-btn" onclick="addWater(500)">+ 500 ml (botella)</button>
+          <button class="water-btn" style="flex:0.5;background:var(--surface-2);border-color:var(--border);color:var(--text-3)" onclick="addWater(-250)">−250</button>
+        </div>
+      </div>
+
+      <div id="blocksContainer"></div>
+
+      <!-- SUSPENSIONES Y SEGURIDAD -->
+      <div class="card" style="border-color:var(--danger-border);background:var(--danger-bg)">
+        <h3 class="card-title" style="color:var(--danger);margin-bottom:6px">⛔ Suspensiones y Alertas Activas</h3>
+        <div style="font-size:0.86rem;color:var(--text);line-height:1.5">
+          • <strong>Cabergolina 0.5 mg:</strong> SUSPENDIDA hasta reevaluar prolactina y evolución de SPI.<br/>
+          • <strong>Abstinencia total de alcohol:</strong> gatillo confirmado de Síndrome de Piernas Inquietas (SPI).
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SEMANAL (TIRZEPATIDA SC) -->
+    <section id="tab-semanal" class="tab-panel">
+      <div id="tirzepatideHero"></div>
+
+      <div class="card">
+        <h3 class="card-title">📍 Registrar aplicación semanal</h3>
+        <div style="font-size:0.84rem;color:var(--text-2);margin-bottom:8px">
+          Rotá el sitio subcutáneo cada semana para optimizar absorción y confort:
+        </div>
+        <div class="site-grid" id="siteGrid"></div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <div style="flex:1">
+            <label style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:3px">Peso actual (kg · opcional)</label>
+            <input type="number" step="0.1" id="injWeightInput" placeholder="ej. 88.5" style="width:100%" />
+          </div>
+          <div style="flex:1">
+            <label style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:3px">Día fijo semanal</label>
+            <select id="weeklyDaySelect" onchange="updateWeeklyDay(this.value)" style="width:100%">
+              <option value="1">Domingo</option>
+              <option value="2">Lunes</option>
+              <option value="3">Martes</option>
+              <option value="4">Miércoles</option>
+              <option value="5">Jueves</option>
+              <option value="6">Viernes</option>
+              <option value="7">Sábado</option>
+            </select>
+          </div>
+        </div>
+        <input type="text" id="injNoteInput" placeholder="Observación (ej. sin náuseas, buena tolerancia)..." style="width:100%;margin-bottom:10px" />
+        <button class="btn-block-complete" onclick="saveWeeklyInjection()">
+          💉 Registrar Tirzepatida 10 mg SC hoy
+        </button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">📅 Historial semanal de Tirzepatida</h3>
+        <div id="injHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHECK-IN CLÍNICO DIARIO -->
+    <section id="tab-checkin" class="tab-panel">
+      <div class="card" style="border-color:var(--gold-border);background:var(--gold-bg);padding:12px 14px">
+        <div style="font-size:0.86rem;font-weight:700;color:var(--text)">
+          🧬 <strong>Check-in clínico de 10 segundos:</strong> estos datos llegan directo a tu médico tratante para ajustar dosis con precisión (especialmente Melatonina, SPI y tolerancia a Tirzepatida).
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">😴 APAP, Sueño REM y Piernas Inquietas (Anoche)</h3>
+        <div class="habit-pill" id="pillApapUsed" onclick="toggleCheckinBool('apapUsed')" style="margin-bottom:8px">
+          <span>😷 Uso de APAP (mascarilla facial) anoche</span>
+          <strong id="lblApapUsed">SÍ ✓</strong>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">IAH del APAP (meta &lt; 5/h)</label>
+            <input type="number" step="0.1" id="chkApapIah" placeholder="ej. 4.2 (previo 6)" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Fuga L/min (meta &lt; 24)</label>
+            <input type="number" step="1" id="chkApapLeak" placeholder="ej. 18 L/m" style="width:100%" />
+          </div>
+        </div>
+        <div class="habit-pill" id="pillRbd" onclick="toggleCheckinBool('rbdEpisode')" style="margin-bottom:10px">
+          <span>🌙 ¿Pesadillas o movimientos bruscos al dormir (REM)?</span>
+          <strong id="lblRbd">NO</strong>
+        </div>
+        <div style="font-size:0.8rem;font-weight:800;color:var(--text-2)">🦵 Piernas Inquietas (SPI) anoche (0 = nada · 10 = intenso):</div>
+        <div class="scale-row" id="spiScaleRow"></div>
+        <div class="habit-pill" id="pillSpiMelatonin" onclick="toggleCheckinBool('spiAfterMelatonin')">
+          <span>⚠️ ¿Empeoró SPI tras Melatonina 10 mg?</span>
+          <strong id="lblSpiMelatonin">NO</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🍽️ Tolerancia Tirzepatida, Mareos y Almuerzo</h3>
+        <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:6px">Reflujo, pesadez o eructos tras el bloque liposoluble</div>
+        <div class="scale-row" id="giScaleRow"></div>
+        <div class="habit-pill" id="pillDizziness" onclick="toggleCheckinBool('dizziness')" style="margin-top:8px">
+          <span>💫 ¿Mareos o baja de presión hoy (al pararse)?</span>
+          <strong id="lblDizziness">NO</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">😴 Sueño, Energía y Pilares de Hoy</h3>
+        <div style="font-size:0.8rem;font-weight:800;color:var(--text-2)">Calidad de sueño (1–5):</div>
+        <div class="scale-row" id="sleepScaleRow"></div>
+        <div style="font-size:0.8rem;font-weight:800;color:var(--text-2)">Energía matutina (1–5):</div>
+        <div class="scale-row" id="energyScaleRow"></div>
+
+        <div class="habit-toggle-grid" style="margin-top:10px">
+          <div class="habit-pill" id="pillNoAlcohol" onclick="toggleCheckinBool('noAlcohol')">
+            <span>🚫 Abstinencia total de alcohol hoy</span>
+            <strong id="lblNoAlcohol">SÍ ✓</strong>
+          </div>
+          <div class="habit-pill" id="pillExercise" onclick="toggleCheckinBool('exerciseDone')">
+            <span>🏋️ Fuerza piernas / caminata 30–45 min</span>
+            <strong id="lblExercise">Pendiente</strong>
+          </div>
+          <div class="habit-pill" id="pillLightDinner" onclick="toggleCheckinBool('lightDinner')">
+            <span>🥗 Cena liviana ~3 h antes de dormir</span>
+            <strong id="lblLightDinner">Pendiente</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">📊 Biometría y Nota al Médico (opcional)</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label style="font-size:0.72rem;font-weight:800;display:block;margin-bottom:3px">Peso (kg)</label>
+            <input type="number" step="0.1" id="chkWeight" placeholder="kg" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.72rem;font-weight:800;display:block;margin-bottom:3px">Glucemia</label>
+            <input type="number" id="chkGlucose" placeholder="mg/dL" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.72rem;font-weight:800;display:block;margin-bottom:3px">PA (mmHg)</label>
+            <input type="text" id="chkBp" placeholder="120/80" style="width:100%" />
+          </div>
+        </div>
+        <input type="text" id="chkNote" placeholder="Comentario para el Dr. Melgarejo..." style="width:100%;margin-bottom:12px" />
+        <button class="btn-primary" onclick="saveDailyCheckin()">✓ Guardar Check-in de Hoy</button>
+      </div>
+    </section>
+
+    <!-- TAB 3B: ESTUDIOS Y METAS (VISTA PACIENTE VIP) -->
+    <section id="tab-estudios" class="tab-panel">
+      <div class="card" style="background:linear-gradient(135deg,#0D151C,#182B3A);color:#FFF;border-color:rgba(212,175,106,0.4)">
+        <div class="vip-kicker">Plan de Seguimiento VIP · Dr. Felipe Melgarejo</div>
+        <div style="font-size:1.12rem;font-weight:900;margin:4px 0">Estudios y Metas Terapéuticas</div>
+        <div style="font-size:0.8rem;opacity:0.88">
+          Podés tocar el estado de cada estudio cuando lo agendes o realices; se sincroniza automáticamente con tu médico tratante.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">📋 Estudios, Imágenes y Vacunas</h3>
+        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
+          Enviá tus resultados a tu médico tratante según la indicación.
+        </div>
+        <div id="patientStudiesList"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🎯 Tus Metas Clínicas (6 meses)</h3>
+        <div style="font-size:0.84rem;color:var(--text-2);line-height:1.65">
+          • <strong>Colesterol LDL:</strong> menor a <strong>55 mg/dL</strong><br/>
+          • <strong>Prolactina:</strong> menor a <strong>20 ng/dL</strong> · Testosterona normal<br/>
+          • <strong>Vitamina D (25-OH):</strong> mayor a <strong>30 ng/mL</strong><br/>
+          • <strong>Hemoglobina Glicada (HbA1c):</strong> mantener <strong>&lt; 5.7%</strong><br/>
+          • <strong>Peso corporal:</strong> descenso progresivo del <strong>10%</strong><br/>
+          • <strong>APAP nocturno:</strong> fuga <strong>&lt; 24 L/min</strong> e IAH <strong>&lt; 5 eventos/h</strong><br/>
+          • <strong>Hidratación:</strong> <strong>2,5 litros</strong> de líquido al día · <strong>0% alcohol</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🔔 Recordatorios en tu teléfono</h3>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem">Alarmas por franja horaria</div>
+            <div style="font-size:0.76rem;color:var(--text-3)">08:00 · 13:00 · 18:00 · 20:00 · 22:15 + semanal</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkPatientAlarms" onchange="toggleAlarms(this.checked)" /><span class="slider"></span></label>
+        </div>
+        <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="testNotification()">🔔 Probar recordatorio</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: DASHBOARD MÉDICO TRATANTE (CON PIN) -->
+    <section id="tab-medico" class="tab-panel">
+      <div id="medicoLockView">
+        <div class="pin-card">
+          <div style="font-size:2rem;margin-bottom:6px">🩺🔒</div>
+          <div class="vip-kicker">Acceso Exclusivo Médico Tratante</div>
+          <div style="font-size:1.15rem;font-weight:900;margin-top:4px">Dr. Felipe Melgarejo González</div>
+          <div style="font-size:0.8rem;opacity:0.75;margin-top:4px">Ingresá el PIN médico de 4 dígitos para ver telemetría, laboratorios y ajustes</div>
+          <div class="pin-dots" id="pinDots">
+            <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+          </div>
+          <div class="pin-pad">
+            <button class="pin-key" onclick="pinPress('1')">1</button>
+            <button class="pin-key" onclick="pinPress('2')">2</button>
+            <button class="pin-key" onclick="pinPress('3')">3</button>
+            <button class="pin-key" onclick="pinPress('4')">4</button>
+            <button class="pin-key" onclick="pinPress('5')">5</button>
+            <button class="pin-key" onclick="pinPress('6')">6</button>
+            <button class="pin-key" onclick="pinPress('7')">7</button>
+            <button class="pin-key" onclick="pinPress('8')">8</button>
+            <button class="pin-key" onclick="pinPress('9')">9</button>
+            <button class="pin-key" style="font-size:0.82rem;opacity:0.7" onclick="pinClear()">Limpiar</button>
+            <button class="pin-key" onclick="pinPress('0')">0</button>
+            <button class="pin-key" onclick="pinBack()">⌫</button>
+          </div>
+          <div style="font-size:0.72rem;opacity:0.55;margin-top:16px">PIN inicial: primeros 4 dígitos de tu Reg. Prof. (2349)</div>
+        </div>
+      </div>
+
+      <div id="medicoUnlockedView" style="display:none">
+      <div class="card" style="background:linear-gradient(135deg,#0D151C,#182B3A);color:#FFF;border-color:rgba(212,175,106,0.4)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div class="vip-kicker">Dr. Felipe Melgarejo González · Medicina Interna · Reg. 23.499</div>
+          <button class="sync-pill" style="flex-shrink:0" onclick="lockDoctorMode()">🔒 Bloquear</button>
+        </div>
+        <div style="font-size:1.15rem;font-weight:900;margin:3px 0" id="docPatientTitle">Paciente VIP</div>
+        <div style="font-size:0.78rem;opacity:0.88;line-height:1.45">
+          <span id="docPatientDiag">Cargando perfil clínico seguro...</span>
+        </div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.14);font-size:0.74rem;color:var(--gold-bright);font-weight:700">
+          <span id="docPatientGoals">🎯 Metas terapéuticas personalizadas</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpi7d">0%</div>
+          <div class="kpi-lbl">Adherencia 7d</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpi30d">0%</div>
+          <div class="kpi-lbl">Adherencia 30d</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" style="color:var(--gold)" id="kpiStreak">0d</div>
+          <div class="kpi-lbl">Racha actual</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🧠 Radar Clínico Automático</h3>
+        <div id="clinicalRadarBox"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">📊 Adherencia por Franja Horaria (7 días)</h3>
+        <div id="blockBreakdownBox"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">📋 Estudios, Imágenes y Vacunas Pendientes</h3>
+        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
+          Tocá el estado para actualizar (Pendiente → Agendado → Realizado). Actualizar estado al agendar o realizar.
+        </div>
+        <div id="pendingStudiesList"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🧪 Laboratorios y Metas Terapéuticas</h3>
+        <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">
+          Cargá resultados del último control para verificar metas y activar alertas clínicas:
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">LDL (mg/dL · meta &lt;55)</label>
+            <input type="number" step="1" id="labLdl" placeholder="meta <55" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Prolactina (meta &lt;20)</label>
+            <input type="number" step="0.1" id="labProlactin" placeholder="meta <20" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">25-OH Vit D (meta &gt;30)</label>
+            <input type="number" step="0.1" id="labVitD" placeholder="ng/mL" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">HbA1c % (basal 4.94)</label>
+            <input type="number" step="0.01" id="labHba1c" placeholder="meta <5.7" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Ferritina (SPI &gt;75–100)</label>
+            <input type="number" step="1" id="labFerritin" placeholder="ng/mL" style="width:100%" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Testosterona (basal 620)</label>
+            <input type="number" step="1" id="labTesto" placeholder="ng/dL" style="width:100%" />
+          </div>
+        </div>
+        <div id="labInsightsBox" style="margin-bottom:10px"></div>
+        <button class="btn-secondary" style="width:100%" onclick="saveClinicalLabs()">💾 Guardar laboratorios (sincroniza)</button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">⚙️ Ajustes Terapéuticos y Alarmas</h3>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem">Magtein 3.ª cápsula (Tarde 18:00)</div>
+            <div style="font-size:0.76rem;color:var(--text-3)">Activar si usa presentación de 3 cáps./día</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkMagAfternoon" onchange="toggleProtocolFlag('magAfternoon', this.checked)" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem">Asociar Ezetimibe 10 mg (Cena)</div>
+            <div style="font-size:0.76rem;color:var(--text-3)">Activar tras control de LDL</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkEzetimibe" onchange="toggleProtocolFlag('ezetimibe', this.checked)" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem">Reducir Melatonina a 3–5 mg</div>
+            <div style="font-size:0.76rem;color:var(--text-3)">Si 10 mg agrava síntomas de SPI</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkLowMelatonin" onchange="toggleProtocolFlag('lowMelatonin', this.checked)" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem">Recordatorios por franja horaria</div>
+            <div style="font-size:0.76rem;color:var(--text-3)">08:00 · 13:00 · 18:00 · 20:00 · 22:15 + semanal</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkAlarms" onchange="toggleAlarms(this.checked)" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem">Mantener Panel Médico desbloqueado aquí</div>
+            <div style="font-size:0.76rem;color:var(--text-3)">Útil solo en el teléfono del médico (desactivar en el del paciente)</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkDoctorTrusted" onchange="toggleDoctorTrusted(this.checked)" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem">Cambiar PIN médico (4 dígitos)</div>
+            <div style="font-size:0.76rem;color:var(--text-3)">Protege el acceso al panel de ajustes y laboratorios</div>
+          </div>
+          <button class="btn-secondary" onclick="openChangePinModal()">Cambiar PIN</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn-secondary" style="flex:1" onclick="testNotification()">🔔 Probar aviso</button>
+          <button class="btn-primary" style="flex:1.4" onclick="exportClinicalReport()">📤 Exportar informe</button>
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="crono" onclick="switchTab('crono')">
+      <div class="nav-pill">⏱️</div>
+      <span>Crono</span>
+    </button>
+    <button class="nav-item" data-tab="semanal" onclick="switchTab('semanal')">
+      <div class="nav-pill">💉</div>
+      <span>Semanal</span>
+    </button>
+    <button class="nav-item" data-tab="checkin" onclick="switchTab('checkin')">
+      <div class="nav-pill">🧬</div>
+      <span>Check-in</span>
+    </button>
+    <button class="nav-item" data-tab="estudios" onclick="switchTab('estudios')">
+      <div class="nav-pill">📋</div>
+      <span>Estudios</span>
+    </button>
+    <button class="nav-item" data-tab="medico" onclick="switchTab('medico')">
+      <div class="nav-pill">🩺</div>
+      <span>Médico</span>
+    </button>
+  </nav>
+
+  <!-- PRIVATE VIP ACCESS GATE -->
+  <div id="vipAccessGate" style="display:none;position:fixed;inset:0;z-index:200;background:linear-gradient(155deg,#0D151C 0%,#162634 100%);color:#FFF;padding:24px;align-items:center;justify-content:center">
+    <div style="max-width:400px;width:100%;text-align:center;border:1px solid rgba(212,175,106,0.4);border-radius:24px;padding:28px 22px;background:rgba(13,21,28,0.88)">
+      <div style="font-size:2.2rem;margin-bottom:8px">🩺🔒</div>
+      <div class="vip-kicker">ChronoMed VIP · Acceso Privado</div>
+      <div style="font-size:1.2rem;font-weight:900;margin:6px 0">Dr. Felipe Melgarejo González</div>
+      <div style="font-size:0.84rem;opacity:0.82;margin-bottom:16px">Abrí el enlace privado enviado por tu médico o ingresá tu clave de paciente VIP:</div>
+      <input type="text" id="vipKeyInput" placeholder="Código de paciente VIP" style="width:100%;margin-bottom:12px;text-align:center;background:#162430;color:#FFF;border-color:rgba(212,175,106,0.4)" />
+      <button class="btn-primary" onclick="submitVipKey()">Ingresar a mi protocolo</button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// 1. VIP CHRONOTHERAPY PROTOCOL ENGINE
+// ============================================================
+
+const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
+const KEY_STORAGE = 'vip_chronomed_patient_key';
+let PATIENT_KEY = (function() {
+  try {
+    const hash = location.hash || '';
+    const m = hash.match(/k=([a-zA-Z0-9_-]{16,64})/);
+    if (m && m[1]) {
+      localStorage.setItem(KEY_STORAGE, m[1]);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      return m[1];
+    }
+    return localStorage.getItem(KEY_STORAGE) || '';
+  } catch (e) { return ''; }
+})();
+let patientProfile = { name: 'Paciente VIP', initials: 'VIP', age: '', ci: '', diagnoses: '', goals: '' };
+function applyPatientProfile() {
+  const mEl = document.getElementById('patientMonogram'); if (mEl) mEl.textContent = patientProfile.initials || 'VIP';
+  const nEl = document.getElementById('patientHeaderName'); if (nEl) nEl.textContent = patientProfile.name || 'Paciente VIP';
+  const tEl = document.getElementById('docPatientTitle'); if (tEl) tEl.textContent = `${patientProfile.name}${patientProfile.age ? ' · ' + patientProfile.age : ''}${patientProfile.ci ? ' · C.I. ' + patientProfile.ci : ''}`;
+  const dEl = document.getElementById('docPatientDiag'); if (dEl && patientProfile.diagnoses) dEl.textContent = patientProfile.diagnoses;
+  const gEl = document.getElementById('docPatientGoals'); if (gEl && patientProfile.goals) gEl.textContent = '🎯 Metas: ' + patientProfile.goals;
+}
+function submitVipKey() {
+  const v = (document.getElementById('vipKeyInput').value || '').trim();
+  if (v.length < 16) { showToast('Código VIP inválido'); return; }
+  PATIENT_KEY = v;
+  try { localStorage.setItem(KEY_STORAGE, v); } catch (e) {}
+  document.getElementById('vipAccessGate').style.display = 'none';
+  runSync(true);
+}
+
+const BLOCKS = [
+  {
+    id: 'manana',
+    title: 'Mañana · NAD+ & Metilación',
+    icon: '☀️',
+    window: '07:30 – 08:00',
+    alarmHour: 8, alarmMin: 0,
+    startMin: 420, endMin: 540,
+    guidance: '<strong>Desayuno alto en proteínas</strong> + hidratación temprana con agua/electrolitos.',
+    science: 'El metabolismo del NAD+ presenta su pico circadiano diurno. Asociar Ribósido de Nicotinamida (NR 300 mg) con TMG (750 mg) repone directamente los grupos metilo consumidos al depurar la nicotinamida.'
+  },
+  {
+    id: 'almuerzo',
+    title: 'Almuerzo · Bloque Liposoluble',
+    icon: '🍽️',
+    window: '12:30 – 13:30',
+    alarmHour: 13, alarmMin: 0,
+    startMin: 720, endMin: 870,
+    guidance: '<strong>Tomar A MITAD del almuerzo</strong> (con grasas saludables) para potenciar micelización y evitar reflujo o eructos por el vaciado gástrico lento de Tirzepatida.',
+    science: 'Cinco moléculas estrictamente liposolubles agrupadas en la comida principal: la Luteína (+ Zeaxantina) junto al Omega-3 optimiza su absorción biliar sumando protección macular/retiniana y neurovascular. Nota SPI: si se indica hierro por ferritina < 75–100, separarlo en ayunas lejos de la Cúrcuma.'
+  },
+  {
+    id: 'tarde',
+    title: 'Tarde · Movimiento & Opcional',
+    icon: '🏋️',
+    window: '17:30 – 18:30',
+    alarmHour: 18, alarmMin: 0,
+    startMin: 1020, endMin: 1140,
+    guidance: 'Entrenamiento de <strong>fuerza (priorizando piernas)</strong> o caminata 30–45 min. Evitar ejercicio vigoroso tarde en la noche (gatillo de SPI).',
+    science: 'El ejercicio de fuerza vespertino mejora sensibilidad insulínica y reduce síntomas de Piernas Inquietas nocturnas. Si el Magnesio L-Treonato es de 3 cáps./día, dividir 1 cápsula en esta franja evita sobrecarga nocturna.'
+  },
+  {
+    id: 'cena',
+    title: 'Cena · Control Metabólico & Lipídico',
+    icon: '🌙',
+    window: '19:30 – 20:30',
+    alarmHour: 20, alarmMin: 0,
+    startMin: 1140, endMin: 1290,
+    guidance: '<strong>Cena liviana, baja en grasas</strong>, terminada ~3 h antes de dormir. <strong>0% alcohol</strong> (gatillo confirmado de SPI).',
+    science: 'Metformina LP 1000 mg con la cena mejora la tolerancia GI y frena la gluconeogénesis hepática nocturna. Atorvastatina 40 mg actúa sobre el pico nocturno de síntesis endógena de colesterol.'
+  },
+  {
+    id: 'presueno',
+    title: 'Pre-Sueño · Bloque Neuro-Sueño',
+    icon: '🌌',
+    window: '22:00 – 22:30',
+    alarmHour: 22, alarmMin: 15,
+    startMin: 1290, endMin: 1440,
+    guidance: '<strong>30 a 60 min antes de acostarse.</strong> Vigilar si Melatonina 10 mg acentúa Piernas Inquietas tras la toma.',
+    science: 'Magnesio L-Treonato (Magtein) modula NMDA/GABA a nivel central sin efecto laxante. La Glicina 3 g promueve descenso de temperatura corporal central y arquitectura de sueño profundo.'
+  }
+];
+
+function getActiveMeds() {
+  const f = state.protocolFlags || {};
+  const list = [
+    // Mañana
+    { id: 'nr_300',      block: 'manana',   name: 'Nicotinamida Ribósido (NR / NAD+)', dose: '300 mg · 1 cápsula', type: 'sup' },
+    { id: 'tmg_750',     block: 'manana',   name: 'TMG (Trimetilglicina)',              dose: '750 mg · 1 cápsula', type: 'sup' },
+    // Almuerzo
+    { id: 'vit_d3',      block: 'almuerzo', name: 'Vitamina D3',                        dose: '5.000 UI · 1 cápsula', type: 'sup' },
+    { id: 'ubiquinol',   block: 'almuerzo', name: 'Ubiquinol (CoQ10 activa)',           dose: '100–200 mg · 1 cápsula', type: 'sup' },
+    { id: 'omega3',      block: 'almuerzo', name: 'Omega-3 Triple Strength (EPA/DHA)',  dose: '1–2 cáps. (~1–2 g EPA/DHA)', type: 'sup' },
+    { id: 'luteina',     block: 'almuerzo', name: 'Luteína (+ Zeaxantina)',             dose: '20 mg · 1 cápsula', type: 'sup' },
+    { id: 'curcuma',     block: 'almuerzo', name: 'Turmeric / Cúrcuma estandarizada',   dose: '1 cápsula (separar de hierro si aplica)', type: 'sup' },
+    // Tarde (optional 3rd Magtein capsule)
+    ...(f.magAfternoon ? [{ id: 'mag_tarde', block: 'tarde', name: 'Magnesio L-Treonato (dosis tarde)', dose: '1 cápsula (pauta 3/día)', type: 'sup' }] : []),
+    // Cena
+    { id: 'metformina',  block: 'cena',     name: 'Metformina LP 1000 mg',              dose: '1 comprimido · con cena liviana', type: 'rx' },
+    { id: 'atorvastatina', block: 'cena',   name: 'Atorvastatina 40 mg',                dose: '1 comprimido · noche', type: 'rx' },
+    ...(f.ezetimibe ? [{ id: 'ezetimibe', block: 'cena', name: 'Ezetimibe 10 mg', dose: '1 comprimido · asociado a Atorvastatina', type: 'rx' }] : []),
+    // Pre-sueño
+    { id: 'mag_noche',   block: 'presueno', name: 'Magnesio L-Treonato (Magtein)',      dose: '2 cápsulas (o dosis nocturna)', type: 'sup' },
+    { id: 'glicina',     block: 'presueno', name: 'Glicina en polvo pura',              dose: '3 g (1 cdta. rasa en ½ vaso de agua)', type: 'sup' },
+    { id: 'melatonina',  block: 'presueno', name: f.lowMelatonin ? 'Melatonina 3–5 mg (ajustada)' : 'Melatonina 10 mg', dose: '1 cápsula · vigilar SPI tras la toma', type: 'sup', warn: 'Vigilar SPI' }
+  ];
+  return list;
+}
+
+const SITES = ['Abdomen Derecho', 'Abdomen Izquierdo', 'Muslo Derecho', 'Muslo Izquierdo'];
+const SKIP_REASONS = [
+  'Molestia gástrica / reflujo',
+  'Mareos / presión baja',
+  'Olvido / fuera de casa',
+  'Sin stock del suplemento',
+  'Empeoró Piernas Inquietas (SPI)',
+  'Indicación médica temporal'
+];
+
+const PENDING_STUDIES = [
+  { id: 'lab_ctrl',  title: 'Laboratorios de Control (Control)', detail: 'Hemograma, HbA1c, Glicemia, Ác. Úrico, Perfil lipídico, PCR-us, PRL, 25-OH Vit D, Testo total/libre, SHBG, Hepático, Renal/Electrolitos, Orina + Ferritina' },
+  { id: 'rmn_3t',    title: 'RMN Encéfalo y Silla Turca 3 Tesla (c/ y s/ cte)', detail: 'Dinámica DCE-MRI (<1 mm) p/ microadenoma 6 mm + SWI/SWAN p/ granuloma parietal izq. Enviar informe al médico tratante' },
+  { id: 'psg_rem',   title: 'Polisomnografía Nocturna Basal (Seguimiento)', detail: 'EMG submentoniano + tibial anterior bilateral · Descartar REM sin atonía (RBD) · Portador APAP mascarilla facial' },
+  { id: 'dxa',       title: 'Densitometría Mineral Ósea (DXA)', detail: 'Columna lumbar (L1–L4) + Cadera bilateral · Especialista de imágenes indicado' },
+  { id: 'eco_tir',   title: 'Ecografía Tiroidea', detail: 'Con el Especialista de imágenes indicado' },
+  { id: 'vac_hep',   title: 'Inmunización para Hepatitis', detail: 'Esquema de vacunación indicado en seguimiento' }
+];
+
+// ============================================================
+// 2. STATE & PERSISTENCE
+// ============================================================
+
+const STORAGE_KEY = 'vip_chronomed_state_v1';
+const DEFAULT_STATE = {
+  settings: {
+    darkMode: false,
+    largeText: false,
+    alarmsEnabled: true,
+    weeklyDay: 1, // 1 = Domingo
+    doctorTrusted: false,
+    doctorPin: '2349',
+    iosBannerDismissed: false
+  },
+  protocolFlags: {
+    magAfternoon: false,
+    ezetimibe: false,
+    lowMelatonin: false
+  },
+  labs: {
+    ferritin: '',
+    ldl: '',
+    prolactin: '',
+    vitD: '',
+    hba1c: '4.94',
+    testo: '620'
+  },
+  // studies[id] = 'pendiente' | 'agendado' | 'realizado'
+  studies: {},
+  // logs[dayKey][medId] = { status:'taken'|'skipped', timeStr, takenAt, reason }
+  logs: {},
+  // checkins[dayKey] = { spiScore, spiAfterMelatonin, giTolerance, sleepScore, energyScore, noAlcohol, exerciseDone, lightDinner, weightKg, glucose, bp, notes }
+  checkins: {},
+  // injections: [{ injection_id, day_key, time_str, taken_at, site, weight_kg, note }]
+  injections: [],
+  syncQueue: []
+};
+
+let state = loadState();
+let currentTab = 'crono';
+let selectedSite = null;
+let syncInFlight = false;
+let syncOnline = true;
+let syncCursorLogs = null;
+let doctorUnlockedSession = false;
+let pinBuffer = '';
+
+function isNative() {
+  return typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.isNativeApp === 'function';
+}
+
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  if (!raw && isNative()) {
+    try { const b = window.AndroidBridge.loadBackup(); if (b) raw = b; } catch (e) {}
+  }
+  if (raw) {
+    try {
+      const p = JSON.parse(raw);
+      return {
+        ...DEFAULT_STATE, ...p,
+        settings: { ...DEFAULT_STATE.settings, ...(p.settings || {}) },
+        protocolFlags: { ...DEFAULT_STATE.protocolFlags, ...(p.protocolFlags || {}) },
+        labs: { ...DEFAULT_STATE.labs, ...(p.labs || {}) },
+        studies: p.studies || {},
+        logs: p.logs || {},
+        checkins: p.checkins || {},
+        injections: p.injections || [],
+        syncQueue: p.syncQueue || []
+      };
+    } catch (e) {}
+  }
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState() {
+  const j = JSON.stringify(state);
+  try { localStorage.setItem(STORAGE_KEY, j); } catch (e) {}
+  if (isNative()) { try { window.AndroidBridge.saveBackup(j); } catch (e) {} }
+}
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+function formatDateKey(d) { return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+function getTodayKey() { return formatDateKey(new Date()); }
+function formatClock(d) { return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+function formatHumanDate(key) {
+  const [y,m,da] = key.split('-').map(Number);
+  const d = new Date(y, m-1, da, 12, 0, 0);
+  const days = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const mos = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${days[d.getDay()]} ${d.getDate()} ${mos[d.getMonth()]}`;
+}
+
+function haptic(kind) {
+  if (isNative()) {
+    try { kind === 'success' ? window.AndroidBridge.vibrateSuccess() : window.AndroidBridge.vibrateLight(); } catch (e) {}
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ============================================================
+// 3. SUPABASE LIVE CLOUD SYNC (PATIENT <-> PHYSICIAN)
+// ============================================================
+
+function sbHeaders(extra) {
+  return Object.assign({
+    'apikey': SUPABASE_KEY,
+    'x-patient-key': PATIENT_KEY,
+    'Content-Type': 'application/json'
+  }, extra || {});
+}
+
+function updateSyncBadge(online, text) {
+  const p = document.getElementById('syncPill');
+  const t = document.getElementById('syncPillText');
+  if (!p || !t) return;
+  p.classList.toggle('offline', !online);
+  t.textContent = text;
+}
+
+function enqueueSync(table, conflictCols, localKey, row) {
+  if (!state.syncQueue) state.syncQueue = [];
+  const idx = state.syncQueue.findIndex(q => q.table === table && q.localKey === localKey);
+  const job = { table, conflictCols, localKey, row: Object.assign({ patient_key: PATIENT_KEY }, row) };
+  if (idx >= 0) state.syncQueue[idx] = job;
+  else state.syncQueue.push(job);
+  saveState();
+  flushQueue();
+}
+
+async function flushQueue() {
+  if (typeof fetch !== 'function' || !state.syncQueue.length || syncInFlight) return;
+  syncInFlight = true;
+  try {
+    const rem = [];
+    for (const j of state.syncQueue) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${j.table}?on_conflict=${j.conflictCols}`, {
+        method: 'POST',
+        headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify(j.row)
+      });
+      if (!r.ok) rem.push(j);
+    }
+    state.syncQueue = rem;
+    saveState();
+    syncOnline = rem.length === 0;
+    updateSyncBadge(syncOnline, syncOnline ? 'En vivo' : 'Guardado local');
+  } catch (e) {
+    syncOnline = false;
+    updateSyncBadge(false, 'Sin conexión');
+  } finally {
+    syncInFlight = false;
+  }
+}
+
+async function pullCloud(isManual) {
+  if (!PATIENT_KEY) return;
+  if (typeof fetch !== 'function' || syncInFlight) return;
+  syncInFlight = true;
+  try {
+    const [rLogs, rChk, rInj, rNotes] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?select=day_key,med_id,block_id,status,time_str,taken_at,reason,updated_at&order=updated_at.asc`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?select=*&order=day_key.desc&limit=30`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?select=*&deleted=eq.false&order=taken_at.desc&limit=20`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?select=note_key,payload`, { headers: sbHeaders() })
+    ]);
+    if (!rLogs.ok) throw new Error('Sync fail');
+    const [logs, chks, injs, notes] = await Promise.all([rLogs.json(), rChk.json(), rInj.json(), rNotes.json()]);
+    const pendingKeys = new Set((state.syncQueue || []).map(q => `${q.table}|${q.localKey}`));
+
+    let changed = false;
+    for (const row of logs) {
+      if (pendingKeys.has(`vip_adherence_logs|${row.day_key}|${row.med_id}`)) continue;
+      if (!state.logs[row.day_key]) state.logs[row.day_key] = {};
+      if (row.status === 'undone') {
+        if (state.logs[row.day_key][row.med_id]) { delete state.logs[row.day_key][row.med_id]; changed = true; }
+      } else {
+        const cur = state.logs[row.day_key][row.med_id];
+        if (!cur || cur.status !== row.status || cur.timeStr !== row.time_str) {
+          state.logs[row.day_key][row.med_id] = { status: row.status, timeStr: row.time_str, takenAt: Number(row.taken_at) || 0, reason: row.reason || '' };
+          changed = true;
+        }
+      }
+    }
+
+    for (const c of chks) {
+      if (pendingKeys.has(`vip_daily_checkins|${c.day_key}`)) continue;
+      state.checkins[c.day_key] = {
+        spiScore: c.spi_score,
+        spiAfterMelatonin: !!c.spi_after_melatonin,
+        giTolerance: c.gi_tolerance || 'ninguno',
+        sleepScore: c.sleep_score,
+        energyScore: c.energy_score,
+        noAlcohol: c.no_alcohol !== false,
+        exerciseDone: !!c.exercise_done,
+        lightDinner: !!c.light_dinner,
+        apapUsed: c.apap_used !== false,
+        apapIah: c.apap_iah ?? '',
+        apapLeak: c.apap_leak ?? '',
+        rbdEpisode: !!c.rbd_episode,
+        dizziness: !!c.dizziness,
+        waterMl: Number(c.water_ml) || 0,
+        weightKg: c.weight_kg ?? '',
+        glucose: c.glucose_mgdl ?? '',
+        bp: c.bp_text || '',
+        notes: c.notes || ''
+      };
+      changed = true;
+    }
+
+    if (Array.isArray(injs) && !pendingKeys.has('vip_weekly_injections|latest')) {
+      const merged = new Map();
+      injs.forEach(i => merged.set(i.injection_id, i));
+      (state.injections || []).forEach(i => { if (!merged.has(i.injection_id) && pendingKeys.has(`vip_weekly_injections|${i.injection_id}`)) merged.set(i.injection_id, i); });
+      state.injections = Array.from(merged.values()).sort((a,b) => (b.taken_at||0) - (a.taken_at||0));
+      changed = true;
+    }
+
+    for (const n of notes) {
+      if (n.note_key === 'labs' && !pendingKeys.has('vip_clinical_notes|labs')) {
+        state.labs = { ...state.labs, ...(n.payload || {}) };
+        changed = true;
+      } else if (n.note_key === 'protocol_flags' && !pendingKeys.has('vip_clinical_notes|protocol_flags')) {
+        state.protocolFlags = { ...state.protocolFlags, ...(n.payload || {}) };
+        changed = true;
+      } else if (n.note_key === 'patient_profile' && n.payload) {
+        patientProfile = { ...patientProfile, ...n.payload };
+        try { localStorage.setItem('vip_patient_profile', JSON.stringify(patientProfile)); } catch (e) {}
+        applyPatientProfile();
+      } else if (n.note_key === 'studies' && !pendingKeys.has('vip_clinical_notes|studies')) {
+        state.studies = { ...state.studies, ...(n.payload || {}) };
+        changed = true;
+      }
+    }
+
+    syncOnline = true;
+    updateSyncBadge(true, 'En vivo');
+    if (changed) { saveState(); renderAll(); }
+    if (isManual) showToast('✓ Sincronizado con el servidor clínico');
+  } catch (e) {
+    syncOnline = false;
+    updateSyncBadge(false, 'Sin conexión');
+  } finally {
+    syncInFlight = false;
+  }
+}
+
+async function runSync(isManual) {
+  await flushQueue();
+  await pullCloud(isManual);
+}
+function manualSyncNow() { haptic('light'); runSync(true); }
+
+// ============================================================
+// 4. ADHERENCE ACTIONS (SINGLE MED, FULL BLOCK, SKIP)
+// ============================================================
+
+function toggleMed(medId) {
+  const today = getTodayKey();
+  const med = getActiveMeds().find(m => m.id === medId);
+  if (!med) return;
+  if (!state.logs[today]) state.logs[today] = {};
+  const existing = state.logs[today][medId];
+
+  if (existing && existing.status === 'taken') {
+    delete state.logs[today][medId];
+    enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${medId}`, {
+      day_key: today, med_id: medId, block_id: med.block, status: 'undone', time_str: '', taken_at: 0, reason: null
+    });
+    haptic('light');
+  } else {
+    const now = new Date();
+    const rec = { status: 'taken', timeStr: formatClock(now), takenAt: now.getTime(), reason: '' };
+    state.logs[today][medId] = rec;
+    enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${medId}`, {
+      day_key: today, med_id: medId, block_id: med.block, status: 'taken', time_str: rec.timeStr, taken_at: rec.takenAt, reason: null
+    });
+    haptic('success');
+  }
+  saveState();
+  renderAll();
+}
+
+function completeBlock(blockId) {
+  const today = getTodayKey();
+  const meds = getActiveMeds().filter(m => m.block === blockId);
+  if (!state.logs[today]) state.logs[today] = {};
+  const now = new Date();
+  const ts = formatClock(now);
+  let count = 0;
+
+  meds.forEach(m => {
+    if (!state.logs[today][m.id] || state.logs[today][m.id].status !== 'taken') {
+      state.logs[today][m.id] = { status: 'taken', timeStr: ts, takenAt: now.getTime(), reason: '' };
+      enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${m.id}`, {
+        day_key: today, med_id: m.id, block_id: m.block, status: 'taken', time_str: ts, taken_at: now.getTime(), reason: null
+      });
+      count++;
+    }
+  });
+
+  if (count > 0) {
+    haptic('success');
+    saveState();
+    renderAll();
+    showToast(`✓ Bloque completado a las ${ts} (${count} moléculas)`);
+  }
+}
+
+let pendingSkipReason = SKIP_REASONS[0];
+function openSkipModal(medId) {
+  const med = getActiveMeds().find(m => m.id === medId);
+  if (!med) return;
+  pendingSkipReason = SKIP_REASONS[0];
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">⊘ Omitir dosis · ${med.name}</h3>
+    <div style="font-size:0.86rem;color:var(--text-2);margin-bottom:10px">
+      Elegí el motivo para que quede registrado para el Dr. Melgarejo:
+    </div>
+    <div class="scale-row" style="margin-bottom:10px">
+      ${SKIP_REASONS.map((r,i) => `<button type="button" class="scale-chip ${i===0?'active-warn':''}" style="height:auto;padding:7px 11px" onclick="pickSkipReason(this,'${r}')">${r}</button>`).join('')}
+    </div>
+    <input type="text" id="skipNoteInput" placeholder="Detalle adicional (opcional)..." style="width:100%;margin-bottom:14px" />
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1" onclick="confirmSkip('${medId}')">Guardar omisión</button>
+    </div>
+  `);
+}
+
+function pickSkipReason(btn, reason) {
+  pendingSkipReason = reason;
+  btn.parentElement.querySelectorAll('.scale-chip').forEach(c => c.classList.remove('active-warn'));
+  btn.classList.add('active-warn');
+}
+
+function confirmSkip(medId) {
+  const today = getTodayKey();
+  const med = getActiveMeds().find(m => m.id === medId);
+  if (!med) return;
+  const extra = (document.getElementById('skipNoteInput').value || '').trim();
+  const reason = extra ? `${pendingSkipReason} (${extra})` : pendingSkipReason;
+  const now = new Date();
+  if (!state.logs[today]) state.logs[today] = {};
+  state.logs[today][medId] = { status: 'skipped', timeStr: formatClock(now), takenAt: now.getTime(), reason };
+  enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${medId}`, {
+    day_key: today, med_id: medId, block_id: med.block, status: 'skipped', time_str: formatClock(now), taken_at: now.getTime(), reason
+  });
+  haptic('light');
+  saveState();
+  closeModal();
+  renderAll();
+  showToast('Omisión registrada para el seguimiento');
+}
+
+// ============================================================
+// 5. WEEKLY TIRZEPATIDA SC + INJECTION SITE ROTATION
+// ============================================================
+
+function getRecommendedSite() {
+  if (!state.injections || state.injections.length === 0) return SITES[0];
+  const last = state.injections[0].site;
+  const idx = SITES.indexOf(last);
+  return SITES[(idx + 1) % SITES.length];
+}
+
+function saveWeeklyInjection() {
+  const now = new Date();
+  const site = selectedSite || getRecommendedSite();
+  const wVal = parseFloat(document.getElementById('injWeightInput').value);
+  const note = (document.getElementById('injNoteInput').value || '').trim();
+  const rec = {
+    injection_id: 'inj_' + now.getTime(),
+    day_key: getTodayKey(),
+    time_str: formatClock(now),
+    taken_at: now.getTime(),
+    med_name: 'Tirzepatida 10 mg SC',
+    site,
+    weight_kg: isNaN(wVal) ? null : wVal,
+    note,
+    deleted: false
+  };
+  state.injections.unshift(rec);
+  enqueueSync('vip_weekly_injections', 'patient_key,injection_id', rec.injection_id, rec);
+  document.getElementById('injNoteInput').value = '';
+  haptic('success');
+  saveState();
+  renderSemanal();
+  showToast(`💉 Tirzepatida 10 mg registrada (${site})`);
+}
+
+function updateWeeklyDay(val) {
+  state.settings.weeklyDay = parseInt(val, 10) || 1;
+  saveState();
+  syncNativeAlarms();
+  renderSemanal();
+}
+
+// ============================================================
+// 6. DAILY CLINICAL CHECK-IN (SPI, GI, SLEEP, HABITS)
+// ============================================================
+
+function getTodayCheckin() {
+  const k = getTodayKey();
+  if (!state.checkins[k]) {
+    state.checkins[k] = {
+      spiScore: 0,
+      spiAfterMelatonin: false,
+      giTolerance: 'ninguno',
+      sleepScore: 4,
+      energyScore: 4,
+      noAlcohol: true,
+      exerciseDone: false,
+      lightDinner: false,
+      apapUsed: true,
+      apapIah: '',
+      apapLeak: '',
+      rbdEpisode: false,
+      dizziness: false,
+      waterMl: 0,
+      weightKg: '',
+      glucose: '',
+      bp: '',
+      notes: ''
+    };
+  }
+  return state.checkins[k];
+}
+
+function addWater(deltaMl) {
+  const k = getTodayKey();
+  const c = getTodayCheckin();
+  c.waterMl = Math.max(0, Math.min(5000, (Number(c.waterMl) || 0) + deltaMl));
+  haptic(c.waterMl >= 2500 ? 'success' : 'light');
+  syncCheckinObj(k, c);
+  saveState();
+  renderWaterBar();
+  if (c.waterMl === 2500) showToast('💧 ¡Meta diaria de 2,5 L alcanzada!');
+}
+
+function renderWaterBar() {
+  const c = getTodayCheckin();
+  const ml = Number(c.waterMl) || 0;
+  const pct = Math.min(100, Math.round((ml / 2500) * 100));
+  const lbl = document.getElementById('waterValLabel');
+  const fill = document.getElementById('waterBarFill');
+  if (lbl) lbl.textContent = `${(ml / 1000).toFixed(2).replace(/0$/, '')} / 2.5 L`;
+  if (fill) fill.style.width = `${pct}%`;
+}
+
+function syncCheckinObj(k, c) {
+  enqueueSync('vip_daily_checkins', 'patient_key,day_key', k, {
+    day_key: k,
+    spi_score: c.spiScore,
+    spi_after_melatonin: !!c.spiAfterMelatonin,
+    gi_tolerance: c.giTolerance || 'ninguno',
+    sleep_score: c.sleepScore,
+    energy_score: c.energyScore,
+    no_alcohol: !!c.noAlcohol,
+    exercise_done: !!c.exerciseDone,
+    light_dinner: !!c.lightDinner,
+    apap_used: c.apapUsed !== false,
+    apap_iah: c.apapIah === '' || c.apapIah == null ? null : Number(c.apapIah),
+    apap_leak: c.apapLeak === '' || c.apapLeak == null ? null : Number(c.apapLeak),
+    rbd_episode: !!c.rbdEpisode,
+    dizziness: !!c.dizziness,
+    water_ml: Number(c.waterMl) || 0,
+    weight_kg: c.weightKg === '' || c.weightKg == null ? null : Number(c.weightKg),
+    glucose_mgdl: c.glucose === '' || c.glucose == null ? null : Number(c.glucose),
+    bp_text: c.bp || null,
+    notes: c.notes || null
+  });
+}
+
+function setCheckinVal(field, val) {
+  const c = getTodayCheckin();
+  c[field] = val;
+  haptic('light');
+  renderCheckin();
+}
+
+function toggleCheckinBool(field) {
+  const c = getTodayCheckin();
+  c[field] = !c[field];
+  haptic('light');
+  renderCheckin();
+}
+
+function saveDailyCheckin() {
+  const k = getTodayKey();
+  const c = getTodayCheckin();
+  const w = parseFloat(document.getElementById('chkWeight').value);
+  const g = parseInt(document.getElementById('chkGlucose').value, 10);
+  const iah = parseFloat(document.getElementById('chkApapIah').value);
+  const leak = parseFloat(document.getElementById('chkApapLeak').value);
+  c.apapIah = isNaN(iah) ? '' : iah;
+  c.apapLeak = isNaN(leak) ? '' : leak;
+  c.weightKg = isNaN(w) ? '' : w;
+  c.glucose = isNaN(g) ? '' : g;
+  c.bp = (document.getElementById('chkBp').value || '').trim();
+  c.notes = (document.getElementById('chkNote').value || '').trim();
+
+  syncCheckinObj(k, c);
+  haptic('success');
+  saveState();
+  renderAll();
+  showToast('✓ Check-in clínico guardado y enviado al Dr. Melgarejo');
+}
+
+function cycleStudyStatus(studyId) {
+  const order = ['pendiente', 'agendado', 'realizado'];
+  const cur = (state.studies && state.studies[studyId]) || 'pendiente';
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  if (!state.studies) state.studies = {};
+  state.studies[studyId] = next;
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'studies', {
+    note_key: 'studies', payload: state.studies
+  });
+  haptic('light');
+  saveState();
+  renderEstudios();
+  renderMedico();
+}
+
+function renderStudiesHtml() {
+  const stLabels = { pendiente: '⏳ Pendiente', agendado: '📅 Agendado', realizado: '✓ Realizado' };
+  return PENDING_STUDIES.map(st => {
+    const status = (state.studies && state.studies[st.id]) || 'pendiente';
+    return `
+      <div class="study-row">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;font-size:0.88rem">${st.title}</div>
+          <div style="font-size:0.75rem;color:var(--text-3);margin-top:2px;line-height:1.35">${st.detail}</div>
+        </div>
+        <button class="study-status-btn st-${status}" onclick="cycleStudyStatus('${st.id}')">${stLabels[status]}</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderEstudios() {
+  const el = document.getElementById('patientStudiesList');
+  if (el) el.innerHTML = renderStudiesHtml();
+  const chk = document.getElementById('chkPatientAlarms');
+  if (chk) chk.checked = !!state.settings.alarmsEnabled;
+}
+
+// ============================================================
+// 6B. PHYSICIAN PIN ACCESS CONTROL
+// ============================================================
+
+function isDoctorUnlocked() {
+  return !!(doctorUnlockedSession || (state.settings && state.settings.doctorTrusted));
+}
+
+function updatePinDots(isError) {
+  const dots = document.querySelectorAll('#pinDots .pin-dot');
+  dots.forEach((d, idx) => {
+    d.classList.toggle('filled', idx < pinBuffer.length);
+    d.classList.toggle('error', !!isError);
+  });
+}
+
+function pinPress(digit) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += digit;
+  haptic('light');
+  updatePinDots(false);
+  if (pinBuffer.length === 4) {
+    const expected = (state.settings && state.settings.doctorPin) || '2349';
+    if (pinBuffer === expected) {
+      doctorUnlockedSession = true;
+      pinBuffer = '';
+      haptic('success');
+      renderMedico();
+      showToast('🩺 Panel Médico desbloqueado');
+    } else {
+      updatePinDots(true);
+      haptic('light');
+      showToast('PIN incorrecto');
+      setTimeout(() => { pinBuffer = ''; updatePinDots(false); }, 450);
+    }
+  }
+}
+
+function pinBack() {
+  pinBuffer = pinBuffer.slice(0, -1);
+  updatePinDots(false);
+}
+
+function pinClear() {
+  pinBuffer = '';
+  updatePinDots(false);
+}
+
+function lockDoctorMode() {
+  doctorUnlockedSession = false;
+  state.settings.doctorTrusted = false;
+  pinBuffer = '';
+  saveState();
+  renderMedico();
+  showToast('🔒 Panel Médico bloqueado');
+}
+
+function toggleDoctorTrusted(val) {
+  state.settings.doctorTrusted = !!val;
+  if (val) doctorUnlockedSession = true;
+  saveState();
+  showToast(val ? 'Panel Médico permanecerá abierto en este dispositivo' : 'Pedirá PIN al reingresar');
+}
+
+function openChangePinModal() {
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🔐 Cambiar PIN médico</h3>
+    <div style="font-size:0.84rem;color:var(--text-2);margin-bottom:10px">Ingresá un nuevo PIN numérico de 4 dígitos:</div>
+    <input type="number" id="newPinInput" inputmode="numeric" maxlength="4" placeholder="Ej: 4820" style="width:100%;font-size:1.3rem;font-weight:800;text-align:center;margin-bottom:14px" />
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1" onclick="saveNewPin()">Guardar PIN</button>
+    </div>
+  `);
+}
+
+function saveNewPin() {
+  const val = (document.getElementById('newPinInput').value || '').trim();
+  if (!/^\d{4}$/.test(val)) {
+    showToast('Debe tener exactamente 4 dígitos');
+    return;
+  }
+  state.settings.doctorPin = val;
+  saveState();
+  closeModal();
+  showToast('✓ PIN médico actualizado');
+}
+
+function dismissIosBanner() {
+  state.settings.iosBannerDismissed = true;
+  saveState();
+  const b = document.getElementById('iosInstallBanner');
+  if (b) b.classList.remove('show');
+}
+
+function checkIosInstallHint() {
+  const b = document.getElementById('iosInstallBanner');
+  if (!b || isNative() || state.settings.iosBannerDismissed) return;
+  const ua = navigator.userAgent || '';
+  const isIos = /iPhone|iPad|iPod/i.test(ua);
+  const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (isIos && !isStandalone) b.classList.add('show');
+}
+
+// ============================================================
+// 7. ANALYTICS & PHYSICIAN DASHBOARD
+// ============================================================
+
+function computeAdherenceStats(daysWindow) {
+  const meds = getActiveMeds();
+  const today = new Date();
+  let totalExpected = 0;
+  let totalTaken = 0;
+  const byBlock = {};
+  BLOCKS.forEach(b => byBlock[b.id] = { expected: 0, taken: 0 });
+
+  for (let i = 0; i < daysWindow; i++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+    const dk = formatDateKey(d);
+    const dayLogs = state.logs[dk];
+    // Only count days with any activity (or today) so new patient starts cleanly without false 0% history!
+    if (i > 0 && (!dayLogs || Object.keys(dayLogs).length === 0)) continue;
+    meds.forEach(m => {
+      totalExpected++;
+      byBlock[m.block].expected++;
+      if (dayLogs && dayLogs[m.id] && dayLogs[m.id].status === 'taken') {
+        totalTaken++;
+        byBlock[m.block].taken++;
+      }
+    });
+  }
+  const pct = totalExpected ? Math.round((totalTaken / totalExpected) * 100) : 0;
+  return { pct, totalTaken, totalExpected, byBlock };
+}
+
+function computeStreak() {
+  const meds = getActiveMeds();
+  const today = new Date();
+  let streak = 0;
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+    const dk = formatDateKey(d);
+    const dayLogs = state.logs[dk] || {};
+    const taken = meds.filter(m => dayLogs[m.id] && dayLogs[m.id].status === 'taken').length;
+    if (taken >= Math.ceil(meds.length * 0.8)) {
+      streak++;
+    } else if (i === 0) {
+      continue; // today in progress doesn't break yesterday's streak
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function saveClinicalLabs() {
+  state.labs = {
+    ldl: (document.getElementById('labLdl').value || '').trim(),
+    prolactin: (document.getElementById('labProlactin').value || '').trim(),
+    vitD: (document.getElementById('labVitD').value || '').trim(),
+    hba1c: (document.getElementById('labHba1c').value || '').trim(),
+    ferritin: (document.getElementById('labFerritin').value || '').trim(),
+    testo: (document.getElementById('labTesto').value || '').trim()
+  };
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'labs', {
+    note_key: 'labs', payload: state.labs
+  });
+  haptic('success');
+  saveState();
+  renderMedico();
+  showToast('✓ Laboratorios guardados y sincronizados');
+}
+
+function toggleProtocolFlag(flag, val) {
+  state.protocolFlags[flag] = !!val;
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'protocol_flags', {
+    note_key: 'protocol_flags', payload: state.protocolFlags
+  });
+  saveState();
+  syncNativeAlarms();
+  renderAll();
+  showToast('Protocolo actualizado y sincronizado');
+}
+
+function exportClinicalReport() {
+  const s7 = computeAdherenceStats(7);
+  const streak = computeStreak();
+  const today = getTodayKey();
+  const chk = state.checkins[today];
+  const lastInj = state.injections[0];
+  const lines = [
+    `🩺 *INFORME DE ADHERENCIA VIP — ChronoMed*`,
+    `👨‍⚕️ Dr. Felipe Melgarejo González · Medicina Interna · Reg. Prof. 23.499`,
+    `👤 Paciente: ${patientProfile.name}${patientProfile.age ? " (" + patientProfile.age + (patientProfile.ci ? " · C.I. " + patientProfile.ci : "") + ")" : ""}`,
+    `📅 Fecha: ${formatHumanDate(today)}`,
+    `📊 Adherencia 7 días: *${s7.pct}%* (${s7.totalTaken}/${s7.totalExpected} tomas) · Racha: ${streak} días`,
+    ``,
+    `*Desglose por franja (7d):*`,
+    ...BLOCKS.filter(b => s7.byBlock[b.id].expected > 0).map(b => {
+      const p = Math.round((s7.byBlock[b.id].taken / s7.byBlock[b.id].expected) * 100);
+      return `• ${b.title}: ${p}%`;
+    }),
+    ``
+  ];
+  if (chk) {
+    lines.push(`*Telemetría clínica de hoy:*`);
+    lines.push(`• APAP: ${chk.apapUsed !== false ? 'Usado ✓' : 'No usado ⚠️'}${chk.apapIah !== '' && chk.apapIah != null ? ` · IAH ${chk.apapIah}/h (meta <5)` : ''}${chk.apapLeak !== '' && chk.apapLeak != null ? ` · Fuga ${chk.apapLeak} L/m (meta <24)` : ''}`);
+    if (chk.rbdEpisode) lines.push(`• 🌙 Episodio REM/RBD: pesadillas o movimientos bruscos registrados`);
+    lines.push(`• SPI nocturno: ${chk.spiScore}/10 ${chk.spiAfterMelatonin ? '(⚠️ empeoró tras Melatonina 10 mg)' : ''}`);
+    lines.push(`• Tolerancia GI almuerzo: ${chk.giTolerance}${chk.dizziness ? ' · ⚠️ Mareos/hipotensión' : ''}`);
+    lines.push(`• Hidratación: ${((Number(chk.waterMl)||0)/1000).toFixed(2)} / 2.5 L · Alcohol: ${chk.noAlcohol ? '0% ✓' : '⚠️ SÍ'} · Ejercicio: ${chk.exerciseDone ? 'Sí ✓' : 'No'}`);
+    lines.push(`• Sueño: ${chk.sleepScore}/5 · Energía: ${chk.energyScore}/5`);
+    if (chk.weightKg) lines.push(`• Peso: ${chk.weightKg} kg`);
+    if (chk.glucose) lines.push(`• Glucemia: ${chk.glucose} mg/dL`);
+    if (chk.bp) lines.push(`• PA: ${chk.bp} mmHg`);
+    if (chk.notes) lines.push(`• Nota paciente: ${chk.notes}`);
+    lines.push(``);
+  }
+  const doneStudies = PENDING_STUDIES.filter(st => (state.studies && state.studies[st.id]) === 'realizado').length;
+  lines.push(`*📋 Estudios pendientes:* ${doneStudies}/${PENDING_STUDIES.length} realizados`);
+  if (lastInj) {
+    lines.push(`*💉 Última Tirzepatida 10 mg SC:* ${formatHumanDate(lastInj.day_key)} (${lastInj.site})${lastInj.weight_kg ? ' · ' + lastInj.weight_kg + ' kg' : ''}`);
+  }
+  const text = lines.join('\n');
+  if (isNative()) {
+    try { window.AndroidBridge.shareText('Informe Adherencia VIP - ' + patientProfile.name, text); return; } catch (e) {}
+  }
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('Informe copiado al portapapeles'));
+}
+
+// ============================================================
+// 8. RENDERERS
+// ============================================================
+
+function renderCrono() {
+  const today = getTodayKey();
+  const meds = getActiveMeds();
+  const logs = state.logs[today] || {};
+  const takenCount = meds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
+  const pct = meds.length ? Math.round((takenCount / meds.length) * 100) : 0;
+  const streak = computeStreak();
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+
+  document.getElementById('headerDateLabel').textContent = `${formatHumanDate(today)} · Cronoterapia`;
+  renderWaterBar();
+
+  // Hero Ring
+  const circ = 2 * Math.PI * 34;
+  const offset = circ - (pct / 100) * circ;
+  const nextBlock = BLOCKS.find(b => {
+    const bMeds = meds.filter(m => m.block === b.id);
+    return bMeds.some(m => !logs[m.id]);
+  });
+
+  document.getElementById('heroContainer').innerHTML = `
+    <div class="hero-adherence">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 82 82">
+          <circle cx="41" cy="41" r="34" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7"></circle>
+          <circle cx="41" cy="41" r="34" fill="none" stroke="#2EC498" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+        </svg>
+        <div class="ring-val">${pct}%<span class="ring-sub">${takenCount}/${meds.length}</span></div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-greeting">Adherencia de Hoy</div>
+        <div class="hero-headline">${nextBlock ? `Próximo: ${nextBlock.icon} ${nextBlock.title.split('·')[0]}` : '¡Protocolo diario completo!'}</div>
+        <div class="hero-chips">
+          <span class="hero-chip gold">🔥 Racha: ${streak} ${streak===1?'día':'días'}</span>
+          <span class="hero-chip">${nextBlock ? '🕒 ' + nextBlock.window : '✓ 100% cumplido'}</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Render Blocks
+  document.getElementById('blocksContainer').innerHTML = BLOCKS.map(b => {
+    const bMeds = meds.filter(m => m.block === b.id);
+    const done = bMeds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
+    const isComplete = bMeds.length > 0 && done === bMeds.length;
+    const isCurrent = nowMin >= b.startMin && nowMin <= b.endMin && !isComplete;
+    const remaining = bMeds.length - done;
+
+    return `
+      <div class="block-card ${isCurrent ? 'is-current' : ''} ${isComplete ? 'is-complete' : ''}">
+        <div class="block-head">
+          <div>
+            <div class="block-title-row">
+              <span style="font-size:1.2rem">${b.icon}</span>
+              <span class="block-title">${b.title}</span>
+            </div>
+            <div class="block-time">🕒 ${b.window}</div>
+          </div>
+          ${bMeds.length > 0
+            ? `<span class="block-progress-pill ${isComplete ? 'done' : ''}">${isComplete ? '✓ Listo' : `${done}/${bMeds.length}`}</span>`
+            : `<span class="block-progress-pill">Hábito</span>`
+          }
+        </div>
+        <div class="block-guidance">
+          <span>✦</span>
+          <div>${b.guidance}</div>
+        </div>
+        <div class="block-body">
+          ${bMeds.map(m => {
+            const rec = logs[m.id];
+            const st = rec ? rec.status : 'pending';
+            return `
+              <div class="med-row">
+                <div class="med-info">
+                  <div class="med-name">${m.name}</div>
+                  <div class="med-dose">${m.dose}</div>
+                  <div>
+                    <span class="med-tag ${m.type === 'rx' ? 'rx' : ''}">${m.type === 'rx' ? 'Fármaco base' : 'Suplementación'}</span>
+                    ${m.warn ? `<span class="med-tag warn">⚠️ ${m.warn}</span>` : ''}
+                  </div>
+                </div>
+                <div class="med-check-col">
+                  <button class="check-circle ${st === 'taken' ? 'taken' : (st === 'skipped' ? 'skipped' : '')}" onclick="toggleMed('${m.id}')">
+                    ${st === 'taken' ? '✓' : (st === 'skipped' ? '⊘' : '')}
+                  </button>
+                  ${st === 'taken'
+                    ? `<span class="med-stamp">${rec.timeStr}</span>`
+                    : st === 'skipped'
+                      ? `<span class="med-stamp skipped">Omitida</span>`
+                      : `<button class="mini-skip-link" onclick="openSkipModal('${m.id}')">Omitir</button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('')}
+
+          <div class="block-actions">
+            ${remaining > 1 ? `
+              <button class="btn-block-complete" onclick="completeBlock('${b.id}')">
+                ✓ Completar todo el bloque (${remaining})
+              </button>
+            ` : ''}
+            <button class="science-toggle" onclick="const el=document.getElementById('sci-${b.id}'); el.classList.toggle('open')">
+              <span>🧬 Fundamento clínico de esta franja</span>
+              <span>▾</span>
+            </button>
+            <div class="science-box" id="sci-${b.id}">${b.science}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSemanal() {
+  const daysNames = ['','Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const wd = state.settings.weeklyDay || 1;
+  document.getElementById('weeklyDaySelect').value = String(wd);
+
+  const todayDow = new Date().getDay() + 1;
+  const daysUntil = (wd - todayDow + 7) % 7;
+  const last = state.injections[0];
+  const recSite = getRecommendedSite();
+  if (!selectedSite) selectedSite = recSite;
+
+  document.getElementById('tirzepatideHero').innerHTML = `
+    <div class="hero-adherence" style="display:block">
+      <div class="hero-greeting">Inyectable Semanal Subcutáneo</div>
+      <div style="font-size:1.25rem;font-weight:900;margin:4px 0">Tirzepatida 10 mg SC</div>
+      <div style="font-size:0.86rem;opacity:0.9;margin-bottom:10px">
+        ${daysUntil === 0 ? '⏰ <strong>Toca aplicación HOY (' + daysNames[wd] + ')</strong>' : `Próxima aplicación fija: <strong>${daysNames[wd]}</strong> (en ${daysUntil} ${daysUntil===1?'día':'días'})`}
+      </div>
+      <div class="hero-chips">
+        <span class="hero-chip gold">📍 Sitio sugerido: ${recSite}</span>
+        ${last ? `<span class="hero-chip">Última: ${formatHumanDate(last.day_key)}</span>` : ''}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('siteGrid').innerHTML = SITES.map(s => `
+    <button type="button" class="site-btn ${selectedSite===s?'active':''} ${recSite===s?'recommended':''}" onclick="selectedSite='${s}'; renderSemanal()">
+      ${s}
+    </button>
+  `).join('');
+
+  const histEl = document.getElementById('injHistoryList');
+  if (!state.injections.length) {
+    histEl.innerHTML = `<div style="font-size:0.84rem;color:var(--text-3);text-align:center;padding:10px">Aún no hay aplicaciones semanales registradas.</div>`;
+  } else {
+    histEl.innerHTML = state.injections.map(i => `
+      <div class="med-row">
+        <div>
+          <div style="font-weight:800">${formatHumanDate(i.day_key)} · ${i.time_str}</div>
+          <div style="font-size:0.8rem;color:var(--text-2)">📍 ${i.site}${i.weight_kg ? ` · ⚖️ ${i.weight_kg} kg` : ''}</div>
+          ${i.note ? `<div style="font-size:0.78rem;color:var(--text-3)">${i.note}</div>` : ''}
+        </div>
+        <span class="block-progress-pill done">10 mg ✓</span>
+      </div>
+    `).join('');
+  }
+}
+
+function renderCheckin() {
+  const c = getTodayCheckin();
+
+  document.getElementById('pillApapUsed').classList.toggle('on', c.apapUsed !== false);
+  document.getElementById('lblApapUsed').textContent = c.apapUsed !== false ? 'SÍ ✓' : 'NO ⚠️';
+  document.getElementById('chkApapIah').value = c.apapIah ?? '';
+  document.getElementById('chkApapLeak').value = c.apapLeak ?? '';
+
+  const pRbd = document.getElementById('pillRbd');
+  pRbd.style.borderColor = c.rbdEpisode ? 'var(--warn-border)' : 'var(--border)';
+  pRbd.style.background = c.rbdEpisode ? 'var(--warn-bg)' : 'var(--surface-2)';
+  document.getElementById('lblRbd').textContent = c.rbdEpisode ? 'SÍ ⚠️' : 'NO';
+
+  const pDiz = document.getElementById('pillDizziness');
+  pDiz.style.borderColor = c.dizziness ? 'var(--danger-border)' : 'var(--border)';
+  pDiz.style.background = c.dizziness ? 'var(--danger-bg)' : 'var(--surface-2)';
+  document.getElementById('lblDizziness').textContent = c.dizziness ? 'SÍ ⚠️' : 'NO';
+
+  document.getElementById('spiScaleRow').innerHTML = Array.from({length:11}, (_,n) => {
+    const cls = c.spiScore === n ? (n >= 5 ? 'active-danger' : (n >= 2 ? 'active-warn' : 'active-ok')) : '';
+    return `<button type="button" class="scale-chip ${cls}" onclick="setCheckinVal('spiScore', ${n})">${n}</button>`;
+  }).join('');
+
+  const pMel = document.getElementById('pillSpiMelatonin');
+  pMel.classList.toggle('on', false);
+  pMel.style.borderColor = c.spiAfterMelatonin ? 'var(--danger)' : 'var(--border)';
+  pMel.style.background = c.spiAfterMelatonin ? 'var(--danger-bg)' : 'var(--surface-2)';
+  document.getElementById('lblSpiMelatonin').textContent = c.spiAfterMelatonin ? 'SÍ ⚠️' : 'NO';
+
+  const giOpts = [
+    { id:'ninguno', label:'Sin molestias' },
+    { id:'leve', label:'Leve' },
+    { id:'moderado', label:'Moderado' },
+    { id:'severo', label:'Severo' }
+  ];
+  document.getElementById('giScaleRow').innerHTML = giOpts.map(o => {
+    const cls = c.giTolerance === o.id ? (o.id==='ninguno'?'active-ok':(o.id==='severo'?'active-danger':'active-warn')) : '';
+    return `<button type="button" class="scale-chip ${cls}" onclick="setCheckinVal('giTolerance','${o.id}')">${o.label}</button>`;
+  }).join('');
+
+  document.getElementById('sleepScaleRow').innerHTML = [1,2,3,4,5].map(n =>
+    `<button type="button" class="scale-chip ${c.sleepScore===n?'active':''}" onclick="setCheckinVal('sleepScore',${n})">${n} ★</button>`
+  ).join('');
+  document.getElementById('energyScaleRow').innerHTML = [1,2,3,4,5].map(n =>
+    `<button type="button" class="scale-chip ${c.energyScore===n?'active':''}" onclick="setCheckinVal('energyScore',${n})">${n} ⚡</button>`
+  ).join('');
+
+  document.getElementById('pillNoAlcohol').classList.toggle('on', !!c.noAlcohol);
+  document.getElementById('lblNoAlcohol').textContent = c.noAlcohol ? 'SÍ (0%) ✓' : 'Consumió ⚠️';
+  document.getElementById('pillExercise').classList.toggle('on', !!c.exerciseDone);
+  document.getElementById('lblExercise').textContent = c.exerciseDone ? 'Hecho ✓' : 'Pendiente';
+  document.getElementById('pillLightDinner').classList.toggle('on', !!c.lightDinner);
+  document.getElementById('lblLightDinner').textContent = c.lightDinner ? 'Cumplida ✓' : 'Pendiente';
+
+  document.getElementById('chkWeight').value = c.weightKg ?? '';
+  document.getElementById('chkGlucose').value = c.glucose ?? '';
+  document.getElementById('chkBp').value = c.bp || '';
+  document.getElementById('chkNote').value = c.notes || '';
+}
+
+function renderMedico() {
+  const unlocked = isDoctorUnlocked();
+  const lockEl = document.getElementById('medicoLockView');
+  const openEl = document.getElementById('medicoUnlockedView');
+  if (lockEl) lockEl.style.display = unlocked ? 'none' : 'block';
+  if (openEl) openEl.style.display = unlocked ? 'block' : 'none';
+  if (!unlocked) { updatePinDots(false); return; }
+
+  const s7 = computeAdherenceStats(7);
+  const s30 = computeAdherenceStats(30);
+  const streak = computeStreak();
+
+  document.getElementById('kpi7d').textContent = `${s7.pct}%`;
+  document.getElementById('kpi30d').textContent = `${s30.pct}%`;
+  document.getElementById('kpiStreak').textContent = `${streak}d`;
+
+  // Clinical Radar (Automated Decision Support)
+  const alerts = [];
+  const recentChks = Object.entries(state.checkins || {}).sort((a,b) => b[0].localeCompare(a[0])).slice(0, 7);
+  const spiMelCount = recentChks.filter(([,c]) => c.spiAfterMelatonin || (c.spiScore >= 5)).length;
+  const giBadCount = recentChks.filter(([,c]) => c.giTolerance === 'moderado' || c.giTolerance === 'severo').length;
+  const alcBreach = recentChks.filter(([,c]) => c.noAlcohol === false).length;
+  const dizCount = recentChks.filter(([,c]) => c.dizziness).length;
+  const rbdCount = recentChks.filter(([,c]) => c.rbdEpisode).length;
+  const apapHighIah = recentChks.filter(([,c]) => c.apapIah !== '' && c.apapIah != null && Number(c.apapIah) >= 5).length;
+  const apapHighLeak = recentChks.filter(([,c]) => c.apapLeak !== '' && c.apapLeak != null && Number(c.apapLeak) >= 24).length;
+
+  if (dizCount > 0) {
+    alerts.push(`<div class="alert-banner danger">💫 <strong>Mareos / Hipotensión (${dizCount}d):</strong> antecedente previo con Tirzepatida 12.5 mg. Verificar hidratación (2,5 L/día), PA ortostática y dosis actual de Tirzepatida 10 mg.</div>`);
+  }
+  if (spiMelCount > 0) {
+    alerts.push(`<div class="alert-banner danger">🦵 <strong>SPI / Melatonina (${spiMelCount} noche/s):</strong> SPI ≥ 5 o empeoramiento tras Melatonina 10 mg. Evaluar descenso a 3–5 mg y controlar ferritina.</div>`);
+  }
+  if (apapHighIah > 0 || apapHighLeak > 0) {
+    alerts.push(`<div class="alert-banner warn">😷 <strong>APAP fuera de meta:</strong> ${apapHighIah ? `${apapHighIah} noche(s) con IAH ≥ 5/h` : ''}${apapHighIah && apapHighLeak ? ' · ' : ''}${apapHighLeak ? `${apapHighLeak} noche(s) con fuga ≥ 24 L/min` : ''}. Revisar ajuste de mascarilla facial.</div>`);
+  }
+  if (rbdCount > 0) {
+    alerts.push(`<div class="alert-banner warn">🌙 <strong>Sospecha RBD (${rbdCount} noche/s):</strong> pesadillas o movimientos bruscos registrados. Priorizar Polisomnografía con EMG submentoniano/tibial.</div>`);
+  }
+  if (giBadCount > 0) {
+    alerts.push(`<div class="alert-banner warn">🍽️ <strong>Tolerancia GI (${giBadCount}d):</strong> reflujo/pesadez moderada-severa. Reforzar toma a mitad del almuerzo.</div>`);
+  }
+  if (alcBreach > 0) {
+    alerts.push(`<div class="alert-banner warn">🍷 <strong>Alcohol registrado (${alcBreach}d):</strong> gatillo confirmado de SPI — reforzar abstinencia total.</div>`);
+  }
+  if (alerts.length === 0) {
+    alerts.push(`<div class="alert-banner ok">✓ Sin banderas rojas clínicas en los últimos 7 días. Buena tolerancia al protocolo y metas bajo control.</div>`);
+  }
+  document.getElementById('clinicalRadarBox').innerHTML = alerts.join('');
+
+  // Pending Studies Checklist
+  document.getElementById('pendingStudiesList').innerHTML = renderStudiesHtml();
+
+  // Block breakdown
+  document.getElementById('blockBreakdownBox').innerHTML = BLOCKS.filter(b => s7.byBlock[b.id].expected > 0).map(b => {
+    const bb = s7.byBlock[b.id];
+    const p = Math.round((bb.taken / bb.expected) * 100);
+    return `
+      <div class="bar-row">
+        <div class="bar-top"><span>${b.icon} ${b.title}</span><span>${p}% (${bb.taken}/${bb.expected})</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  // Labs + exact Dr. Melgarejo therapeutic target rules
+  document.getElementById('labLdl').value = state.labs.ldl || '';
+  document.getElementById('labProlactin').value = state.labs.prolactin || '';
+  document.getElementById('labVitD').value = state.labs.vitD || '';
+  document.getElementById('labHba1c').value = state.labs.hba1c || '';
+  document.getElementById('labFerritin').value = state.labs.ferritin || '';
+  document.getElementById('labTesto').value = state.labs.testo || '';
+
+  const labHints = [];
+  const ldl = parseFloat(state.labs.ldl);
+  if (!isNaN(ldl)) {
+    if (ldl >= 55) labHints.push(`<div class="alert-banner danger">🫀 <strong>LDL ${ldl} mg/dL (Meta &lt; 55 · muy alto riesgo CV):</strong> activar <strong>Ezetimibe 10 mg</strong> asociado a Atorvastatina 40 mg.</div>`);
+    else labHints.push(`<div class="alert-banner ok">✓ LDL ${ldl} mg/dL en meta estricta (&lt; 55 mg/dL).</div>`);
+  }
+  const prl = parseFloat(state.labs.prolactin);
+  if (!isNaN(prl)) {
+    if (prl >= 20) labHints.push(`<div class="alert-banner warn">🧠 <strong>Prolactina ${prl} ng/dL (Meta &lt; 20):</strong> reevaluar reinicio/ajuste de Cabergolina 0.5 mg junto a RMN de silla turca 3T y SPI.</div>`);
+    else labHints.push(`<div class="alert-banner ok">✓ Prolactina ${prl} ng/dL en meta (&lt; 20).</div>`);
+  }
+  const vd = parseFloat(state.labs.vitD);
+  if (!isNaN(vd) && vd <= 30) {
+    labHints.push(`<div class="alert-banner warn">☀️ <strong>25-OH Vitamina D ${vd} ng/mL (Meta &gt; 30):</strong> sostener Vit D3 5.000 UI a mitad del almuerzo.</div>`);
+  }
+  const fer = parseFloat(state.labs.ferritin);
+  if (!isNaN(fer) && fer < 75) {
+    labHints.push(`<div class="alert-banner warn">🧪 <strong>Ferritina ${fer} ng/mL (&lt; 75–100 · SPI):</strong> considerar hierro en ayunas días alternos, <strong>SEPARADO de la Cúrcuma del almuerzo</strong> (quelación intestinal).</div>`);
+  }
+  const a1c = parseFloat(state.labs.hba1c);
+  if (!isNaN(a1c)) {
+    if (a1c < 5.7) labHints.push(`<div class="alert-banner ok">✓ HbA1c ${a1c}% en meta (&lt; 5.7%).</div>`);
+    else labHints.push(`<div class="alert-banner warn">🩸 HbA1c ${a1c}% (Meta &lt; 5.7%): revisar adherencia a Metformina LP y Tirzepatida.</div>`);
+  }
+  document.getElementById('labInsightsBox').innerHTML = labHints.join('');
+
+  document.getElementById('chkMagAfternoon').checked = !!state.protocolFlags.magAfternoon;
+  document.getElementById('chkEzetimibe').checked = !!state.protocolFlags.ezetimibe;
+  document.getElementById('chkLowMelatonin').checked = !!state.protocolFlags.lowMelatonin;
+  document.getElementById('chkAlarms').checked = !!state.settings.alarmsEnabled;
+  const dt = document.getElementById('chkDoctorTrusted');
+  if (dt) dt.checked = !!state.settings.doctorTrusted;
+}
+
+// ============================================================
+// 9. ALARMS, THEME, NAVIGATION
+// ============================================================
+
+function syncNativeAlarms() {
+  if (!isNative()) return;
+  const arr = BLOCKS.map(b => ({
+    hour: b.alarmHour, minute: b.alarmMin, weekday: -1,
+    title: `${b.icon} ChronoMed VIP · ${b.title.split('·')[0].trim()}`,
+    body: `Franja ${b.window} — tocá para registrar tu bloque de cronoterapia.`
+  }));
+  arr.push({
+    hour: 9, minute: 30, weekday: state.settings.weeklyDay || 1,
+    title: '💉 Tirzepatida 10 mg SC (Semanal)',
+    body: `Hoy corresponde tu aplicación semanal. Sitio sugerido: ${getRecommendedSite()}.`
+  });
+  try { window.AndroidBridge.syncAlarms(JSON.stringify(arr), !!state.settings.alarmsEnabled); } catch (e) {}
+}
+
+function toggleAlarms(val) {
+  state.settings.alarmsEnabled = !!val;
+  saveState();
+  syncNativeAlarms();
+  showToast(val ? 'Recordatorios activados' : 'Recordatorios desactivados');
+}
+
+function testNotification() {
+  haptic('success');
+  if (isNative()) { try { window.AndroidBridge.testNotification(); showToast('Notificación de prueba enviada'); return; } catch (e) {} }
+  showToast('🔔 Recordatorio de prueba');
+}
+
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', !!state.settings.darkMode);
+  document.documentElement.classList.toggle('large-text', !!state.settings.largeText);
+  document.getElementById('btnDark').classList.toggle('active', !!state.settings.darkMode);
+  document.getElementById('btnFont').classList.toggle('active', !!state.settings.largeText);
+  if (isNative()) {
+    try {
+      window.AndroidBridge.setThemeColors('#0D151C', state.settings.darkMode ? '#111A22' : '#FFFFFF', !state.settings.darkMode);
+    } catch (e) {}
+  }
+}
+
+function toggleDarkMode() { state.settings.darkMode = !state.settings.darkMode; saveState(); applyTheme(); }
+function toggleLargeText() { state.settings.largeText = !state.settings.largeText; saveState(); applyTheme(); showToast(state.settings.largeText ? 'Texto grande activado' : 'Texto normal'); }
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.bottom-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'crono') renderCrono();
+  else if (tab === 'semanal') renderSemanal();
+  else if (tab === 'checkin') renderCheckin();
+  else if (tab === 'estudios') renderEstudios();
+  else if (tab === 'medico') renderMedico();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function openModal(html) {
+  document.getElementById('modalSheet').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+function renderAll() {
+  applyTheme();
+  renderCrono();
+  if (currentTab === 'semanal') renderSemanal();
+  if (currentTab === 'checkin') renderCheckin();
+  if (currentTab === 'estudios') renderEstudios();
+  if (currentTab === 'medico') renderMedico();
+}
+
+window.onAppResume = function() { renderAll(); syncNativeAlarms(); runSync(false); };
+window.onAndroidBack = function() {
+  if (document.getElementById('modalBackdrop').classList.contains('open')) { closeModal(); return true; }
+  if (currentTab !== 'crono') { switchTab('crono'); return true; }
+  return false;
+};
+
+// Boot
+try { const cp = localStorage.getItem('vip_patient_profile'); if (cp) patientProfile = { ...patientProfile, ...JSON.parse(cp) }; } catch (e) {}
+applyPatientProfile();
+if (!PATIENT_KEY) {
+  document.getElementById('vipAccessGate').style.display = 'flex';
+}
+renderAll();
+syncNativeAlarms();
+checkIosInstallHint();
+runSync(false);
+setInterval(() => runSync(false), 5000);
+
+// Register PWA Service Worker when served over HTTPS (iPhone / Web)
+if (!isNative() && 'serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
