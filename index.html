@@ -2564,7 +2564,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.6.0';
+const APP_VERSION  = '5.6.1';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -2669,6 +2669,7 @@ let currentOpenDocTitle = 'Documento_ChronoMed_VIP';
 let currentOpenDocSpec = null;
 let dismissedStudyBannerIds = new Set();
 let pillboxCheckedIds = new Set();
+let activePhotoTarget = 'adverse';
 let notifiedAlertIds = new Set();
 
 const ADVERSE_CATS = [
@@ -4094,9 +4095,10 @@ function renderPatientOrders() {
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
             ${isPending ? `
-              <button class="btn-block-complete" style="min-height:38px;padding:0 13px;width:auto;font-size:0.78rem" onclick="confirmPatientMarkStudyDone('${o.order_id}')">✓ Ya me lo hice</button>
-            ` : ''}
-            <button class="btn-secondary" style="padding:7px 11px;font-size:0.77rem;font-weight:800" onclick="openStudyUploadModal('${o.order_id}')">📎 Subir resultado (Foto/PDF)</button>
+              <button class="btn-block-complete" style="min-height:38px;padding:0 13px;width:auto;font-size:0.78rem" onclick="openStudyUploadModal('${o.order_id}', true)">📎 Ya me lo hice y quiero subir resultados</button>
+            ` : `
+              <button class="btn-secondary" style="padding:7px 11px;font-size:0.77rem;font-weight:800" onclick="openStudyUploadModal('${o.order_id}', false)">📎 Subir otro resultado (Foto/PDF)</button>
+            `}
           </div>
           ${uploadsHtml}
         </div>
@@ -4173,8 +4175,7 @@ function renderStudyRemindersBanner() {
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <button class="btn-ver-pedido-hot" onclick="openOfficialOrder('${o.order_id}', false)">📄 VER PEDIDO</button>
-        <button class="btn-block-complete" style="min-height:38px;padding:0 13px;width:auto;font-size:0.8rem" onclick="confirmPatientMarkStudyDone('${o.order_id}')">✓ Ya me lo hice</button>
-        <button class="btn-secondary" style="background:rgba(255,255,255,0.14);color:#FFFBEB;border-color:rgba(255,255,255,0.28);padding:7px 11px;font-size:0.78rem" onclick="openStudyUploadModal('${o.order_id}', true)">📎 Subir resultado</button>
+        <button class="btn-block-complete" style="min-height:38px;padding:0 13px;width:auto;font-size:0.79rem" onclick="openStudyUploadModal('${o.order_id}', true)">📎 Ya me lo hice y quiero subir resultados</button>
       </div>
     </div>
   `).join('');
@@ -4415,10 +4416,16 @@ function openStudyUploadModal(orderId, requireForDone) {
 function triggerStudyCamera() {
   if (isNative() && typeof window.AndroidBridge.openStudyCamera === 'function') {
     window.AndroidBridge.openStudyCamera();
-  } else {
-    const el = document.getElementById('webStudyCamInput');
-    if (el) el.click();
+    return;
   }
+  // Automatic OTA compatibility with older Android APKs (routes through existing openPhotoCamera!)
+  if (isNative() && typeof window.AndroidBridge.openPhotoCamera === 'function') {
+    activePhotoTarget = 'study';
+    window.AndroidBridge.openPhotoCamera();
+    return;
+  }
+  const el = document.getElementById('webStudyCamInput');
+  if (el) el.click();
 }
 
 function triggerStudyFilePicker() {
@@ -4431,12 +4438,20 @@ function triggerStudyFilePicker() {
       authSession.access_token,
       SUPABASE_KEY
     );
-  } else if (isNative() && typeof window.AndroidBridge.pickStudyFile === 'function') {
-    window.AndroidBridge.pickStudyFile();
-  } else {
-    const el = document.getElementById('webStudyFileInput');
-    if (el) el.click();
+    return;
   }
+  if (isNative() && typeof window.AndroidBridge.pickStudyFile === 'function') {
+    window.AndroidBridge.pickStudyFile();
+    return;
+  }
+  // Automatic OTA compatibility with older Android APKs (routes through existing pickPhotoGallery!)
+  if (isNative() && typeof window.AndroidBridge.pickPhotoGallery === 'function') {
+    activePhotoTarget = 'study';
+    window.AndroidBridge.pickPhotoGallery();
+    return;
+  }
+  const el = document.getElementById('webStudyFileInput');
+  if (el) el.click();
 }
 
 function handleWebStudyFile(input) {
@@ -6394,6 +6409,7 @@ function pickAdvSev(sev) {
 }
 
 function triggerAdvCamera() {
+  activePhotoTarget = 'adverse';
   if (isNative() && typeof window.AndroidBridge.openPhotoCamera === 'function') {
     window.AndroidBridge.openPhotoCamera();
   } else {
@@ -6402,6 +6418,7 @@ function triggerAdvCamera() {
 }
 
 function triggerAdvGallery() {
+  activePhotoTarget = 'adverse';
   if (isNative() && typeof window.AndroidBridge.pickPhotoGallery === 'function') {
     window.AndroidBridge.pickPhotoGallery();
   } else {
@@ -6434,6 +6451,11 @@ function handleWebAdverseFile(input) {
 }
 
 window.onNativeAdversePhoto = function(dataUrl) {
+  if (activePhotoTarget === 'study') {
+    activePhotoTarget = 'adverse';
+    window.onNativeStudyFile(`Estudio_${Date.now()}.jpg`, 'image/jpeg', dataUrl);
+    return;
+  }
   pendingAdvPhoto = dataUrl;
   renderAdvPhotoPreview();
 };
