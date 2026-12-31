@@ -1047,6 +1047,59 @@
   .evol-item.shared {
     border-color: var(--emerald-border);
   }
+  .tower-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 11px;
+    border-radius: 13px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .tower-row:active { transform: scale(0.99); }
+  .tower-row.urgent { border-color: var(--danger); background: var(--danger-bg); }
+  .tower-row.warn { border-color: var(--warn); background: var(--warn-bg); }
+  .tower-row.selected { box-shadow: 0 0 0 2px var(--gold); }
+  .tower-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tower-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+  .tower-pill.danger { background: rgba(190,18,60,0.14); color: var(--danger); border-color: var(--danger-border); }
+  .tower-pill.warn { background: rgba(217,119,6,0.14); color: #B45309; border-color: var(--warn); }
+  .tower-pill.ok { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-border); }
+  .triage-card {
+    margin-top: 10px;
+    border-radius: 14px;
+    padding: 11px 13px;
+    background: linear-gradient(135deg, #0E2334, #17344A);
+    color: #F8FAFC;
+    border: 1.5px solid var(--gold);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .protein-card {
+    background: var(--surface);
+    border: 1.5px solid var(--emerald-border);
+    border-radius: 18px;
+    padding: 13px 15px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+  }
   .tut-progress-track {
     width: 100%;
     height: 6px;
@@ -1640,6 +1693,25 @@
         </div>
       </div>
 
+      <!-- OPTIONAL DAILY PROTEIN GOAL (LEAN-MASS PRESERVATION ON GLP-1) -->
+      <div class="protein-card" id="proteinCard" style="display:none">
+        <div class="water-top">
+          <div>
+            <div style="font-weight:800;font-size:0.92rem">🥩 Proteína diaria · <span id="proteinGoalLabel">Meta 120 g</span></div>
+            <div style="font-size:0.74rem;color:var(--text-3)">Clave para proteger masa muscular durante tu tratamiento</div>
+          </div>
+          <div style="font-weight:900;font-size:1.05rem;color:var(--emerald)" id="proteinValLabel">0 / 120 g</div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="proteinBarFill" style="width:0%;background:linear-gradient(90deg,#148665,#34D399)"></div>
+        </div>
+        <div class="water-btns">
+          <button class="water-btn" style="background:var(--emerald-bg);border-color:var(--emerald-border);color:var(--emerald)" onclick="addProtein(20)">+ 20 g (snack/huevos)</button>
+          <button class="water-btn" style="background:var(--emerald-bg);border-color:var(--emerald-border);color:var(--emerald)" onclick="addProtein(35)">+ 35 g (plato proteico)</button>
+          <button class="water-btn" style="flex:0.45;background:var(--surface-2);border-color:var(--border);color:var(--text-3)" onclick="addProtein(-20)">−20</button>
+        </div>
+      </div>
+
       <div id="blocksContainer"></div>
 
       <!-- SUSPENSIONES Y SEGURIDAD -->
@@ -1652,6 +1724,7 @@
     <!-- TAB 2: SEMANAL (TIRZEPATIDA SC) -->
     <section id="tab-semanal" class="tab-panel">
       <div id="tirzepatideHero"></div>
+      <div id="weeklyGapWarningBox"></div>
 
       <div class="card" id="weeklyRegisterCard">
         <h3 class="card-title">📍 Registrar aplicación semanal</h3>
@@ -1749,6 +1822,7 @@
           <span>💫 ¿Mareos o baja de presión hoy (al pararse)?</span>
           <strong id="lblDizziness">NO</strong>
         </div>
+        <div id="giTriageBox"></div>
       </div>
 
       <div class="card">
@@ -1925,6 +1999,18 @@
         </div>
       </div>
 
+      <!-- MULTI-PATIENT CONTROL TOWER (SORTED BY CLINICAL URGENCY) -->
+      <div class="card" id="doctorControlTowerCard" style="border-color:var(--gold)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <h3 class="card-title" style="margin:0">🏥 Torre de Control VIP · Prioridades</h3>
+          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="loadControlTower(true)">↻ Actualizar</button>
+        </div>
+        <div style="font-size:0.76rem;color:var(--text-3);margin-bottom:8px">
+          Vista rápida de todos tus pacientes ordenados por urgencia clínica (tocá cualquier fila para abrir su ficha):
+        </div>
+        <div id="doctorControlTowerList"></div>
+      </div>
+
       <!-- LIVE DOCTOR ADJUSTMENT / INSTANT PATIENT NOTIFICATION -->
       <div class="card" style="border-color:var(--gold-border)">
         <h3 class="card-title">📢 Enviar ajuste o aviso en vivo al paciente</h3>
@@ -2026,9 +2112,10 @@
           Personalizá fármacos, suplementos, inyectable semanal y estudios de <strong>este paciente</strong>. Se sincroniza al instante y avisa al paciente.
         </div>
         <div id="protocolEditorList"></div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button class="btn-secondary" style="flex:1;font-size:0.78rem" onclick="openWeeklyConfigModal()">💉 Configurar semanal</button>
-          <button class="btn-secondary" style="flex:1;font-size:0.78rem" onclick="openAddStudyModal()">📋 + Agregar estudio</button>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+          <button class="btn-secondary" style="flex:1;font-size:0.76rem" onclick="openWeeklyConfigModal()">💉 Semanal</button>
+          <button class="btn-secondary" style="flex:1;font-size:0.76rem" onclick="openProteinGoalModal()">🥩 Proteína</button>
+          <button class="btn-secondary" style="flex:1;font-size:0.76rem" onclick="openAddStudyModal()">📋 + Estudio</button>
         </div>
       </div>
 
@@ -2243,7 +2330,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.3.0';
+const APP_VERSION  = '5.4.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -2296,6 +2383,7 @@ let studyUploads = [];
 let labHistory = [];
 let doctorPrivateNotes = [];
 let clinicalEvolutions = [];
+let controlTowerRows = [];
 let signedUrlCache = {};
 let doctorBranding = { letterhead_b64: '', signature_b64: '' };
 let currentOpenDocTitle = 'Documento_ChronoMed_VIP';
@@ -2414,6 +2502,7 @@ const PROTOCOL_TEMPLATES = {
   glp1_simple: {
     label: '💉 Inicio GLP-1 (Tirzepatida / Semaglutida)',
     weekly: { enabled: true, name: 'Tirzepatida 2.5 mg SC', doseLabel: '2.5 mg' },
+    proteinGoalG: 120,
     suspensions: ['Hidratación mínima 2,5 L/día · Priorizar proteína en cada comida · Evitar comidas muy grasas la noche previa.'],
     meds: [
       { id: 'electrolitos', block: 'manana', name: 'Hidratación + Electrolitos', dose: '1 vaso grande al despertar', type: 'sup' },
@@ -2838,6 +2927,7 @@ async function pullCloud(isManual) {
         rbdEpisode: !!c.rbd_episode,
         dizziness: !!c.dizziness,
         waterMl: Number(c.water_ml) || 0,
+        proteinG: Number(c.protein_g) || 0,
         weightKg: c.weight_kg ?? '',
         glucose: c.glucose_mgdl ?? '',
         bp: c.bp_text || '',
@@ -3112,6 +3202,69 @@ function renderWaterBar() {
   const fill = document.getElementById('waterBarFill');
   if (lbl) lbl.textContent = `${(ml / 1000).toFixed(2).replace(/0$/, '')} / 2.5 L`;
   if (fill) fill.style.width = `${pct}%`;
+  renderProteinBar();
+}
+
+function getProteinGoalG() {
+  const pr = ensurePatientProtocol();
+  return Math.max(0, Number(pr.proteinGoalG) || 0);
+}
+
+function addProtein(deltaG) {
+  const goal = getProteinGoalG();
+  if (!goal) return;
+  const k = getTodayKey();
+  const c = getTodayCheckin();
+  c.proteinG = Math.max(0, Math.min(400, (Number(c.proteinG) || 0) + deltaG));
+  haptic(c.proteinG >= goal ? 'success' : 'light');
+  syncCheckinObj(k, c);
+  saveState();
+  renderProteinBar();
+  if (c.proteinG >= goal && c.proteinG - deltaG < goal) showToast(`🥩 ¡Meta diaria de ${goal} g de proteína alcanzada!`);
+}
+
+function renderProteinBar() {
+  const card = document.getElementById('proteinCard');
+  if (!card) return;
+  const goal = getProteinGoalG();
+  if (!goal) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  const c = getTodayCheckin();
+  const gVal = Number(c.proteinG) || 0;
+  const pct = Math.min(100, Math.round((gVal / goal) * 100));
+  const gLbl = document.getElementById('proteinGoalLabel');
+  const vLbl = document.getElementById('proteinValLabel');
+  const fill = document.getElementById('proteinBarFill');
+  if (gLbl) gLbl.textContent = `Meta ${goal} g`;
+  if (vLbl) vLbl.textContent = `${gVal} / ${goal} g`;
+  if (fill) fill.style.width = `${pct}%`;
+}
+
+function openProteinGoalModal() {
+  const cur = getProteinGoalG();
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">🥩 Meta Diaria de Proteína (Masa Muscular)</h3>
+    <div style="font-size:0.8rem;color:var(--text-2);margin-bottom:10px">
+      Opcional por paciente (ideal en tratamientos con Tirzepatida / GLP-1 para proteger masa magra). Si ponés <strong>0</strong>, la tarjeta queda oculta.
+    </div>
+    <div class="scale-row" style="margin-bottom:10px">
+      ${[0, 100, 120, 140, 160].map(v => `<button type="button" class="scale-chip ${cur===v?'active-ok':''}" onclick="document.getElementById('pgInput').value=${v}">${v === 0 ? 'Ocultar' : v + ' g'}</button>`).join('')}
+    </div>
+    <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:4px">Meta diaria personalizada (gramos)</label>
+    <input type="number" min="0" max="300" step="5" id="pgInput" value="${cur}" style="width:100%;margin-bottom:12px" />
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" onclick="saveProteinGoal()">✓ Guardar meta</button>
+    </div>
+  `);
+}
+
+function saveProteinGoal() {
+  const val = Math.max(0, Math.min(300, parseInt(document.getElementById('pgInput')?.value, 10) || 0));
+  const pr = ensurePatientProtocol();
+  pr.proteinGoalG = val;
+  closeModal();
+  persistPatientProtocol(val > 0 ? `Se activó tu meta diaria de proteína (${val} g/día) para proteger masa muscular.` : '');
 }
 
 function syncCheckinObj(k, c) {
@@ -3133,6 +3286,7 @@ function syncCheckinObj(k, c) {
     rbd_episode: !!c.rbdEpisode,
     dizziness: !!c.dizziness,
     water_ml: Number(c.waterMl) || 0,
+    protein_g: Number(c.proteinG) || 0,
     weight_kg: c.weightKg === '' || c.weightKg == null ? null : Number(c.weightKg),
     glucose_mgdl: c.glucose === '' || c.glucose == null ? null : Number(c.glucose),
     bp_text: c.bp || null,
@@ -4833,7 +4987,8 @@ async function loadDoctorPatients() {
     if (r.ok) {
       doctorPatients = await r.json();
       renderDoctorPatientChips();
-  renderDoctorContextBar();
+      renderDoctorContextBar();
+      loadControlTower(false);
     }
   } catch (e) {}
 }
@@ -6131,11 +6286,25 @@ function renderSemanal() {
   const regCard = document.getElementById('weeklyRegisterCard');
   const regBtn = document.getElementById('btnRegisterWeeklyInj');
   const histTitle = document.getElementById('weeklyHistoryTitle');
+  const gapBox = document.getElementById('weeklyGapWarningBox');
   const wkName = (wk.name || 'Inyectable semanal SC').trim();
 
   if (regCard) regCard.style.display = wk.enabled ? 'block' : 'none';
   if (regBtn) regBtn.textContent = `💉 Registrar ${wkName} hoy`;
   if (histTitle) histTitle.textContent = wk.enabled ? `📅 Historial semanal · ${wkName}` : '📅 Historial semanal';
+
+  const gapDays = getDaysSinceLastWeeklyInj();
+  if (gapBox) {
+    if (wk.enabled && gapDays !== null && gapDays >= 14) {
+      gapBox.innerHTML = `
+        <div class="alert-banner danger" style="margin-bottom:12px">
+          ⚠️ <strong>Brecha de dosis (${gapDays} días desde tu última aplicación):</strong> por seguridad y para evitar molestias digestivas intensas, consultá con el <strong>Dr. Felipe Melgarejo</strong> antes de aplicar tu dosis habitual para confirmar si conviene reiniciar escalonadamente.
+        </div>
+      `;
+    } else {
+      gapBox.innerHTML = '';
+    }
+  }
 
   if (!wk.enabled) {
     document.getElementById('tirzepatideHero').innerHTML = `
@@ -6262,6 +6431,152 @@ function renderCheckin() {
   document.getElementById('chkGlucose').value = c.glucose ?? '';
   document.getElementById('chkBp').value = c.bp || '';
   document.getElementById('chkNote').value = c.notes || '';
+  renderGiTriageGuide(c);
+}
+
+function getDaysSinceLastWeeklyInj(injectionsArr) {
+  const list = injectionsArr || state.injections || [];
+  if (!list.length || !list[0]) return null;
+  const lastMs = Number(list[0].taken_at) || (list[0].day_key ? new Date(list[0].day_key + 'T12:00:00').getTime() : 0);
+  if (!lastMs) return null;
+  return Math.floor((Date.now() - lastMs) / 86400000);
+}
+
+function renderGiTriageGuide(c) {
+  const box = document.getElementById('giTriageBox');
+  if (!box) return;
+  const giBad = c && (c.giTolerance === 'moderado' || c.giTolerance === 'severo');
+  const diz = !!(c && c.dizziness);
+  if (!giBad && !diz) { box.innerHTML = ''; return; }
+  const tips = [];
+  if (giBad) {
+    tips.push('• <strong>Comidas pequeñas y bajas en grasa hoy</strong> (evitar frituras, salsas y porciones abundantes).');
+    tips.push('• <strong>Cápsulas liposolubles a mitad del almuerzo</strong> y evitar acostarte durante 3 h luego de cenar.');
+    tips.push('• <strong>Hidratación fraccionada</strong> en sorbos pequeños (agua o electrolitos). <strong>No aumentar dosis</strong> semanal sin consultar.');
+  }
+  if (diz) {
+    tips.push('• <strong>Mareos / presión baja:</strong> reforzar agua + electrolitos (meta 2,5 L/día), levantarte despacio en dos tiempos y registrar tu presión arterial abajo.');
+  }
+  box.innerHTML = `
+    <div class="triage-card">
+      <div style="font-weight:900;color:var(--gold-bright);margin-bottom:4px">🩺 Guía rápida de manejo seguro · Dr. Melgarejo</div>
+      <div>${tips.join('<br/>')}</div>
+      <div style="font-size:0.73rem;opacity:0.82;margin-top:6px">Si los síntomas persisten o empeoran, tocá <strong>📸 Reportar efecto adverso</strong> arriba para avisar de inmediato.</div>
+    </div>
+  `;
+}
+
+// --- MULTI-PATIENT CONTROL TOWER (PHYSICIAN PRIORITIZATION VIEW) ---
+
+async function loadControlTower(isManual) {
+  if (!isDoctorUnlocked() || typeof fetch !== 'function' || !doctorPatients.length) {
+    renderControlTower();
+    return;
+  }
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const d7 = new Date();
+    d7.setDate(d7.getDate() - 6);
+    const since7 = formatDateKey(d7);
+
+    const [rAdv, rOrd, rLog, rInj] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?doctor_reviewed=eq.false&deleted=eq.false&select=patient_key,category,severity`, { headers: doctorHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?deleted=eq.false&select=patient_key,order_type,reprint_requested,patient_done_at,doctor_verified`, { headers: doctorHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?day_key=gte.${since7}&status=eq.taken&select=patient_key,day_key,med_id`, { headers: doctorHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?deleted=eq.false&order=taken_at.desc&limit=100&select=patient_key,day_key,taken_at`, { headers: doctorHeaders() })
+    ]);
+    const [advs, ords, logs, injs] = await Promise.all([
+      rAdv.ok ? rAdv.json() : [],
+      rOrd.ok ? rOrd.json() : [],
+      rLog.ok ? rLog.json() : [],
+      rInj.ok ? rInj.json() : []
+    ]);
+
+    const todayNoon = new Date();
+    todayNoon.setHours(12, 0, 0, 0);
+
+    controlTowerRows = doctorPatients.map(p => {
+      const pk = p.patient_key;
+      const pAdvs = advs.filter(a => a.patient_key === pk);
+      const pOrds = ords.filter(o => o.patient_key === pk);
+      const rxReqs = pOrds.filter(o => o.order_type === 'rx' && o.reprint_requested).length;
+      const toVerify = pOrds.filter(o => o.order_type !== 'rx' && o.patient_done_at && !o.doctor_verified).length;
+      const pLogs = logs.filter(l => l.patient_key === pk);
+      const medCount = (p.protocol_json && Array.isArray(p.protocol_json.meds)) ? p.protocol_json.meds.length : 0;
+      const adhPct = medCount > 0 ? Math.min(100, Math.round((pLogs.length / (medCount * 7)) * 100)) : null;
+
+      const wkOn = !!(p.protocol_json && p.protocol_json.weekly && p.protocol_json.weekly.enabled);
+      const lastInj = injs.find(i => i.patient_key === pk);
+      const gapDays = (wkOn && lastInj) ? getDaysSinceLastWeeklyInj([lastInj]) : null;
+
+      let ctrlDays = null;
+      if (p.next_control_date) {
+        const pts = String(p.next_control_date).slice(0, 10).split('-').map(Number);
+        if (pts.length === 3 && !pts.some(isNaN)) {
+          ctrlDays = Math.round((new Date(pts[0], pts[1] - 1, pts[2], 12, 0, 0).getTime() - todayNoon.getTime()) / 86400000);
+        }
+      }
+
+      let priority = 0;
+      if (pAdvs.length) priority += 100 * pAdvs.length;
+      if (rxReqs) priority += 50 * rxReqs;
+      if (toVerify) priority += 40 * toVerify;
+      if (gapDays !== null && gapDays >= 14) priority += 35;
+      if (ctrlDays !== null && ctrlDays >= 0 && ctrlDays <= 7) priority += 20;
+      if (adhPct !== null && adhPct < 70) priority += 15;
+
+      return {
+        patient_key: pk,
+        full_name: p.full_name,
+        initials: p.initials || 'VIP',
+        age_text: p.age_text || '',
+        advCount: pAdvs.length,
+        rxReqs,
+        toVerify,
+        adhPct,
+        gapDays,
+        ctrlDays,
+        priority
+      };
+    }).sort((a, b) => b.priority - a.priority || a.full_name.localeCompare(b.full_name));
+
+    renderControlTower();
+    if (isManual) showToast('🏥 Torre de Control actualizada');
+  } catch (e) {
+    renderControlTower();
+  }
+}
+
+function renderControlTower() {
+  const cont = document.getElementById('doctorControlTowerList');
+  if (!cont) return;
+  if (!controlTowerRows.length) {
+    cont.innerHTML = `<div style="font-size:0.8rem;color:var(--text-3)">Cargando resumen de tus pacientes VIP...</div>`;
+    return;
+  }
+  cont.innerHTML = controlTowerRows.map(r => {
+    const cls = r.advCount > 0 ? 'urgent' : ((r.rxReqs || r.toVerify || (r.gapDays !== null && r.gapDays >= 14)) ? 'warn' : '');
+    const pills = [];
+    if (r.advCount > 0) pills.push(`<span class="tower-pill danger">🚨 ${r.advCount} efecto${r.advCount===1?'':'s'} adverso${r.advCount===1?'':'s'}</span>`);
+    if (r.rxReqs > 0) pills.push(`<span class="tower-pill warn">💊 Reimpresión RX</span>`);
+    if (r.toVerify > 0) pills.push(`<span class="tower-pill warn">🧪 ${r.toVerify} estudio por verificar</span>`);
+    if (r.gapDays !== null && r.gapDays >= 14) pills.push(`<span class="tower-pill danger">💉 Brecha semanal ${r.gapDays}d</span>`);
+    if (r.ctrlDays !== null && r.ctrlDays >= 0 && r.ctrlDays <= 7) pills.push(`<span class="tower-pill warn">📅 Control en ${r.ctrlDays === 0 ? 'HOY' : r.ctrlDays + 'd'}</span>`);
+    if (r.adhPct !== null) {
+      const aCls = r.adhPct >= 85 ? 'ok' : (r.adhPct >= 70 ? 'warn' : 'danger');
+      pills.push(`<span class="tower-pill ${aCls}">📊 7d: ${r.adhPct}%</span>`);
+    }
+    if (!pills.length) pills.push(`<span class="tower-pill ok">✓ Sin alertas activas</span>`);
+    return `
+      <div class="tower-row ${cls} ${r.patient_key === PATIENT_KEY ? 'selected' : ''}" onclick="switchActivePatient('${r.patient_key}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div style="font-weight:900;font-size:0.88rem">${escapeHtml(r.initials)} · ${escapeHtml(r.full_name)}${r.age_text ? ` <span style="font-weight:600;font-size:0.76rem;color:var(--text-3)">(${escapeHtml(r.age_text)})</span>` : ''}</div>
+          <span style="font-size:0.72rem;font-weight:800;color:var(--gold)">${r.patient_key === PATIENT_KEY ? 'Activo ✓' : 'Abrir →'}</span>
+        </div>
+        <div class="tower-pills">${pills.join('')}</div>
+      </div>
+    `;
+  }).join('');
 }
 
 function renderMedico() {
@@ -6276,6 +6591,7 @@ function renderMedico() {
   renderDocNextControlBar();
   renderDoctorPatientChips();
   renderDoctorContextBar();
+  renderControlTower();
   renderDoctorAlertsSection();
   renderDoctorEvolutions();
   renderDoctorPrivateNotes();
@@ -6326,6 +6642,10 @@ function renderMedico() {
     alerts.push(`<div class="alert-banner danger">🚨 <strong>${unreviewedAdv} reporte(s) de efectos adversos sin revisar</strong> (ver abajo con foto/detalle).</div>`);
   }
   const wkRadar = getWeeklyConfig();
+  const wkGapDays = wkRadar.enabled ? getDaysSinceLastWeeklyInj() : null;
+  if (wkGapDays !== null && wkGapDays >= 14) {
+    alerts.push(`<div class="alert-banner danger">💉 <strong>Brecha de dosis semanal (${wkGapDays} días sin aplicar ${escapeHtml(wkRadar.name || 'GLP-1')}):</strong> evaluar reinicio escalonado para prevenir intolerancia GI.</div>`);
+  }
   if (dizCount > 0) {
     alerts.push(`<div class="alert-banner danger">💫 <strong>Mareos / Hipotensión (${dizCount}d):</strong> verificar hidratación (2,5 L/día), PA ortostática y tolerancia al protocolo actual${wkRadar.enabled ? ' (' + escapeHtml(wkRadar.name) + ')' : ''}.</div>`);
   }
