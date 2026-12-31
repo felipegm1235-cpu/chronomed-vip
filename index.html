@@ -2069,7 +2069,6 @@
             </select>
           </div>
         </div>
-        <input type="text" id="injNoteInput" placeholder="Observación (ej. sin náuseas, buena tolerancia)..." style="width:100%;margin-bottom:10px" />
         <button class="btn-block-complete" id="btnRegisterWeeklyInj" onclick="saveWeeklyInjection()">
           💉 Registrar aplicación semanal hoy
         </button>
@@ -2078,6 +2077,7 @@
       <div class="card">
         <h3 class="card-title" id="weeklyHistoryTitle">📅 Historial semanal</h3>
         <div id="injHistoryList"></div>
+        <div id="weeklyDayChangesBox"></div>
       </div>
     </section>
 
@@ -2701,7 +2701,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.9.0';
+const APP_VERSION  = '5.10.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -3404,6 +3404,17 @@ async function pullCloud(isManual) {
           if (typeof p.alarmEnabled === 'boolean') state.settings.exerciseAlarm = p.alarmEnabled;
           changed = true;
         }
+      } else if (n.note_key === 'weekly_day_schedule' && !pendingKeys.has('vip_clinical_notes|weekly_day_schedule')) {
+        const p = n.payload || {};
+        state.settings = state.settings || {};
+        if (p.weeklyDay >= 1 && p.weeklyDay <= 7) {
+          state.settings.weeklyDay = Number(p.weeklyDay);
+          changed = true;
+        }
+        if (Array.isArray(p.history)) {
+          state.settings.weeklyDayChanges = p.history;
+          changed = true;
+        }
       }
     }
 
@@ -3559,7 +3570,6 @@ function saveWeeklyInjection() {
   const now = new Date();
   const site = selectedSite || getRecommendedSite();
   const wVal = parseFloat(document.getElementById('injWeightInput').value);
-  const note = (document.getElementById('injNoteInput').value || '').trim();
   const medLabel = (wk.name || 'Inyectable semanal SC').trim();
   const rec = {
     injection_id: 'inj_' + now.getTime(),
@@ -3569,12 +3579,11 @@ function saveWeeklyInjection() {
     med_name: medLabel,
     site,
     weight_kg: isNaN(wVal) ? null : wVal,
-    note,
+    note: '',
     deleted: false
   };
   state.injections.unshift(rec);
   enqueueSync('vip_weekly_injections', 'patient_key,injection_id', rec.injection_id, rec);
-  document.getElementById('injNoteInput').value = '';
   haptic('success');
   saveState();
   renderSemanal();
@@ -3607,11 +3616,106 @@ function deleteWeeklyInjection(injId) {
   showToast('Aplicación eliminada del historial');
 }
 
+const WEEKLY_DAY_CHANGE_REASONS = [
+  '🤢 Ajustar pico de molestias / fatiga (24–48 hs)',
+  '✈️ Viaje o vacaciones',
+  '🎉 Evento social o fin de semana',
+  '💼 Cambio de horario laboral / rutina',
+  '💊 Demora de farmacia o stock',
+  '⏰ Olvido o desfase de dosis anterior',
+  '🩺 Indicación de mi médico'
+];
+let pendingWeeklyDayChange = { prevDay: 1, newDay: 1, reasons: [] };
+
 function updateWeeklyDay(val) {
-  state.settings.weeklyDay = parseInt(val, 10) || 1;
+  const prevDay = state.settings.weeklyDay || 1;
+  const newDay = parseInt(val, 10) || 1;
+  if (newDay === prevDay) return;
+  openWeeklyDayChangeModal(prevDay, newDay);
+}
+
+function openWeeklyDayChangeModal(prevDay, newDay) {
+  const daysNames = ['','Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  pendingWeeklyDayChange = { prevDay, newDay, reasons: [] };
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">📅 Cambio de día semanal (${daysNames[prevDay]} → ${daysNames[newDay]})</h3>
+    <div class="alert-banner warn" style="margin-bottom:10px;font-size:0.78rem">
+      ⚠️ <strong>Seguridad (regla de 72 hs):</strong> dejá siempre al menos <strong>3 días (72 horas)</strong> entre tu última aplicación y la nueva fecha para evitar acumulación y molestias digestivas.
+    </div>
+    <div style="font-size:0.8rem;font-weight:800;margin-bottom:6px">¿Por qué cambiás tu día de aplicación? (motivos más frecuentes):</div>
+    <div class="scale-row" id="wkDayReasonChips" style="margin-bottom:10px">
+      ${WEEKLY_DAY_CHANGE_REASONS.map((r, idx) => `
+        <button type="button" class="scale-chip" data-wdr="${idx}" style="height:auto;padding:6px 10px;font-size:0.76rem;text-align:left" onclick="toggleWeeklyDayReason(${idx})">${escapeHtml(r)}</button>
+      `).join('')}
+    </div>
+    <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:4px">Explicá brevemente el motivo (o agregá un detalle):</label>
+    <textarea id="wkDayChangeNote" rows="2" placeholder="Ej: Viajo el fin de semana y prefiero aplicarme antes / evitar fatiga el sábado..." style="width:100%;margin-bottom:12px;font-family:inherit;padding:9px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)"></textarea>
+    <div style="display:flex;gap:10px">
+      <button type="button" class="btn-secondary" style="flex:1" onclick="cancelWeeklyDayChange()">Cancelar</button>
+      <button type="button" class="btn-primary" style="flex:1.35" onclick="confirmWeeklyDayChange()">✓ Confirmar ${daysNames[newDay]}</button>
+    </div>
+  `);
+}
+
+function toggleWeeklyDayReason(idx) {
+  const reason = WEEKLY_DAY_CHANGE_REASONS[idx];
+  if (!reason) return;
+  const pos = pendingWeeklyDayChange.reasons.indexOf(reason);
+  if (pos >= 0) pendingWeeklyDayChange.reasons.splice(pos, 1);
+  else pendingWeeklyDayChange.reasons.push(reason);
+  document.querySelectorAll('#wkDayReasonChips [data-wdr]').forEach(btn => {
+    const i = parseInt(btn.getAttribute('data-wdr'), 10);
+    btn.classList.toggle('active-ok', pendingWeeklyDayChange.reasons.includes(WEEKLY_DAY_CHANGE_REASONS[i]));
+  });
+  haptic('light');
+}
+
+function cancelWeeklyDayChange() {
+  const sel = document.getElementById('weeklyDaySelect');
+  if (sel) sel.value = String(pendingWeeklyDayChange.prevDay || state.settings.weeklyDay || 1);
+  closeModal();
+}
+
+function confirmWeeklyDayChange() {
+  const note = (document.getElementById('wkDayChangeNote')?.value || '').trim();
+  const reasons = [...(pendingWeeklyDayChange.reasons || [])];
+  if (!reasons.length && !note) {
+    showToast('Elegí al menos un motivo o escribí brevemente por qué cambiás el día');
+    return;
+  }
+  const daysNames = ['','Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const prevDay = pendingWeeklyDayChange.prevDay || 1;
+  const newDay = pendingWeeklyDayChange.newDay || 1;
+  state.settings = state.settings || {};
+  state.settings.weeklyDay = newDay;
+  if (!Array.isArray(state.settings.weeklyDayChanges)) state.settings.weeklyDayChanges = [];
+  const entry = {
+    at: new Date().toISOString(),
+    date: getTodayKey(),
+    fromDay: prevDay,
+    toDay: newDay,
+    fromName: daysNames[prevDay],
+    toName: daysNames[newDay],
+    reasons,
+    note
+  };
+  state.settings.weeklyDayChanges.unshift(entry);
+  state.settings.weeklyDayChanges = state.settings.weeklyDayChanges.slice(0, 20);
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'weekly_day_schedule', {
+    note_key: 'weekly_day_schedule',
+    payload: { weeklyDay: newDay, history: state.settings.weeklyDayChanges }
+  });
   saveState();
   syncNativeAlarms();
+  closeModal();
+  haptic('success');
   renderSemanal();
+  if (isDoctorUnlocked()) renderMedico();
+  const reasonTxt = [...reasons, note].filter(Boolean).join(' · ');
+  if (!isDoctorUnlocked()) {
+    fireWebPush('doctor', `📅 Cambio de día semanal (${daysNames[prevDay]} → ${daysNames[newDay]})`, `${patientProfile.name}: ${reasonTxt}`);
+  }
+  showToast(`📅 Día fijo cambiado a ${daysNames[newDay]} (motivo registrado)`);
 }
 
 // ============================================================
@@ -6632,7 +6736,7 @@ function switchActivePatient(newKey) {
   signedUrlCache = {};
   doctorAlerts = [];
   adverseReports = [];
-  ['injWeightInput','injNoteInput','labLdl','labProlactin','labVitD','labHba1c','labFerritin','labTesto','labPcr','labTsh','labNoteInput'].forEach(id => {
+  ['injWeightInput','labLdl','labProlactin','labVitD','labHba1c','labFerritin','labTesto','labPcr','labTsh','labNoteInput'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
@@ -7987,6 +8091,28 @@ function renderSemanal() {
       </div>
     `).join('');
   }
+  const chgBox = document.getElementById('weeklyDayChangesBox');
+  if (chgBox) {
+    const chgs = (state.settings && Array.isArray(state.settings.weeklyDayChanges)) ? state.settings.weeklyDayChanges : [];
+    if (!chgs.length) {
+      chgBox.innerHTML = '';
+    } else {
+      chgBox.innerHTML = `
+        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)">
+          <div style="font-size:0.73rem;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px">🔄 Cambios de día fijo (${chgs.length})</div>
+          ${chgs.slice(0, 5).map(ch => {
+            const detail = [...(ch.reasons || []), ch.note || ''].filter(Boolean).join(' · ');
+            return `
+              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:7px 10px;margin-bottom:6px;font-size:0.78rem">
+                <div style="font-weight:800;color:var(--gold)">${escapeHtml(ch.fromName || '')} → ${escapeHtml(ch.toName || '')} <span style="color:var(--text-3);font-weight:600">· ${formatHumanDate(ch.date)}</span></div>
+                <div style="color:var(--text-2);margin-top:2px">${escapeHtml(detail)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+  }
 }
 
 function renderCheckin() {
@@ -8372,6 +8498,15 @@ function renderMedico() {
   const wkGapDays = wkRadar.enabled ? getDaysSinceLastWeeklyInj() : null;
   if (wkGapDays !== null && wkGapDays >= 14) {
     alerts.push(`<div class="alert-banner danger">💉 <strong>Brecha de dosis semanal (${wkGapDays} días sin aplicar ${escapeHtml(wkRadar.name || 'GLP-1')}):</strong> evaluar reinicio escalonado para prevenir intolerancia GI.</div>`);
+  }
+  const wkChgs = (state.settings && Array.isArray(state.settings.weeklyDayChanges)) ? state.settings.weeklyDayChanges : [];
+  if (wkRadar.enabled && wkChgs.length > 0) {
+    const latestChg = wkChgs[0];
+    const chgAgeDays = latestChg.at ? Math.floor((Date.now() - new Date(latestChg.at).getTime()) / 86400000) : 0;
+    if (chgAgeDays <= 14) {
+      const chgTxt = [...(latestChg.reasons || []), latestChg.note || ''].filter(Boolean).join(' · ');
+      alerts.push(`<div class="alert-banner warn">📅 <strong>Cambio de día semanal (${escapeHtml(latestChg.fromName)} → ${escapeHtml(latestChg.toName)} · ${formatHumanDate(latestChg.date)}):</strong> ${escapeHtml(chgTxt)}</div>`);
+    }
   }
   if (dizCount > 0) {
     alerts.push(`<div class="alert-banner danger">💫 <strong>Mareos / Hipotensión (${dizCount}d):</strong> verificar hidratación (2,5 L/día), PA ortostática y tolerancia al protocolo actual${wkRadar.enabled ? ' (' + escapeHtml(wkRadar.name) + ')' : ''}.</div>`);
