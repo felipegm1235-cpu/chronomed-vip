@@ -1044,6 +1044,25 @@
   }
   .water-nudge.warn { background: var(--warn-bg); color: #B45309; border: 1px solid var(--warn); }
   .water-nudge.ok { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+  .activity-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 15px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .activity-card.done {
+    border-color: var(--emerald-border);
+    background: linear-gradient(135deg, var(--surface) 0%, rgba(20, 134, 101, 0.06) 100%);
+  }
+  .act-subbox {
+    margin-top: 9px;
+    padding: 9px 11px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
   .study-reminder-badge {
     display: inline-block;
     background: rgba(245, 158, 11, 0.24);
@@ -1867,6 +1886,19 @@
         <div id="waterSmartNudge"></div>
       </div>
 
+      <!-- HOME PHYSICAL ACTIVITY TRACKER (CARDIO + STRENGTH + MUSCLE GROUPS + MINUTES + INTENSITY) -->
+      <div class="activity-card" id="homeActivityCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+          <div>
+            <div style="font-weight:800;font-size:0.92rem">🏋️ Actividad Física de Hoy</div>
+            <div style="font-size:0.74rem;color:var(--text-3)" id="homeActSummary">Tocá lo que hiciste hoy (podés combinar cardio y musculación)</div>
+          </div>
+          <span class="goal-pill off" id="homeActBadge">Pendiente</span>
+        </div>
+        <div class="scale-row" id="homeActTypesRow" style="margin-bottom:2px"></div>
+        <div id="homeActDetailsWrap"></div>
+      </div>
+
       <!-- DAILY PILLBOX ORGANIZER SHORTCUT -->
       <button type="button" class="pillbox-shortcut-btn" onclick="openPillboxModal()">
         <div>
@@ -2564,7 +2596,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '5.6.1';
+const APP_VERSION  = '5.7.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -2584,14 +2616,27 @@ const ALCOHOL_TYPES = [
 ];
 
 const EXERCISE_TYPES = [
-  '🏋️ Fuerza (piernas)',
-  '💪 Fuerza (cuerpo completo)',
-  '🚶 Caminata 30–45 min',
-  '🚴 Bicicleta / Elíptica',
-  '🏃 Cardio / Trote',
-  '🏊 Natación / Deporte',
-  '🧘 Movilidad / Estiramiento',
-  'Otro'
+  '🚴 Bicicleta estática',
+  '🏃 Caminadora',
+  '🏃‍♂️ Trote liviano',
+  '🚶 Caminata',
+  '🏋️ Musculación'
+];
+
+const MUSCLE_GROUPS = [
+  '🦵 Piernas / Glúteos',
+  '🫁 Pecho',
+  '🔙 Espalda',
+  '💪 Brazos',
+  '🏋️ Hombros',
+  '🧘 Core / Abdomen',
+  '⚡ Cuerpo completo'
+];
+
+const EXERCISE_INTENSITIES = [
+  { id: 'leve', label: '🟢 Leve', cls: 'active-ok' },
+  { id: 'moderado', label: '🟡 Moderado', cls: 'active-warn' },
+  { id: 'intenso', label: '🔴 Intenso', cls: 'active-danger' }
 ];
 
 const APAP_NO_REASONS = [
@@ -3210,6 +3255,7 @@ async function pullCloud(isManual) {
         alcoholUnits: Number(c.alcohol_units) || 0,
         exerciseDone: !!c.exercise_done,
         exerciseType: c.exercise_type || '',
+        exerciseDetails: (c.exercise_details && typeof c.exercise_details === 'object') ? c.exercise_details : {},
         lightDinner: !!c.light_dinner,
         apapUsed: (c.apap_used === true || c.apap_used === false) ? c.apap_used : null,
         apapNoReason: c.apap_no_reason || '',
@@ -3479,6 +3525,7 @@ function getTodayCheckin() {
       alcoholUnits: 0,
       exerciseDone: false,
       exerciseType: '',
+      exerciseDetails: {},
       lightDinner: false,
       apapUsed: null,
       apapNoReason: '',
@@ -3712,6 +3759,7 @@ function syncCheckinObj(k, c) {
     alcohol_units: c.noAlcohol ? 0 : (Number(c.alcoholUnits) || 0),
     exercise_done: !!c.exerciseDone,
     exercise_type: c.exerciseDone ? (c.exerciseType || '') : '',
+    exercise_details: c.exerciseDone ? (c.exerciseDetails || {}) : {},
     light_dinner: !!c.lightDinner,
     apap_used: (c.apapUsed === true || c.apapUsed === false) ? c.apapUsed : null,
     apap_no_reason: c.apapUsed === false ? (c.apapNoReason || '') : '',
@@ -3750,12 +3798,199 @@ function setApapNoReasonCustom(txt) {
   c.apapNoReason = txt;
 }
 
-function setExerciseType(t) {
+function ensureExerciseDetails(c) {
+  if (!c.exerciseDetails || typeof c.exerciseDetails !== 'object') c.exerciseDetails = {};
+  if (!Array.isArray(c.exerciseDetails.types)) c.exerciseDetails.types = [];
+  if (!Array.isArray(c.exerciseDetails.muscleGroups)) c.exerciseDetails.muscleGroups = [];
+  if (c.exerciseDetails.cardioMinutes === undefined) c.exerciseDetails.cardioMinutes = 0;
+  if (c.exerciseDetails.strengthMinutes === undefined) c.exerciseDetails.strengthMinutes = 0;
+  if (!c.exerciseDetails.intensity) c.exerciseDetails.intensity = 'moderado';
+  return c.exerciseDetails;
+}
+
+function buildExerciseSummary(d) {
+  if (!d || !Array.isArray(d.types) || !d.types.length) return '';
+  const hasStr = d.types.includes('🏋️ Musculación');
+  const cardios = d.types.filter(t => t !== '🏋️ Musculación');
+  const parts = [];
+  if (cardios.length) {
+    const cNames = cardios.map(t => t.replace(/^[^\s]+\s+/, '')).join(' + ');
+    parts.push(d.cardioMinutes > 0 ? `${cNames} (${d.cardioMinutes} min)` : cNames);
+  }
+  if (hasStr) {
+    const mg = (d.muscleGroups && d.muscleGroups.length)
+      ? d.muscleGroups.map(m => m.replace(/^[^\s]+\s+/, '')).join(', ')
+      : '';
+    const sMeta = [mg, d.strengthMinutes > 0 ? `${d.strengthMinutes} min` : ''].filter(Boolean).join(', ');
+    parts.push(sMeta ? `Musculación (${sMeta})` : 'Musculación');
+  }
+  const intLbl = d.intensity === 'intenso' ? 'Intenso' : (d.intensity === 'leve' ? 'Leve' : 'Moderado');
+  return `${parts.join(' + ')} · ${intLbl}`;
+}
+
+function saveHomeActivityChange(c) {
+  const d = ensureExerciseDetails(c);
+  const total = (Number(d.cardioMinutes) || 0) + (Number(d.strengthMinutes) || 0);
+  d.totalMinutes = total;
+  c.exerciseDone = d.types.length > 0;
+  c.exerciseType = buildExerciseSummary(d);
+  syncCheckinObj(getTodayKey(), c);
+  saveState();
+  renderHomeActivityCard();
+  if (currentTab === 'checkin') renderCheckin();
+}
+
+function toggleHomeActivityType(typeName) {
   const c = getTodayCheckin();
-  c.exerciseDone = true;
-  c.exerciseType = t;
+  const d = ensureExerciseDetails(c);
+  const idx = d.types.indexOf(typeName);
+  if (idx >= 0) {
+    d.types.splice(idx, 1);
+    if (typeName === '🏋️ Musculación') {
+      d.muscleGroups = [];
+      d.strengthMinutes = 0;
+    }
+    if (!d.types.some(t => t !== '🏋️ Musculación')) {
+      d.cardioMinutes = 0;
+    }
+  } else {
+    d.types.push(typeName);
+    if (typeName === '🏋️ Musculación' && !d.strengthMinutes) d.strengthMinutes = 45;
+    if (typeName !== '🏋️ Musculación' && !d.cardioMinutes) d.cardioMinutes = 30;
+  }
+  haptic(d.types.length ? 'success' : 'light');
+  saveHomeActivityChange(c);
+}
+
+function toggleMuscleGroup(groupName) {
+  const c = getTodayCheckin();
+  const d = ensureExerciseDetails(c);
+  const idx = d.muscleGroups.indexOf(groupName);
+  if (idx >= 0) d.muscleGroups.splice(idx, 1);
+  else d.muscleGroups.push(groupName);
   haptic('light');
-  renderCheckin();
+  saveHomeActivityChange(c);
+}
+
+function setActivityMinutes(kind, mins) {
+  const c = getTodayCheckin();
+  const d = ensureExerciseDetails(c);
+  const val = Math.max(0, Math.min(300, parseInt(mins, 10) || 0));
+  if (kind === 'strength') d.strengthMinutes = val;
+  else d.cardioMinutes = val;
+  haptic('light');
+  saveHomeActivityChange(c);
+}
+
+function setActivityIntensity(lvl) {
+  const c = getTodayCheckin();
+  const d = ensureExerciseDetails(c);
+  d.intensity = lvl;
+  haptic('light');
+  saveHomeActivityChange(c);
+}
+
+function clearHomeActivity() {
+  const c = getTodayCheckin();
+  c.exerciseDone = false;
+  c.exerciseType = '';
+  c.exerciseDetails = { types: [], muscleGroups: [], cardioMinutes: 0, strengthMinutes: 0, totalMinutes: 0, intensity: 'moderado' };
+  haptic('light');
+  syncCheckinObj(getTodayKey(), c);
+  saveState();
+  renderHomeActivityCard();
+  if (currentTab === 'checkin') renderCheckin();
+}
+
+function renderHomeActivityCard() {
+  const card = document.getElementById('homeActivityCard');
+  const typesRow = document.getElementById('homeActTypesRow');
+  const detWrap = document.getElementById('homeActDetailsWrap');
+  const badge = document.getElementById('homeActBadge');
+  const sumEl = document.getElementById('homeActSummary');
+  if (!card || !typesRow || !detWrap) return;
+
+  const c = getTodayCheckin();
+  const d = ensureExerciseDetails(c);
+  const activeTypes = new Set(d.types);
+  const hasAny = d.types.length > 0;
+  const hasCardio = d.types.some(t => t !== '🏋️ Musculación');
+  const hasStrength = activeTypes.has('🏋️ Musculación');
+  const totalMins = (Number(d.cardioMinutes) || 0) + (Number(d.strengthMinutes) || 0);
+
+  card.classList.toggle('done', hasAny);
+  if (badge) {
+    badge.className = 'goal-pill ' + (hasAny ? 'met' : 'off');
+    badge.textContent = hasAny ? (totalMins > 0 ? `✓ ${totalMins} min` : 'Hecho ✓') : 'Pendiente';
+  }
+  if (sumEl) {
+    sumEl.textContent = hasAny
+      ? buildExerciseSummary(d)
+      : 'Tocá lo que hiciste hoy (podés combinar cardio y musculación)';
+  }
+
+  typesRow.innerHTML = EXERCISE_TYPES.map(t => `
+    <button type="button" class="scale-chip ${activeTypes.has(t) ? 'active-ok' : ''}" style="height:auto;padding:6px 10px;font-size:0.77rem" onclick="toggleHomeActivityType('${t.replace(/'/g, "\\'")}')">${t}</button>
+  `).join('');
+
+  if (!hasAny) {
+    detWrap.innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  if (hasCardio) {
+    const cMin = Number(d.cardioMinutes) || 0;
+    html += `
+      <div class="act-subbox">
+        <div style="font-size:0.76rem;font-weight:800;color:var(--text-2);margin-bottom:5px">⏱️ Minutos de cardio (bici / caminadora / trote / caminata):</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <div class="scale-row" style="margin:0;flex:1">
+            ${[15, 20, 30, 45, 60].map(m => `<button type="button" class="scale-chip ${cMin === m ? 'active-ok' : ''}" style="height:32px;padding:0 8px;font-size:0.75rem" onclick="setActivityMinutes('cardio', ${m})">${m}m</button>`).join('')}
+          </div>
+          <input type="number" min="0" max="240" value="${cMin || ''}" placeholder="min" style="width:64px;text-align:center;padding:6px" onchange="setActivityMinutes('cardio', this.value)" />
+        </div>
+      </div>
+    `;
+  }
+
+  if (hasStrength) {
+    const sMin = Number(d.strengthMinutes) || 0;
+    const mgSet = new Set(d.muscleGroups || []);
+    html += `
+      <div class="act-subbox">
+        <div style="font-size:0.76rem;font-weight:800;color:var(--text-2);margin-bottom:5px">💪 Musculación · ¿Qué grupo muscular entrenaste?</div>
+        <div class="scale-row" style="margin-bottom:8px">
+          ${MUSCLE_GROUPS.map(m => `<button type="button" class="scale-chip ${mgSet.has(m) ? 'active-ok' : ''}" style="height:auto;padding:5px 9px;font-size:0.74rem" onclick="toggleMuscleGroup('${m.replace(/'/g, "\\'")}')">${m}</button>`).join('')}
+        </div>
+        <div style="font-size:0.76rem;font-weight:800;color:var(--text-2);margin-bottom:5px">⏱️ Minutos de musculación:</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <div class="scale-row" style="margin:0;flex:1">
+            ${[20, 30, 45, 60, 75].map(m => `<button type="button" class="scale-chip ${sMin === m ? 'active-ok' : ''}" style="height:32px;padding:0 8px;font-size:0.75rem" onclick="setActivityMinutes('strength', ${m})">${m}m</button>`).join('')}
+          </div>
+          <input type="number" min="0" max="240" value="${sMin || ''}" placeholder="min" style="width:64px;text-align:center;padding:6px" onchange="setActivityMinutes('strength', this.value)" />
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="act-subbox" style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:0.76rem;font-weight:800;color:var(--text-2)">🔥 Intensidad de la sesión:</span>
+        <button type="button" class="mini-skip-link" style="color:var(--danger)" onclick="clearHomeActivity()">✕ Limpiar</button>
+      </div>
+      <div class="scale-row" style="margin:0">
+        ${EXERCISE_INTENSITIES.map(it => `<button type="button" class="scale-chip ${d.intensity === it.id ? it.cls : ''}" style="flex:1;height:34px;font-size:0.77rem" onclick="setActivityIntensity('${it.id}')">${it.label}</button>`).join('')}
+      </div>
+    </div>
+  `;
+
+  detWrap.innerHTML = html;
+}
+
+function setExerciseType(t) {
+  toggleHomeActivityType(t);
 }
 
 function setGiMeal(m) {
@@ -6959,6 +7194,7 @@ function renderCrono() {
   renderStudyRemindersBanner();
   renderNextControlBanner();
   renderWaterBar();
+  renderHomeActivityCard();
 
   // Hero Ring
   const circ = 2 * Math.PI * 34;
@@ -7288,7 +7524,8 @@ function renderCheckin() {
     if (uVal) uVal.textContent = `${alcUnits || 1} ${(alcUnits || 1) === 1 ? 'trago' : 'tragos'}`;
   }
 
-  // Interactive exercise panel
+  // Interactive exercise panel (synced with Home Activity card)
+  const dEx = ensureExerciseDetails(c);
   document.getElementById('pillExercise').classList.toggle('on', !!c.exerciseDone);
   document.getElementById('lblExercise').textContent = c.exerciseDone
     ? (c.exerciseType ? `${c.exerciseType} ✓` : 'Hecho ✓')
@@ -7299,8 +7536,8 @@ function renderCheckin() {
     const exRow = document.getElementById('exerciseTypeRow');
     if (exRow) {
       exRow.innerHTML = EXERCISE_TYPES.map(t =>
-        `<button type="button" class="scale-chip ${c.exerciseType === t ? 'active-ok' : ''}" style="height:auto;padding:6px 9px;font-size:0.75rem" onclick="setExerciseType('${t.replace(/'/g, "\\'")}')">${t}</button>`
-      ).join('');
+        `<button type="button" class="scale-chip ${dEx.types.includes(t) ? 'active-ok' : ''}" style="height:auto;padding:6px 9px;font-size:0.75rem" onclick="toggleHomeActivityType('${t.replace(/'/g, "\\'")}')">${t}</button>`
+      ).join('') + `<div style="width:100%;margin-top:6px"><button type="button" class="btn-secondary" style="width:100%;padding:6px;font-size:0.74rem" onclick="switchTab('crono')">⚙️ Ajustar minutos, grupo muscular e intensidad en Inicio →</button></div>`;
     }
   }
 
