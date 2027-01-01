@@ -3275,7 +3275,7 @@
           <button class="sync-pill" style="flex:1;justify-content:center" onclick="openEditPatientModal()">✏️ Editar VIP</button>
           <button class="sync-pill" style="flex:1;justify-content:center" onclick="openNextControlModal()">📅 Próximo control</button>
           <button class="sync-pill" style="flex:1;justify-content:center" onclick="openClinicalSummaryPdf()">📄 Informe PDF</button>
-          <button class="sync-pill" style="flex:1;justify-content:center" onclick="shareCurrentPatientLink()">🔗 Enlace</button>
+          <button class="sync-pill" style="flex:1;justify-content:center" onclick="openPatientAccessModal()">🔗 Acceso</button>
         </div>
         <div id="docNextControlBar" style="margin-bottom:8px"></div>
         <div style="font-size:1.12rem;font-weight:900;margin:3px 0" id="docPatientTitle">Paciente VIP</div>
@@ -3612,9 +3612,33 @@
       <label style="font-size:0.74rem;font-weight:800;opacity:0.82;display:block;margin-bottom:4px">Contraseña</label>
       <input type="password" id="gatePassInput" placeholder="Tu contraseña" autocomplete="current-password" style="width:100%;margin-bottom:16px;background:#162430;color:#FFF;border-color:rgba(212,175,106,0.4)" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
       <button class="btn-primary" id="btnGateLogin" onclick="submitUnifiedLogin()">🔓 Ingresar</button>
+      <div style="font-size:0.78rem;opacity:0.85;text-align:center;margin-top:12px;line-height:1.4">
+        ¿Olvidaste tu contraseña? Pedile a tu médico un enlace nuevo por WhatsApp.
+      </div>
       <div style="font-size:0.72rem;opacity:0.6;text-align:center;margin-top:14px;line-height:1.4">
         Cada paciente accede exclusivamente a su historial.<br/>El médico accede a todos sus pacientes VIP.
       </div>
+    </div>
+  </div>
+
+  <!-- ONE-TIME ACCESS LINK: PATIENT CHOOSES THEIR OWN PASSWORD -->
+  <div class="auth-gate" id="accessLinkGate" role="dialog" aria-modal="true" aria-label="Crear tu contraseña">
+    <div class="auth-box">
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:2.2rem;margin-bottom:4px">🔐</div>
+        <div class="vip-kicker">ChronoMed VIP · Acceso Privado</div>
+        <div style="font-size:1.22rem;font-weight:900;margin-top:4px">Creá tu contraseña</div>
+        <div style="font-size:0.78rem;opacity:0.78;margin-top:4px">Elegí una que solo vos conozcas. Mínimo 8 caracteres.</div>
+      </div>
+      <div id="accessLinkNotice" role="alert" style="display:none;font-size:0.8rem;line-height:1.4;margin-bottom:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(212,175,106,0.5)"></div>
+      <div id="accessLinkForm">
+        <label for="accessPass1" style="font-size:0.74rem;font-weight:800;opacity:0.82;display:block;margin-bottom:4px">Contraseña nueva</label>
+        <input type="password" id="accessPass1" autocomplete="new-password" style="width:100%;margin-bottom:10px;background:#162430;color:#FFF;border-color:rgba(212,175,106,0.4)" />
+        <label for="accessPass2" style="font-size:0.74rem;font-weight:800;opacity:0.82;display:block;margin-bottom:4px">Repetir contraseña</label>
+        <input type="password" id="accessPass2" autocomplete="new-password" style="width:100%;margin-bottom:16px;background:#162430;color:#FFF;border-color:rgba(212,175,106,0.4)" onkeydown="if(event.key==='Enter') submitAccessLinkPassword()" />
+        <button class="btn-primary" id="btnAccessLinkSave" onclick="submitAccessLinkPassword()">✓ Guardar e ingresar</button>
+      </div>
+      <button class="btn-secondary" style="width:100%;margin-top:10px;background:#162430;color:#FFF;border-color:rgba(255,255,255,0.25)" onclick="closeAccessLinkGate()">Volver</button>
     </div>
   </div>
 
@@ -3680,7 +3704,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v7.1
 // ============================================================
 
-const APP_VERSION  = '7.1.0';
+const APP_VERSION  = '7.2.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -8969,6 +8993,100 @@ async function submitUnifiedLogin() {
   }
 }
 
+// --- One-time access link (patient side) ---
+// The token travels in the URL fragment: it never reaches the web server, and WhatsApp's link
+// preview cannot consume it. It is only spent when the patient saves a password.
+let pendingAccess = null; // { token, session, email }
+
+function captureAccessLink() {
+  const m = /^#acceso=([A-Za-z0-9_-]{16,200})$/.exec((typeof location !== 'undefined' && location.hash) || '');
+  if (!m) return false;
+  pendingAccess = { token: m[1], session: null, email: '' };
+  try { history.replaceState(null, '', location.pathname + (location.search || '')); } catch (e) {}
+  ['accessPass1', 'accessPass2'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('accessLinkForm').style.display = '';
+  setAccessLinkNotice(isLoggedIn() ? 'Este dispositivo ya tiene una sesión abierta. Al guardar, se va a cerrar y entrará la cuenta de este enlace.' : '');
+  document.getElementById('accessLinkGate').classList.add('open');
+  return true;
+}
+
+function setAccessLinkNotice(text) {
+  const el = document.getElementById('accessLinkNotice');
+  el.textContent = text;
+  el.style.display = text ? 'block' : 'none';
+}
+
+function closeAccessLinkGate() {
+  pendingAccess = null;
+  ['accessPass1', 'accessPass2'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('accessLinkGate').classList.remove('open');
+}
+
+async function submitAccessLinkPassword() {
+  const access = pendingAccess;
+  if (!access || access.busy) return;
+  const p1 = (document.getElementById('accessPass1').value || '').trim();
+  const p2 = (document.getElementById('accessPass2').value || '').trim();
+  if (p1.length < 8) { setAccessLinkNotice('La contraseña debe tener al menos 8 caracteres.'); return; }
+  if (p1 !== p2) { setAccessLinkNotice('Las contraseñas no coinciden.'); return; }
+  const btn = document.getElementById('btnAccessLinkSave');
+  access.busy = true;
+  btn.textContent = 'Guardando...';
+  try {
+    if (!access.session) {
+      const v = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'recovery', token_hash: access.token })
+      });
+      if (!v.ok) {
+        if (v.status === 429 || v.status >= 500) { setAccessLinkNotice('El servicio está ocupado. Esperá un minuto y probá de nuevo.'); return; }
+        document.getElementById('accessLinkForm').style.display = 'none';
+        setAccessLinkNotice('Este enlace ya se usó o venció. Pedile a tu médico uno nuevo por WhatsApp.');
+        return;
+      }
+      const data = await v.json();
+      access.session = data.access_token;
+      access.email = (data.user && data.user.email) || '';
+    }
+    const u = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: 'PUT',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${access.session}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: p1 })
+    });
+    if (!u.ok) {
+      const err = await u.json().catch(() => ({}));
+      const code = err.error_code || '';
+      // Choosing the password they already had is not a failure: just sign in with it.
+      if (code !== 'same_password') {
+        setAccessLinkNotice(code === 'weak_password'
+          ? 'Esa contraseña es fácil de adivinar. Elegí otra más larga o con números y letras.'
+          : 'No se pudo guardar la contraseña. Probá de nuevo.');
+        return;
+      }
+    }
+    const username = access.email.replace(/@chronomed\.app$/, '');
+    closeAccessLinkGate();
+    if (isLoggedIn()) signOutNow();
+    document.getElementById('gateUserInput').value = access.email;
+    document.getElementById('gatePassInput').value = p1;
+    await submitUnifiedLogin();
+    openModal(`
+      <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">✓ Contraseña guardada</h3>
+      <div style="font-size:0.88rem;line-height:1.5;margin-bottom:14px">
+        Tu usuario es <strong>${escapeHtml(username)}</strong>.<br/>
+        Si usás ChronoMed desde la app instalada o el ícono de inicio, abrila e ingresá ahí con este usuario y tu contraseña nueva.
+      </div>
+      <button class="btn-primary" onclick="closeModal()">Entendido</button>
+    `);
+  } catch (e) {
+    setAccessLinkNotice('Sin conexión. Revisá tu internet y probá de nuevo.');
+  } finally {
+    access.busy = false;
+    btn.textContent = '✓ Guardar e ingresar';
+  }
+}
+
 async function loginDoctorAuth() {
   document.getElementById('gateUserInput').value = document.getElementById('docEmailInput').value;
   document.getElementById('gatePassInput').value = document.getElementById('docPassInput').value;
@@ -10040,16 +10158,9 @@ function openNewPatientModal() {
     <div style="max-height:68vh;overflow-y:auto;font-size:0.84rem">
       <label style="font-weight:800;display:block;margin-bottom:3px">Nombre y apellido</label>
       <input type="text" id="npName" placeholder="Ej: María Elena Benítez" style="width:100%;margin-bottom:8px" />
-      <div style="display:flex;gap:8px;margin-bottom:8px">
-        <div style="flex:1">
-          <label style="font-weight:800;display:block;margin-bottom:3px">Usuario corto (único)</label>
-          <input type="text" id="npUsername" placeholder="Ej: maria" autocapitalize="none" style="width:100%" />
-        </div>
-        <div style="flex:1">
-          <label style="font-weight:800;display:block;margin-bottom:3px">Contraseña inicial</label>
-          <input type="text" id="npPassword" placeholder="Ej: Maria2026!" style="width:100%" />
-        </div>
-      </div>
+      <label style="font-weight:800;display:block;margin-bottom:3px">Usuario corto (único)</label>
+      <input type="text" id="npUsername" placeholder="Ej: maria" autocapitalize="none" style="width:100%;margin-bottom:3px" />
+      <div style="font-size:0.76rem;color:var(--text-3);margin-bottom:8px">El paciente elige su contraseña con el enlace que le mandás por WhatsApp.</div>
       <div style="display:flex;gap:8px;margin-bottom:8px">
         <div style="flex:1">
           <label style="font-weight:800;display:block;margin-bottom:3px">Edad</label>
@@ -10178,11 +10289,12 @@ async function saveEditVipPatient() {
 async function createNewVipPatient() {
   const fullName = (document.getElementById('npName').value || '').trim();
   const username = (document.getElementById('npUsername').value || '').trim().toLowerCase();
-  const password = (document.getElementById('npPassword').value || '').trim();
-  if (!fullName || !username || password.length < 6) {
-    showToast('Completá nombre, usuario y contraseña (mín. 6 caracteres)');
+  if (!fullName || !username) {
+    showToast('Completá nombre y usuario');
     return;
   }
+  // Random placeholder nobody sees: the patient sets the real one through the access link.
+  const password = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
   const age = (document.getElementById('npAge').value || '').trim();
   const ci = (document.getElementById('npCi').value || '').trim();
   const diag = (document.getElementById('npDiag').value || '').trim();
@@ -10222,21 +10334,68 @@ async function createNewVipPatient() {
     await loadDoctorPatients();
     switchActivePatient(res.patient_key);
     showToast(`✓ Cuenta creada para ${fullName}`);
-    setTimeout(() => sharePatientCredentials(fullName, res.username, password), 350);
+    await createPatientAccessLink(res.patient_key, fullName);
   } catch (e) {
     showToast('Error de conexión al crear paciente');
     if (btn) btn.textContent = '✓ Crear cuenta VIP';
   }
 }
 
-function sharePatientCredentials(fullName, username, password) {
-  const msg = `Hola ${fullName.split(' ')[0]}, ya está lista tu app privada ChronoMed VIP (Dr. Felipe Melgarejo):\n\n🔗 Enlace (iPhone / Android): ${PWA_BASE_URL}\n👤 Usuario: ${username}\n🔑 Contraseña: ${password}\n\n(Solo necesitás ingresar tu usuario y contraseña una única vez; luego tu sesión queda guardada).\n• En iPhone: abrí en Safari → Compartir → Agregar a pantalla de inicio.`;
-  if (isNative()) {
-    try { window.AndroidBridge.shareText(`Acceso ChronoMed VIP - ${fullName}`, msg); return; } catch (e) {}
+// --- One-time access link (doctor side) ---
+let lastAccessMessage = null;
+
+function openPatientAccessModal() {
+  if (!PATIENT_KEY) { showToast('Elegí un paciente primero'); return; }
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🔗 Acceso de ${escapeHtml(patientProfile.name)}</h3>
+    <div style="font-size:0.84rem;color:var(--text-2);line-height:1.5;margin-bottom:14px">
+      <strong>Enlace de contraseña:</strong> para el primer ingreso o si la olvidó. Su contraseña actual sigue sirviendo hasta que elija la nueva.
+    </div>
+    <button class="btn-primary" id="btnMakeAccessLink" onclick="createPatientAccessLink(PATIENT_KEY, patientProfile.name)">🔐 Crear enlace de contraseña</button>
+    <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal(); shareCurrentPatientLink()">📤 Compartir solo la dirección de la app</button>
+    <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal()">Cancelar</button>
+  `);
+}
+
+async function createPatientAccessLink(patientKey, fullName) {
+  const btn = document.getElementById('btnMakeAccessLink');
+  if (btn) { btn.disabled = true; btn.textContent = 'Creando enlace...'; }
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/functions/v1/create-vip-access-link`, {
+      method: 'POST',
+      headers: doctorHeaders(),
+      body: JSON.stringify({ patient_key: patientKey })
+    });
+    const res = await resp.json();
+    if (!resp.ok || !res.ok) throw new Error(res.error || 'No se pudo crear el enlace');
+    lastAccessMessage = `Hola ${fullName.split(' ')[0]}, este es tu acceso privado a ChronoMed VIP (Dr. Felipe Melgarejo):\n\n🔐 Tocá acá para crear tu contraseña:\n${PWA_BASE_URL}#acceso=${res.token}\n\n👤 Tu usuario: ${res.username}\n\n• El enlace es personal, sirve una sola vez y vence pronto: abrilo apenas puedas y no lo reenvíes.\n• Si venció, avisame y te mando otro.\n• En iPhone: después de crear tu contraseña, abrí ${PWA_BASE_URL} en Safari → Compartir → Agregar a pantalla de inicio.`;
+    openModal(`
+      <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🔐 Enlace listo para ${escapeHtml(fullName)}</h3>
+      <div style="font-size:0.84rem;color:var(--text-2);line-height:1.5;margin-bottom:14px">
+        Revisá que el chat sea el del paciente: quien abra primero el enlace puede elegir la contraseña. Sirve una sola vez, vence pronto y anula cualquier enlace anterior.
+      </div>
+      <button class="btn-primary" onclick="sendAccessMessage()">💬 Enviar por WhatsApp</button>
+      <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="copyAccessMessage()">📋 Copiar mensaje</button>
+      <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="lastAccessMessage = null; closeModal()">Cerrar</button>
+    `);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '🔐 Crear enlace de contraseña'; }
+    showToast(`${(e && e.message) || 'No se pudo crear el enlace'}. Podés reintentar desde 🔗 Acceso`);
   }
-  if (navigator.share) navigator.share({ title: 'Acceso ChronoMed VIP', text: msg }).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(msg).then(() => showToast('🔑 Credenciales copiadas para WhatsApp'));
-  else openModal(`<h3 style="margin:0 0 8px">🔑 Credenciales listas para WhatsApp</h3><textarea style="width:100%;height:150px">${msg}</textarea><button class="btn-primary" style="margin-top:10px" onclick="closeModal()">Cerrar</button>`);
+}
+
+function sendAccessMessage() {
+  if (!lastAccessMessage) return;
+  if (isNative()) {
+    try { window.AndroidBridge.shareText('Acceso ChronoMed VIP', lastAccessMessage); return; } catch (e) {}
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(lastAccessMessage)}`, '_blank', 'noopener');
+}
+
+function copyAccessMessage() {
+  if (!lastAccessMessage || !navigator.clipboard) { showToast('No se pudo copiar'); return; }
+  navigator.clipboard.writeText(lastAccessMessage).then(() => showToast('📋 Mensaje copiado')).catch(() => showToast('No se pudo copiar'));
 }
 
 function shareCurrentPatientLink() {
@@ -15072,7 +15231,7 @@ function renderAll() {
 
 let _otaReloadInFlight = false;
 async function checkForOtaUpdate() {
-  if (_otaReloadInFlight || typeof fetch !== 'function' || navigator.onLine === false) return;
+  if (pendingAccess || _otaReloadInFlight || typeof fetch !== 'function' || navigator.onLine === false) return;
   const versionUrl = location.protocol === 'https:'
     ? `version.json?t=${Date.now()}`
     : `${PWA_BASE_URL}version.json?t=${Date.now()}`;
@@ -15201,6 +15360,8 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // Boot — sync fresher rotated native token first, strict zero-render until authenticated!
 syncAuthFromNativeIfFresher();
 applyAuthUiVisibility();
+captureAccessLink();
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('hashchange', captureAccessLink);
 if (isLoggedIn()) {
   patientProfile = createEmptyPatientProfile();
   try { const cp = PATIENT_KEY ? localStorage.getItem(`vip_prof_${PATIENT_KEY}`) : null; if (cp) patientProfile = { ...createEmptyPatientProfile(), ...JSON.parse(cp) }; } catch (e) {}
