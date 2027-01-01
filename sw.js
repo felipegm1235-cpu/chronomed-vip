@@ -16,6 +16,13 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  let reqUrl;
+  try {
+    reqUrl = new URL(e.request.url);
+  } catch (err) {
+    return;
+  }
+  if (reqUrl.protocol !== 'http:' && reqUrl.protocol !== 'https:') return;
   // Never intercept Supabase API/Storage or version.json OTA checks
   if (e.request.url.includes('supabase.co') || e.request.url.includes('version.json')) return;
   const isDoc = e.request.mode === 'navigate' || e.request.url.endsWith('.html') || e.request.url.endsWith('/chronomed-vip/');
@@ -69,7 +76,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if (client.url.includes('chronomed-vip') && 'focus' in client) {
+        if ((client.url.startsWith(self.location.origin) || client.url.includes('chronomed-vip')) && 'focus' in client) {
           return client.focus();
         }
       }
