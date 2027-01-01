@@ -3490,7 +3490,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '6.5.1';
+const APP_VERSION  = '6.6.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -3584,14 +3584,22 @@ let PATIENT_KEY = (function() {
   } catch (e) { return ''; }
 })();
 
-let patientProfile = {
-  name: 'Paciente VIP',
-  initials: 'VIP',
-  age: '',
-  ci: '',
-  diagnoses: 'Cargando perfil clínico privado...',
-  goals: ''
-};
+function createEmptyPatientProfile() {
+  return {
+    name: '',
+    initials: 'VIP',
+    age: '',
+    ci: '',
+    diagnoses: '',
+    goals: '',
+    protocol: { meds: [], weekly: { enabled: false, name: '', doseLabel: '' }, suspensions: [], studies: [], blockMeta: {} },
+    nextControlDate: '',
+    nextControlNote: ''
+  };
+}
+
+let patientProfile = createEmptyPatientProfile();
+let syncGeneration = 0;
 
 let doctorPatients = [];
 let doctorAlerts = [];
@@ -4502,26 +4510,30 @@ async function flushQueue() {
   }
 }
 
-async function pullCloud(isManual) {
-  if (!authSession || !authSession.access_token || !PATIENT_KEY || typeof fetch !== 'function' || syncInFlight) return;
+async function pullCloud(isManual, force) {
+  if (!authSession || !authSession.access_token || !PATIENT_KEY || typeof fetch !== 'function') return;
+  if (syncInFlight && !force) return;
+  const myGen = syncGeneration;
+  const myKey = PATIENT_KEY;
   syncInFlight = true;
   try {
     const [rLogs, rChk, rInj, rNotes, rAlerts, rAdv, rProf, rOrders, rUploads, rLabs, rEvols, rPriv] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=day_key,med_id,block_id,status,time_str,taken_at,reason,updated_at&order=updated_at.asc`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&order=day_key.desc&limit=30`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=taken_at.desc&limit=20`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=note_key,payload`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=created_at.desc&limit=15`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=reported_at.desc&limit=20`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json,next_control_date,next_control_note&limit=1`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=order_type.asc,order_id.asc`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=uploaded_at.desc&limit=40`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_lab_results?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=lab_date.desc,created_at.desc&limit=30`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_evolutions?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=consult_date.desc,created_at.desc&limit=40`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?patient_key=eq.${encodeURIComponent(myKey)}&select=day_key,med_id,block_id,status,time_str,taken_at,reason,updated_at&order=updated_at.asc`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?patient_key=eq.${encodeURIComponent(myKey)}&select=*&order=day_key.desc&limit=30`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=taken_at.desc&limit=20`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?patient_key=eq.${encodeURIComponent(myKey)}&select=note_key,payload`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=created_at.desc&limit=15`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=reported_at.desc&limit=20`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(myKey)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json,next_control_date,next_control_note&limit=1`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=order_type.asc,order_id.asc`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=uploaded_at.desc&limit=40`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_lab_results?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=lab_date.desc,created_at.desc&limit=30`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_evolutions?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=consult_date.desc,created_at.desc&limit=40`, { headers: sbHeaders() }),
       isDoctorUnlocked()
-        ? fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_private_notes?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=*&deleted=eq.false&order=pinned.desc,created_at.desc&limit=30`, { headers: doctorHeaders() })
+        ? fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_private_notes?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=pinned.desc,created_at.desc&limit=30`, { headers: doctorHeaders() })
         : Promise.resolve({ ok: false })
     ]);
+    if (myGen !== syncGeneration || myKey !== PATIENT_KEY) return;
     if (!rLogs.ok) throw new Error('Sync fail');
     const [logs, chks, injs, notes, alerts, advs, profs, orders, uploads, labsRows, evolRows, privRows] = await Promise.all([
       rLogs.json(), rChk.json(), rInj.json(), rNotes.json(),
@@ -4534,6 +4546,7 @@ async function pullCloud(isManual) {
       rEvols.ok ? rEvols.json() : [],
       rPriv.ok ? rPriv.json() : []
     ]);
+    if (myGen !== syncGeneration || myKey !== PATIENT_KEY) return;
     const pendingKeys = new Set((state.syncQueue || []).map(q => `${q.table}|${q.localKey}`));
 
     let changed = false;
@@ -4724,22 +4737,23 @@ async function pullCloud(isManual) {
     }
 
     syncOnline = true;
-    updateSyncBadge(true, 'En vivo');
+    updateSyncBadge(true, `En vivo · v${APP_VERSION}`);
     syncSeenLiveIdsToAndroid();
     if (changed) { saveState(); renderAll(); }
     if (isManual) showToast('✓ Sincronizado con el servidor clínico');
   } catch (e) {
+    if (myGen !== syncGeneration) return;
     syncOnline = false;
     updateSyncBadge(false, 'Sin conexión');
   } finally {
-    syncInFlight = false;
+    if (myGen === syncGeneration) syncInFlight = false;
   }
 }
 
-async function runSync(isManual) {
+async function runSync(isManual, force) {
   await refreshDoctorTokenIfNeeded();
   await flushQueue();
-  await pullCloud(isManual);
+  await pullCloud(isManual, !!force);
 }
 function manualSyncNow() {
   haptic('light');
@@ -7981,7 +7995,16 @@ async function submitUnifiedLogin() {
       try { localStorage.setItem(KEY_STORAGE, PATIENT_KEY); } catch (e) {}
     }
 
+    // Strict zero-leak reset before loading the new account's profile & state!
+    syncGeneration++;
+    syncInFlight = false;
+    patientProfile = createEmptyPatientProfile();
+    try {
+      const cp = PATIENT_KEY ? localStorage.getItem(`vip_prof_${PATIENT_KEY}`) : null;
+      if (cp) patientProfile = { ...createEmptyPatientProfile(), ...JSON.parse(cp) };
+    } catch (e) {}
     state = loadState();
+    selectedSite = null;
     clinicalOrders = [];
     studyUploads = [];
     labHistory = [];
@@ -7990,20 +8013,33 @@ async function submitUnifiedLogin() {
     signedUrlCache = {};
     doctorAlerts = [];
     adverseReports = [];
+    resetTransientUiState();
     applyAuthUiVisibility();
     haptic('success');
 
     if (role === 'doctor') {
       showToast('🩺 Bienvenido, Dr. Melgarejo');
       await loadDoctorPatients();
-      if (doctorPatients.length && !doctorPatients.some(p => p.patient_key === PATIENT_KEY)) {
-        PATIENT_KEY = doctorPatients[0].patient_key;
+      if (doctorPatients.length) {
+        const match = doctorPatients.find(p => p.patient_key === PATIENT_KEY) || doctorPatients[0];
+        PATIENT_KEY = match.patient_key;
+        try { localStorage.setItem(KEY_STORAGE, PATIENT_KEY); } catch (e) {}
+        patientProfile = {
+          name: match.full_name, initials: match.initials || 'VIP', age: match.age_text || '',
+          ci: match.ci_text || '', diagnoses: match.diagnoses || '', goals: match.goals || '',
+          protocol: JSON.parse(JSON.stringify(match.protocol_json || {})),
+          nextControlDate: match.next_control_date || '',
+          nextControlNote: match.next_control_note || ''
+        };
+        state = loadState();
       }
-      await runSync(false);
+      await runSync(false, true);
+      syncNativeAlarms();
       switchTab('medico');
     } else {
       showToast('✓ Acceso verificado — tu sesión queda guardada');
-      await runSync(false);
+      await runSync(false, true);
+      syncNativeAlarms();
       switchTab('crono');
     }
   } catch (e) {
@@ -8061,8 +8097,12 @@ function signOutNow() {
   try { closeDualTutorial(); } catch (e) {}
   try { closeOfficialDoc(); } catch (e) {}
   try { closeLightbox(); } catch (e) {}
+  syncGeneration++;
+  syncInFlight = false;
   resetTransientUiState();
   authSession = null;
+  patientProfile = createEmptyPatientProfile();
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
   doctorPatients = [];
   clinicalOrders = [];
   studyUploads = [];
@@ -8533,6 +8573,8 @@ function renderDoctorPatientChips() {
 
 function switchActivePatient(newKey) {
   if (!newKey || newKey === PATIENT_KEY) return;
+  syncGeneration++;
+  syncInFlight = false;
   PATIENT_KEY = newKey;
   try { localStorage.setItem(KEY_STORAGE, newKey); } catch (e) {}
   if (isNative() && window.AndroidBridge.saveNativePatientKey) {
@@ -8543,10 +8585,12 @@ function switchActivePatient(newKey) {
     patientProfile = {
       name: found.full_name, initials: found.initials || 'VIP', age: found.age_text || '',
       ci: found.ci_text || '', diagnoses: found.diagnoses || '', goals: found.goals || '',
-      protocol: found.protocol_json || {},
+      protocol: JSON.parse(JSON.stringify(found.protocol_json || {})),
       nextControlDate: found.next_control_date || '',
       nextControlNote: found.next_control_note || ''
     };
+  } else {
+    patientProfile = createEmptyPatientProfile();
   }
   state = loadState();
   selectedSite = null;
@@ -8561,7 +8605,7 @@ function switchActivePatient(newKey) {
   resetTransientUiState();
   applyProfileToDom();
   renderAll();
-  runSync(true);
+  runSync(true, true);
 }
 
 function openNewPatientModal() {
@@ -9666,21 +9710,29 @@ function getTutorialSteps(mode) {
     ];
   }
 
-  // PATIENT TUTORIAL (100% personalized to this patient's active modules!)
+  // PATIENT TUTORIAL (100% personalized by name & exact active protocol!)
+  const patFirstName = String(patientProfile.name || '').trim().split(/\s+/)[0] || 'Paciente';
+  const activeAllMeds = getActiveMeds();
+  const activeBlockChips = BLOCKS.filter(b => b.id === 'tarde' || activeAllMeds.some(m => m.block === b.id)).map(b => {
+    const bd = getBlockDisplay(b);
+    const cnt = activeAllMeds.filter(m => m.block === b.id).length;
+    const winStr = b.id === 'tarde' ? getExerciseSchedule().timeStr + ' hs' : bd.window;
+    return `<span class="tut-mock-chip">${bd.icon} ${escapeHtml(bd.title.split('·')[0].trim())} (${escapeHtml(winStr)})${cnt > 0 ? ' · ' + cnt : ''}</span>`;
+  });
+  if (wk && wk.enabled) activeBlockChips.push(`<span class="tut-mock-chip gold">💉 ${escapeHtml(wk.name || 'Semanal')}</span>`);
+  activeBlockChips.push(`<span class="tut-mock-chip ok">💧 Meta agua: ${waterGoalL} L/día</span>`);
+  if (mods.hasApap) activeBlockChips.push(`<span class="tut-mock-chip warn">😷 Control APAP nocturno</span>`);
+
   const pSteps = [
     {
-      short: 'Inicio', icon: '🔐', title: 'Tu Espacio Privado ChronoMed VIP',
+      short: 'Tu Plan', icon: '✨', title: `¡Hola, ${escapeHtml(patFirstName)}! Tu Plan VIP Personalizado`,
       actionLabel: 'Ir a mi Cronoterapia →', actionTab: 'crono',
-      body: `<div class="tut-box">Tu sesión queda guardada de forma segura en este teléfono: nadie más puede ver tu esquema, estudios ni registros.</div>
+      body: `<div class="tut-box">Esta guía fue armada especialmente para <strong>tu esquema exacto</strong> indicado por el Dr. Felipe Melgarejo. Tu sesión privada queda guardada en este teléfono.</div>
              <div class="tut-mock">
-               <div><strong>Barra superior siempre a mano:</strong></div>
-               <div class="tut-mock-chips">
-                 <span class="tut-mock-chip gold">? Esta guía</span>
-                 <span class="tut-mock-chip">A+ Letra grande</span>
-                 <span class="tut-mock-chip">🌙 Modo claro/noche</span>
-                 <span class="tut-mock-chip warn">🚪 Cerrar sesión</span>
-               </div>
-             </div>`
+               <div><strong>Tu rutina diaria configurada:</strong></div>
+               <div class="tut-mock-chips">${activeBlockChips.join('')}</div>
+             </div>
+             <div class="tut-box">Arriba a la derecha siempre tenés <strong>?</strong> (esta guía), <strong>A+</strong> (letra grande), <strong>🌙</strong> (modo noche) y <strong>🚪</strong> (salir).</div>`
     },
     {
       short: 'Crono', icon: '⏱️', title: 'Tomas en 1 Toque, Pastillero y Racha',
@@ -10974,9 +11026,11 @@ function renderMedico() {
 // 9. ALARMS, THEME, NAVIGATION
 // ============================================================
 
-function parseBlockStartTime(windowStr, fallbackH, fallbackM) {
-  if (typeof windowStr === 'string') {
-    const m = windowStr.match(/(\d{1,2}):(\d{2})/);
+function extractMedTime(med, blockWindow, fallbackH, fallbackM) {
+  const sources = [med && med.time, med && med.dose, blockWindow];
+  for (const s of sources) {
+    if (typeof s !== 'string') continue;
+    const m = s.match(/(\d{1,2}):(\d{2})/);
     if (m) {
       return {
         hour: Math.max(0, Math.min(23, parseInt(m[1], 10))),
@@ -10987,6 +11041,74 @@ function parseBlockStartTime(windowStr, fallbackH, fallbackM) {
   return { hour: fallbackH, min: fallbackM };
 }
 
+function buildMedicationAlarmEntries(activeMeds, mods) {
+  const out = [];
+  const apapRem = mods.hasApap;
+  const exSched = getExerciseSchedule();
+
+  BLOCKS.forEach(b => {
+    const bd = getBlockDisplay(b);
+    if (b.id === 'tarde') {
+      const tMeds = activeMeds.filter(m => m.block === 'tarde');
+      if (exSched.alarmEnabled || tMeds.length > 0) {
+        out.push({
+          hour: exSched.hour,
+          minute: exSched.min,
+          weekday: -1,
+          title: `${bd.icon} ${bd.title} · ${exSched.timeStr} hs`,
+          body: `Franja ${exSched.window} — momento de tu actividad física. Tocá para registrarlo.`
+        });
+      }
+      return;
+    }
+
+    const bMeds = activeMeds.filter(m => m.block === b.id);
+    if (!bMeds.length) return;
+
+    // Group meds in this block by exact medication time (HH:MM) — e.g. 07:00 fasting vs 07:30 breakfast!
+    const timeGroups = new Map();
+    bMeds.forEach(m => {
+      const tm = extractMedTime(m, bd.window, b.alarmHour, b.alarmMin);
+      const key = `${pad2(tm.hour)}:${pad2(tm.min)}`;
+      if (!timeGroups.has(key)) timeGroups.set(key, { hour: tm.hour, min: tm.min, meds: [] });
+      timeGroups.get(key).meds.push(m);
+    });
+
+    timeGroups.forEach((grp, timeStr) => {
+      const hasWeekdaySplit = grp.meds.some(m => Array.isArray(m.daysOfWeek) && m.daysOfWeek.length > 0 && m.daysOfWeek.length < 7);
+      const emitSlot = (weekdayNum, slotMeds) => {
+        if (!slotMeds.length) return;
+        const namesList = slotMeds.map(m => m.name).join(', ');
+        const isSingle = slotMeds.length === 1;
+        const apapSuf = (b.id === 'presueno' && apapRem);
+        const title = apapSuf
+          ? `${bd.icon} ${bd.title.split('·')[0].trim()} + 😷 APAP (${timeStr})`
+          : isSingle
+            ? `${bd.icon} ${slotMeds[0].name} · ${timeStr} hs`
+            : `${bd.icon} ${bd.title.split('·')[0].trim()} · ${timeStr} hs`;
+        const body = apapSuf
+          ? `${timeStr} hs — Tomar ${namesList} y preparar/colocarte tu APAP antes de dormir.`
+          : isSingle
+            ? `${timeStr} hs — ${slotMeds[0].dose || 'Tocá para registrar tu toma'}.`
+            : `${timeStr} hs — Toca tomar: ${namesList}.`;
+        out.push({ hour: grp.hour, minute: grp.min, weekday: weekdayNum, title, body });
+      };
+
+      if (!hasWeekdaySplit) {
+        emitSlot(-1, grp.meds);
+      } else {
+        // Schedule exact per-weekday alarm (Calendar.SUNDAY=1 .. Calendar.SATURDAY=7) listing ONLY that weekday's meds!
+        for (let jsDow = 0; jsDow < 7; jsDow++) {
+          const dayMeds = grp.meds.filter(m => !Array.isArray(m.daysOfWeek) || m.daysOfWeek.length === 0 || m.daysOfWeek.map(Number).includes(jsDow));
+          emitSlot(jsDow + 1, dayMeds);
+        }
+      }
+    });
+  });
+
+  return out;
+}
+
 function syncNativeAlarms() {
   if (!isNative()) return;
   // Doctor phone should NOT get patient medication pill alarms (receives Doctor Live Alerts via AlertSyncReceiver instead!)
@@ -10995,33 +11117,8 @@ function syncNativeAlarms() {
     return;
   }
   const mods = getPatientClinicalModules();
-  const apapRem = mods.hasApap;
-  const exSched = getExerciseSchedule();
   const activeMeds = getActiveMeds();
-  const arr = BLOCKS.filter(b => {
-    const bMeds = activeMeds.filter(m => m.block === b.id);
-    if (b.id === 'tarde') return exSched.alarmEnabled || bMeds.length > 0;
-    return bMeds.length > 0;
-  }).map(b => {
-    const bd = getBlockDisplay(b);
-    const isTarde = b.id === 'tarde';
-    const parsed = isTarde ? { hour: exSched.hour, min: exSched.min } : parseBlockStartTime(bd.window, b.alarmHour, b.alarmMin);
-    return {
-      hour: parsed.hour,
-      minute: parsed.min,
-      weekday: -1,
-      title: (b.id === 'presueno' && apapRem)
-        ? `${bd.icon} ${bd.title.split('·')[0].trim()} + 😷 Recordatorio APAP`
-        : isTarde
-          ? `${bd.icon} ${bd.title} · ${exSched.timeStr} hs`
-          : `${bd.icon} ChronoMed VIP · ${bd.title.split('·')[0].trim()}`,
-      body: (b.id === 'presueno' && apapRem)
-        ? `${pad2(parsed.hour)}:${pad2(parsed.min)} hs — Tomar bloque Pre-Sueño y preparar/colocarte tu APAP antes de acostarte.`
-        : isTarde
-          ? `Franja ${exSched.window} — momento de tu actividad física. Tocá para registrarlo.`
-          : `Franja ${bd.window} — tocá para registrar tu protocolo.`
-    };
-  });
+  const arr = buildMedicationAlarmEntries(activeMeds, mods);
   const wkAlarm = getWeeklyConfig();
   if (wkAlarm && wkAlarm.enabled) {
     arr.push({
@@ -12721,25 +12818,36 @@ function renderAll() {
   if (currentTab === 'medico') renderMedico();
 }
 
+let _otaReloadInFlight = false;
 async function checkForOtaUpdate() {
-  if (typeof fetch !== 'function' || location.protocol !== 'https:') return;
+  if (_otaReloadInFlight || typeof fetch !== 'function' || navigator.onLine === false) return;
+  const versionUrl = location.protocol === 'https:'
+    ? `version.json?t=${Date.now()}`
+    : `${PWA_BASE_URL}version.json?t=${Date.now()}`;
   try {
-    const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+    const r = await fetch(versionUrl, { cache: 'no-store' });
     if (!r.ok) return;
     const data = await r.json();
-    if (data && data.version && data.version !== APP_VERSION) {
-      showToast(`✨ Actualizando a v${data.version}...`);
+    const isFallbackFile = location.protocol === 'file:';
+    if (data && data.version && (data.version !== APP_VERSION || isFallbackFile)) {
+      _otaReloadInFlight = true;
+      showToast(`✨ Actualizando automáticamente a v${data.version}...`);
       if ('caches' in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map(k => caches.delete(k)));
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        } catch (e) {}
       }
       if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(reg => reg.update().catch(() => {})));
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(reg => reg.unregister().catch(() => {})));
+        } catch (e) {}
       }
+      const baseTarget = isFallbackFile ? PWA_BASE_URL : `${location.origin}${location.pathname}`;
       setTimeout(() => {
-        location.replace(`${location.pathname}?v=${encodeURIComponent(data.version)}`);
-      }, 600);
+        location.replace(`${baseTarget}?v=${encodeURIComponent(data.version)}&t=${Date.now()}`);
+      }, 450);
     }
   } catch (e) {}
 }
@@ -12802,19 +12910,23 @@ window.onAndroidBack = function() {
 // Boot — strict zero-render until authenticated!
 applyAuthUiVisibility();
 if (isLoggedIn()) {
-  try { const cp = localStorage.getItem(`vip_prof_${PATIENT_KEY}`); if (cp) patientProfile = { ...patientProfile, ...JSON.parse(cp) }; } catch (e) {}
+  patientProfile = createEmptyPatientProfile();
+  try { const cp = PATIENT_KEY ? localStorage.getItem(`vip_prof_${PATIENT_KEY}`) : null; if (cp) patientProfile = { ...createEmptyPatientProfile(), ...JSON.parse(cp) }; } catch (e) {}
   applyProfileToDom();
   renderAll();
   syncNativeAuthToAndroid();
   syncNativeAlarms();
   checkIosInstallHint();
-  runSync(false);
+  runSync(false, true);
   if (isDoctorUnlocked()) loadDoctorPatients();
   if (!state.settings.tutorialSeen) {
     setTimeout(() => openDualTutorial(isDoctorUnlocked() ? 'doctor' : 'patient', 0), 400);
   }
 }
-setTimeout(checkForOtaUpdate, 1500);
+setTimeout(checkForOtaUpdate, 900);
+setInterval(() => {
+  if (!document.hidden && navigator.onLine !== false) checkForOtaUpdate();
+}, 300000);
 // Smart active-only sync (30s when visible & online + instant sync on foreground/online return)
 setInterval(() => {
   if (isLoggedIn() && !document.hidden && navigator.onLine !== false) runSync(false);

@@ -1,8 +1,9 @@
-const CACHE_NAME = 'chronomed-vip-v651';
+const CACHE_NAME = 'chronomed-vip-v660';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {
@@ -14,12 +15,10 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  // Never cache Supabase API/Storage calls or version.json checks
+  // Never intercept Supabase API/Storage or version.json OTA checks
   if (e.request.url.includes('supabase.co') || e.request.url.includes('version.json')) return;
-  // Always try fresh network (no-cache) for HTML/JS so OTA updates arrive immediately!
-  const req = e.request.mode === 'navigate' || e.request.url.endsWith('.html')
-    ? new Request(e.request, { cache: 'no-cache' })
-    : e.request;
+  const isDoc = e.request.mode === 'navigate' || e.request.url.endsWith('.html') || e.request.url.endsWith('/chronomed-vip/');
+  const req = isDoc ? new Request(e.request, { cache: 'reload' }) : e.request;
   e.respondWith(
     fetch(req)
       .then((res) => {
@@ -33,7 +32,6 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
-// Web Push (iOS 16.4+ Safari PWA & Desktop/Android Browsers)
 self.addEventListener('push', (event) => {
   let data = { title: 'ChronoMed VIP', body: 'Tenés una actualización del Dr. Felipe Melgarejo.', url: './' };
   try {
