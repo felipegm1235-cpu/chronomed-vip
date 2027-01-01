@@ -3718,7 +3718,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v7.1
 // ============================================================
 
-const APP_VERSION  = '7.5.0';
+const APP_VERSION  = '7.6.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -5135,6 +5135,11 @@ async function pullCloud(isManual, force) {
     const pendingKeys = new Set((state.syncQueue || []).map(q => `${q.table}|${q.localKey}`));
 
     let changed = false;
+    // Taken before anything below edits the protocol in memory.
+    const serverTreatment = (Array.isArray(profs) && profs[0] && Array.isArray(notes)) ? JSON.stringify({
+      ...(profs[0].protocol_json || {}),
+      protocolFlags: (notes.find(n => n.note_key === 'protocol_flags') || {}).payload
+    }) : '';
 
     if (Array.isArray(orders)) {
       const prevOrd = JSON.stringify(clinicalOrders);
@@ -5367,6 +5372,9 @@ async function pullCloud(isManual, force) {
     updateSyncBadge(true, `En vivo · v${APP_VERSION}`);
     syncSeenLiveIdsToAndroid();
     if (changed) { saveState(); syncNativeAlarms(); renderAll(); }
+    if (serverTreatment && isNative() && !isDoctorUnlocked() && typeof window.AndroidBridge.treatmentApplied === 'function') {
+      try { window.AndroidBridge.treatmentApplied(myKey, serverTreatment); } catch (e) {}
+    }
     if (isManual) showToast('✓ Sincronizado con el servidor clínico');
   } catch (e) {
     if (myGen !== syncGeneration) return;
@@ -9253,6 +9261,22 @@ function resetTransientUiState() {
   });
 }
 
+function endNativeSession(expired) {
+  if (expired && typeof window.AndroidBridge.endExpiredSession === 'function') {
+    try { window.AndroidBridge.endExpiredSession(); } catch (e) {}
+    return;
+  }
+  // Older installed apps wipe the alarms with the session: put them back.
+  const saved = expired ? getSavedNativeAlarms() : null;
+  try { if (typeof window.AndroidBridge.syncAlarms === 'function') window.AndroidBridge.syncAlarms('[]', false); } catch (e) {}
+  try { if (typeof window.AndroidBridge.clearNativeAuth === 'function') window.AndroidBridge.clearNativeAuth(); } catch (e) {}
+  if (saved && saved.enabled) {
+    try { window.AndroidBridge.syncAlarms(saved.json, true); } catch (e) {}
+  } else {
+    try { localStorage.removeItem(NATIVE_ALARMS_KEY); } catch (e) {}
+  }
+}
+
 // keepPush: the session ended by itself, so the same person must not silently lose their reminders.
 function signOutNow(keepPush) {
   try { closeModal(); } catch (e) {}
@@ -9285,10 +9309,7 @@ function signOutNow(keepPush) {
   activeDoctorSubTab = 'torre';
   try { localStorage.removeItem(AUTH_STORAGE); } catch (e) {}
   try { localStorage.removeItem(KEY_STORAGE); } catch (e) {}
-  if (isNative() && window.AndroidBridge) {
-    try { if (typeof window.AndroidBridge.syncAlarms === 'function') window.AndroidBridge.syncAlarms('[]', false); } catch (e) {}
-    try { if (typeof window.AndroidBridge.clearNativeAuth === 'function') window.AndroidBridge.clearNativeAuth(); } catch (e) {}
-  }
+  if (isNative() && window.AndroidBridge) endNativeSession(keepPush === true);
   const uIn = document.getElementById('gateUserInput');
   const pIn = document.getElementById('gatePassInput');
   if (uIn) uIn.value = '';
@@ -12644,8 +12665,14 @@ function describeAlertStatus(pk, pushSubs, droidNotes) {
   if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.seenOn || '')) return { cls: 'warn', text: '🔕 Sin avisos confirmados' };
   const days = Math.round((new Date(`${getTodayKey()}T12:00:00`) - new Date(`${d.seenOn}T12:00:00`)) / 86400000);
   if (days > 14) return { cls: 'warn', text: `📱 Android sin abrir hace ${days}d` };
-  if (!d.notifications || !d.exactAlarms) return { cls: 'warn', text: '🔕 Android: falta permiso de avisos' };
-  return { cls: 'ok', text: '📱 Avisos por app Android' };
+  if (!d.notifications || !d.exactAlarms || d.blocked) return { cls: 'warn', text: '🔕 Android: falta permiso de avisos' };
+  if (typeof d.lastFired !== 'number') return { cls: 'warn', text: '📱 Android: instalar la app nueva' };
+  if (Number(d.missed) > 0) return { cls: 'warn', text: `⏰ ${Number(d.missed)} ${Number(d.missed) === 1 ? 'alarma no sonó' : 'alarmas no sonaron'} (7 días)` };
+  if (d.lastFired <= 0) return { cls: 'ok', text: '📱 Android listo · sin alarmas aún' };
+  const at = new Date(d.lastFired);
+  const key = formatDateKey(at);
+  const when = key === getTodayKey() ? 'hoy' : formatIsoDatePy(key).slice(0, 5);
+  return { cls: 'ok', text: `📱 Última alarma: ${when} ${pad2(at.getHours())}:${pad2(at.getMinutes())}` };
 }
 
 async function loadControlTower(isManual) {
@@ -13601,11 +13628,30 @@ function renderDoctorNotifCenter() {
   `;
 }
 
+const NATIVE_ALARMS_KEY = 'vip_native_alarms';
+
+// Keeps a copy of what this phone has scheduled, to put it back if the session ends by itself.
+function pushNativeAlarms(json, enabled) {
+  try { window.AndroidBridge.syncAlarms(json, enabled); } catch (e) {}
+  try { localStorage.setItem(NATIVE_ALARMS_KEY, JSON.stringify({ owner: PATIENT_KEY, json, enabled })); } catch (e) {}
+}
+
+function getSavedNativeAlarms() {
+  try { return JSON.parse(localStorage.getItem(NATIVE_ALARMS_KEY)) || null; } catch (e) { return null; }
+}
+
 function syncNativeAlarms() {
-  if (!isNative()) return;
+  // Signed out: an expired session must not silence the reminders already scheduled.
+  if (!isNative() || !isLoggedIn()) return;
   // Doctor phone should NOT get patient medication pill alarms (receives Doctor Live Alerts via AlertSyncReceiver instead!)
   if (isDoctorUnlocked()) {
-    try { window.AndroidBridge.syncAlarms('[]', false); } catch (e) {}
+    pushNativeAlarms('[]', false);
+    return;
+  }
+  if (!patientProfile.name) {
+    // Treatment not loaded yet: keep this patient's alarms, never somebody else's.
+    const saved = getSavedNativeAlarms();
+    if (!saved || saved.owner !== PATIENT_KEY) pushNativeAlarms('[]', false);
     return;
   }
   const todayKey = getTodayKey();
@@ -13626,7 +13672,8 @@ function syncNativeAlarms() {
       weekday: entry.weekday,
       title: entry.title,
       body: entry.body,
-      skipDate: entry.skipDate || ''
+      skipDate: entry.skipDate || '',
+      med: !isActOnly
     });
   });
   const wkAlarm = getWeeklyConfig();
@@ -13637,7 +13684,8 @@ function syncNativeAlarms() {
       hour: 9, minute: 30, weekday: wkDay,
       title: `💉 ${wkAlarm.name || 'Aplicación Semanal'} (Semanal)`,
       body: `Hoy corresponde tu aplicación semanal. Sitio sugerido: ${getRecommendedSite()}.`,
-      skipDate: injectedToday ? todayKey : ''
+      skipDate: injectedToday ? todayKey : '',
+      med: true
     });
   }
   // Active Pauses (hourly movement reminders 09:00..20:00 when enabled)
@@ -13721,7 +13769,7 @@ function syncNativeAlarms() {
   }
   const anyEnabled = Object.values(notificationPrefs).some(Boolean);
   state.settings.alarmsEnabled = anyEnabled;
-  try { window.AndroidBridge.syncAlarms(JSON.stringify(arr), anyEnabled); } catch (e) {}
+  pushNativeAlarms(JSON.stringify(arr), anyEnabled);
 }
 
 // ============================================================
@@ -15236,12 +15284,26 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 const PUSH_SAVED_KEY = 'vip_push_saved';
+const TEST_ALARM_KEY = 'vip_test_alarm_due';
 const PUSH_SNOOZE_KEY = 'vip_push_guide_snooze';
 let pushAutoSaveTried = '';
 let pushRelease = Promise.resolve();
 
 function getNativePermissions() {
   try { return JSON.parse(window.AndroidBridge.getPermissionStatus()); } catch (e) { return null; }
+}
+
+// Older installed apps do not report sound or background limits: unknown is not a problem.
+function isNativeAlertBlocked(perms) {
+  return !!perms && (!perms.notifications || !perms.exactAlarms || perms.audible === false || perms.background === false);
+}
+
+// null when the installed app is too old to keep a record.
+function getNativeAlarmReport() {
+  try {
+    if (typeof window.AndroidBridge.getAlarmReport !== 'function') return null;
+    return JSON.parse(window.AndroidBridge.getAlarmReport());
+  } catch (e) { return null; }
 }
 
 async function getPushSubscription() {
@@ -15252,8 +15314,7 @@ async function getPushSubscription() {
 // native_ok | native_blocked | ios_install | unsupported | denied | active | off
 async function getPushState() {
   if (isNative()) {
-    const perms = getNativePermissions();
-    return perms && (!perms.notifications || !perms.exactAlarms) ? 'native_blocked' : 'native_ok';
+    return isNativeAlertBlocked(getNativePermissions()) ? 'native_blocked' : 'native_ok';
   }
   if (isIosDevice() && !isStandalonePwa()) return 'ios_install';
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
@@ -15357,6 +15418,9 @@ function reportNativeAlertStatus() {
   const perms = getNativePermissions();
   if (!perms || !PATIENT_KEY) return;
   const payload = { notifications: !!perms.notifications, exactAlarms: !!perms.exactAlarms, seenOn: getTodayKey() };
+  if (isNativeAlertBlocked(perms)) payload.blocked = true;
+  const report = getNativeAlarmReport();
+  if (report) { payload.lastFired = Number(report.lastFired) || 0; payload.missed = Number(report.missed) || 0; }
   const mark = `${PATIENT_KEY}|${JSON.stringify(payload)}`;
   if (localStorage.getItem('vip_native_alert_report') === mark) return;
   localStorage.setItem('vip_native_alert_report', mark);
@@ -15377,7 +15441,7 @@ async function openPushGuideModal() {
     : ['Abrí los ajustes del sitio en tu navegador (el ícono junto a la dirección) o los ajustes de la app.', 'En <strong>Notificaciones</strong>, elegí <strong>Permitir</strong>.', 'Volvé a la app y tocá <strong>Activar avisos</strong>.'];
   const guide = {
     native_ok: ['✅ Tus avisos están activos', 'La app Android te avisa aunque esté cerrada. No tenés que hacer nada más.', [], ''],
-    native_blocked: ['🔔 Falta un permiso', 'Para que suenen tus recordatorios, el teléfono tiene que permitir avisos y alarmas.', ['Tocá <strong>Dar permiso</strong>.', 'Aceptá los avisos. Si se abre la pantalla de <strong>Alarmas</strong>, activá ChronoMed VIP.', 'Si no aparece nada, abrí Ajustes → Aplicaciones → ChronoMed VIP → Notificaciones y activalas.'], '<button class="btn-primary" style="flex:1.4" onclick="requestNativeAlertPermissions()">🔔 Dar permiso</button>'],
+    native_blocked: ['🔔 Falta un permiso', 'Para que suenen tus recordatorios, el teléfono tiene que permitir avisos y alarmas.', ['Tocá <strong>Dar permiso</strong>.', 'Aceptá los avisos. Si se abre la pantalla de <strong>Alarmas</strong>, activá ChronoMed VIP.', 'Si no aparece nada, abrí Ajustes → Aplicaciones → ChronoMed VIP. En <strong>Notificaciones</strong>, activalas con sonido. En <strong>Batería</strong>, elegí <strong>Sin restricciones</strong>.'], '<button class="btn-primary" style="flex:1.4" onclick="requestNativeAlertPermissions()">🔔 Dar permiso</button>'],
     ios_install: ['📲 Activar avisos en tu iPhone', 'Apple solo permite avisos si la app está en tu pantalla de inicio. Se hace una sola vez:', ['Abrí esta página en <strong>Safari</strong> y tocá <strong>Compartir</strong> (el cuadrado con la flecha ↑). Si no lo ves, tocá primero <strong>•••</strong>.', 'Deslizá y tocá <strong>Agregar a inicio</strong> (＋). Si te da la opción <strong>Abrir como app web</strong>, dejala activada.', 'Abrí <strong>ChronoMed VIP</strong> desde el ícono nuevo e ingresá otra vez con tu usuario y contraseña.', 'Tocá <strong>Activar avisos</strong> y después <strong>Permitir</strong>.'], ''],
     unsupported: ['🔔 Este navegador no permite avisos', 'Probá así:', isIosDevice() ? ['Actualizá tu iPhone: hace falta iOS 16.4 o más nuevo.', 'Abrí la app desde el ícono de la pantalla de inicio.'] : ['Copiá la dirección de esta página.', 'Abrila en <strong>Chrome</strong> e ingresá con tu usuario.', 'Tocá <strong>Activar avisos</strong>.'], ''],
     denied: ['🔕 Los avisos están bloqueados', 'En algún momento se eligió no permitirlos. Se cambia en los ajustes:', settingsSteps, ''],
@@ -15788,8 +15852,39 @@ function toggleAlarms(val) {
 
 function testNotification() {
   haptic('success');
+  if (isNative() && typeof window.AndroidBridge.scheduleTestAlarm === 'function') {
+    if (isNativeAlertBlocked(getNativePermissions())) { openPushGuideModal(); return; }
+    try {
+      window.AndroidBridge.scheduleTestAlarm();
+      localStorage.setItem(TEST_ALARM_KEY, String(Date.now() + 60000));
+      openModal(`
+        <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">⏰ Alarma de prueba en 1 minuto</h3>
+        <div style="font-size:0.88rem;line-height:1.5;margin-bottom:14px">Salí de la app y bloqueá el teléfono. En un minuto tiene que sonar, igual que un recordatorio de verdad. Después volvé a abrir la app.</div>
+        <button class="btn-primary" onclick="closeModal()">Entendido</button>
+      `);
+      return;
+    } catch (e) {}
+  }
   if (isNative()) { try { window.AndroidBridge.testNotification(); showToast('Notificación de prueba enviada'); return; } catch (e) {} }
   showToast('🔔 Recordatorio de prueba');
+}
+
+// After the test, says whether Android really fired it.
+function checkTestAlarmResult() {
+  const due = Number(localStorage.getItem(TEST_ALARM_KEY)) || 0;
+  if (!due || !isNative()) return;
+  const report = getNativeAlarmReport();
+  if (report && Number(report.lastTest) >= due - 5000) {
+    localStorage.removeItem(TEST_ALARM_KEY);
+    showToast('✅ La alarma de prueba sonó a tiempo');
+  } else if (Date.now() > due + 120000) {
+    localStorage.removeItem(TEST_ALARM_KEY);
+    openModal(`
+      <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">🔕 La alarma de prueba no sonó</h3>
+      <div style="font-size:0.88rem;line-height:1.5;margin-bottom:14px">Este teléfono está frenando la app. Entrá a <strong>Ajustes → Aplicaciones → ChronoMed VIP → Batería</strong>, elegí <strong>Sin restricciones</strong> y probá de nuevo. Si sigue igual, avisale a tu médico.</div>
+      <button class="btn-primary" onclick="closeModal()">Entendido</button>
+    `);
+  }
 }
 
 function applyTheme() {
@@ -15930,6 +16025,8 @@ window.onAppResume = function() {
   syncAuthFromNativeIfFresher();
   renderAll();
   syncNativeAlarms();
+  updatePushUiStatus();
+  checkTestAlarmResult();
   runSync(false);
   if (isDoctorUnlocked()) loadDoctorPatients();
   checkForOtaUpdate();
@@ -16013,6 +16110,7 @@ if (isLoggedIn()) {
   syncNotificationPrefsToAndroid();
   syncNativeAlarms();
   updatePushUiStatus();
+  checkTestAlarmResult();
   runSync(false, true).then(loadDoctorIdentity); // after runSync: it refreshes the token first
   if (isDoctorUnlocked()) loadDoctorPatients();
   if (!state.settings.tutorialSeen) {
