@@ -446,6 +446,120 @@
     border-color: var(--warn-border);
     color: var(--warn);
   }
+  .check-circle.offday-lock {
+    background: rgba(220, 38, 38, 0.14);
+    border-color: rgba(220, 38, 38, 0.55);
+    color: #DC2626;
+    font-size: 1.05rem;
+    cursor: pointer;
+    box-shadow: none;
+  }
+  html.dark .check-circle.offday-lock {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(248, 113, 113, 0.65);
+    color: #FCA5A5;
+  }
+  .med-tag.today-day {
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.42);
+    font-weight: 800;
+  }
+  html.dark .med-tag.today-day {
+    background: rgba(46, 196, 152, 0.18);
+    color: #6EE7B7;
+    border-color: rgba(46, 196, 152, 0.48);
+  }
+  .offday-section {
+    margin-top: 10px;
+    padding: 10px 11px 8px;
+    border-radius: 15px;
+    background: linear-gradient(155deg, rgba(220, 38, 38, 0.08), rgba(185, 28, 28, 0.04));
+    border: 1.5px solid rgba(220, 38, 38, 0.42);
+  }
+  html.dark .offday-section {
+    background: linear-gradient(155deg, rgba(239, 68, 68, 0.16), rgba(127, 29, 29, 0.14));
+    border-color: rgba(248, 113, 113, 0.5);
+  }
+  .offday-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #B91C1C;
+    margin-bottom: 7px;
+  }
+  html.dark .offday-head { color: #FCA5A5; }
+  .med-row.is-offday {
+    background: rgba(220, 38, 38, 0.09);
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    border-radius: 12px;
+    padding: 9px 10px;
+    margin-bottom: 6px;
+  }
+  .med-row.is-offday:last-child { margin-bottom: 0; }
+  html.dark .med-row.is-offday {
+    background: rgba(220, 38, 38, 0.18);
+    border-color: rgba(248, 113, 113, 0.38);
+  }
+  .med-row.is-offday .med-name {
+    color: #991B1B;
+    text-decoration: line-through;
+    text-decoration-color: rgba(185, 28, 28, 0.55);
+  }
+  html.dark .med-row.is-offday .med-name {
+    color: #FECACA;
+    text-decoration-color: rgba(252, 165, 165, 0.6);
+  }
+  .med-row.is-offday .med-dose {
+    color: #B91C1C;
+    opacity: 0.88;
+  }
+  html.dark .med-row.is-offday .med-dose {
+    color: #FCA5A5;
+  }
+  .med-tag.offday-pill {
+    background: #DC2626;
+    color: #FFFFFF;
+    font-weight: 900;
+  }
+  .med-tag.nextday-pill {
+    background: rgba(220, 38, 38, 0.13);
+    color: #991B1B;
+    border: 1px solid rgba(220, 38, 38, 0.35);
+    font-weight: 800;
+  }
+  html.dark .med-tag.nextday-pill {
+    background: rgba(254, 202, 202, 0.12);
+    color: #FECACA;
+    border-color: rgba(252, 165, 165, 0.4);
+  }
+  .pm-day-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .pm-day-chip {
+    height: 36px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-weight: 800;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pm-day-chip.on {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #FFFFFF;
+  }
   @keyframes heroPulseHit {
     0% { box-shadow: 0 12px 28px rgba(13, 21, 28, 0.22); }
     40% { box-shadow: 0 12px 34px rgba(46, 196, 152, 0.46), 0 0 0 2px rgba(46, 196, 152, 0.55); }
@@ -3376,7 +3490,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '6.3.0';
+const APP_VERSION  = '6.4.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -3723,6 +3837,65 @@ function getActiveMeds() {
     list.push({ id: 'ezetimibe', block: 'cena', name: 'Ezetimibe 10 mg', dose: '1 comprimido · asociado a Atorvastatina', type: 'rx' });
   }
   return list;
+}
+
+const WEEKDAY_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const WEEKDAY_FULL  = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+function parseDateKeyDow(dateKey) {
+  if (!dateKey || typeof dateKey !== 'string') return new Date().getDay();
+  const pts = dateKey.slice(0, 10).split('-').map(Number);
+  if (pts.length !== 3 || pts.some(isNaN)) return new Date().getDay();
+  return new Date(pts[0], pts[1] - 1, pts[2], 12, 0, 0).getDay();
+}
+
+function isMedScheduledOnDate(med, dateKey) {
+  if (!med || !Array.isArray(med.daysOfWeek) || med.daysOfWeek.length === 0) return true;
+  if (med.daysOfWeek.length >= 7) return true;
+  const dow = parseDateKeyDow(dateKey || getTodayKey());
+  return med.daysOfWeek.map(Number).includes(dow);
+}
+
+function getActiveMedsForDate(dateKey) {
+  const dk = dateKey || getTodayKey();
+  return getActiveMeds().filter(m => isMedScheduledOnDate(m, dk));
+}
+
+function getOffDayMedsForDate(dateKey) {
+  const dk = dateKey || getTodayKey();
+  return getActiveMeds().filter(m => !isMedScheduledOnDate(m, dk));
+}
+
+function formatMedDaysSummary(med) {
+  if (!med || !Array.isArray(med.daysOfWeek) || med.daysOfWeek.length === 0 || med.daysOfWeek.length >= 7) return '';
+  const ordered = [1, 2, 3, 4, 5, 6, 0].filter(d => med.daysOfWeek.map(Number).includes(d));
+  if (ordered.length === 1) return `Solo ${WEEKDAY_FULL[ordered[0]]}`;
+  return ordered.map(d => WEEKDAY_SHORT[d]).join(' · ');
+}
+
+function getNextScheduledDayInfo(med, fromDateKey) {
+  if (!med || !Array.isArray(med.daysOfWeek) || med.daysOfWeek.length === 0) return { offsetDays: 0, label: 'Hoy' };
+  const days = med.daysOfWeek.map(Number);
+  const startDow = parseDateKeyDow(fromDateKey || getTodayKey());
+  for (let offset = 1; offset <= 7; offset++) {
+    const candidateDow = (startDow + offset) % 7;
+    if (days.includes(candidateDow)) {
+      const label = offset === 1 ? `Mañana ${WEEKDAY_SHORT[candidateDow]}` : WEEKDAY_FULL[candidateDow];
+      return { offsetDays: offset, dow: candidateDow, label };
+    }
+  }
+  return { offsetDays: 1, label: 'Próximo día' };
+}
+
+function notifyOffDayMedTap(medId) {
+  const today = getTodayKey();
+  const med = getActiveMeds().find(m => m.id === medId);
+  if (!med) return;
+  const todayName = WEEKDAY_FULL[parseDateKeyDow(today)];
+  const nextInfo = getNextScheduledDayInfo(med, today);
+  haptic('light');
+  playDopamineSound('uncheck');
+  showToast(`⛔ Hoy ${todayName} NO corresponde ${med.name} · Próxima: ${nextInfo.label}`);
 }
 
 const SITES = ['Abdomen Superior Derecho', 'Abdomen Inferior Derecho', 'Abdomen Superior Izquierdo', 'Abdomen Inferior Izquierdo'];
@@ -4146,15 +4319,15 @@ function getVipRankInfo(streak) {
 
 function build7DayStreakStripHtml() {
   const dayLetters = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
-  const meds = getActiveMeds();
   const cells = [];
   for (let offset = 6; offset >= 0; offset--) {
     const d = new Date();
     d.setDate(d.getDate() - offset);
     const dk = formatDateKey(d);
     const isToday = offset === 0;
+    const medsForDay = getActiveMedsForDate(dk);
     const logs = (state.logs && state.logs[dk]) || {};
-    const taken = meds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
+    const taken = medsForDay.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
     const ch = state.checkins && state.checkins[dk];
     const active = isToday || (taken > 0) || !!(ch && (ch.savedAt || ch.exerciseDone || ch.waterMl >= 1000));
     const cls = isToday ? 'today-ignite' : (active ? 'lit' : '');
@@ -4201,7 +4374,7 @@ function openDayCompleteCelebration() {
   const card = document.getElementById('checkinCelebrateCard');
   if (!ov || !card) return;
   const firstName = String(patientProfile.name || '').trim().split(/\s+/)[0] || 'Paciente';
-  const meds = getActiveMeds();
+  const meds = getActiveMedsForDate(today);
   const streak = Math.max(1, computeStreak());
   const rank = getVipRankInfo(streak);
   const nextPct = Math.min(100, Math.round((streak / rank.nextTarget) * 100));
@@ -4579,9 +4752,12 @@ function manualSyncNow() {
 
 function toggleMed(medId, ev) {
   const today = getTodayKey();
-  const activeMeds = getActiveMeds();
+  const activeMeds = getActiveMedsForDate(today);
   const med = activeMeds.find(m => m.id === medId);
-  if (!med) return;
+  if (!med) {
+    notifyOffDayMedTap(medId);
+    return;
+  }
   if (!state.logs[today]) state.logs[today] = {};
   const existing = state.logs[today][medId];
   const wasAllDayDone = activeMeds.length > 0 && activeMeds.every(m => state.logs[today][m.id] && state.logs[today][m.id].status === 'taken');
@@ -4651,7 +4827,7 @@ function toggleMed(medId, ev) {
 
 function completeBlock(blockId, ev) {
   const today = getTodayKey();
-  const activeMeds = getActiveMeds();
+  const activeMeds = getActiveMedsForDate(today);
   const meds = activeMeds.filter(m => m.block === blockId);
   if (!state.logs[today]) state.logs[today] = {};
   const wasAllDayDone = activeMeds.length > 0 && activeMeds.every(m => state.logs[today][m.id] && state.logs[today][m.id].status === 'taken');
@@ -5035,11 +5211,18 @@ function openPillboxModal() {
         </div>
         ${bMeds.map(m => {
           const checked = pillboxCheckedIds.has(m.id);
+          const schedDays = formatMedDaysSummary(m);
+          const appliesToday = isMedScheduledOnDate(m, getTodayKey());
+          const dayChip = schedDays
+            ? (appliesToday
+                ? `<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:0.68rem;font-weight:800;background:rgba(16,185,129,0.16);color:#059669">✅ HOY (${escapeHtml(schedDays)})</span>`
+                : `<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:0.68rem;font-weight:800;background:rgba(220,38,38,0.16);color:#DC2626">⛔ HOY NO (${escapeHtml(schedDays)})</span>`)
+            : '';
           return `
-            <div class="pillbox-item ${checked ? 'checked' : ''}" onclick="togglePillboxCheck('${m.id}')">
-              <span style="font-size:1.1rem">${checked ? '☑️' : '⬜'}</span>
+            <div class="pillbox-item ${checked ? 'checked' : ''}" style="${!appliesToday ? 'opacity:0.75;border-color:rgba(220,38,38,0.35)' : ''}" onclick="togglePillboxCheck('${m.id}')">
+              <span style="font-size:1.1rem">${!appliesToday ? '🚫' : (checked ? '☑️' : '⬜')}</span>
               <div style="flex:1">
-                <div style="font-weight:800;font-size:0.88rem">${escapeHtml(m.name)}</div>
+                <div style="font-weight:800;font-size:0.88rem">${escapeHtml(m.name)}${dayChip}</div>
                 <div style="font-size:0.76rem;color:var(--text-2)">${escapeHtml(m.dose)}</div>
               </div>
             </div>
@@ -5710,7 +5893,7 @@ function openCheckinCelebration(c) {
   if (!ov || !card) return;
   const firstName = String(patientProfile.name || '').trim().split(/\s+/)[0] || 'Paciente';
   const today = getTodayKey();
-  const meds = getActiveMeds();
+  const meds = getActiveMedsForDate(today);
   const logs = state.logs[today] || {};
   const taken = meds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
   const streak = Math.max(computeStreak(), computeCheckinStreak());
@@ -7940,7 +8123,6 @@ function checkIosInstallHint() {
 // ============================================================
 
 function computeAdherenceStats(daysWindow) {
-  const meds = getActiveMeds();
   const today = new Date();
   let totalExpected = 0;
   let totalTaken = 0;
@@ -7953,7 +8135,8 @@ function computeAdherenceStats(daysWindow) {
     const dayLogs = state.logs[dk];
     // Only count days with any activity (or today) so new patient starts cleanly without false 0% history!
     if (i > 0 && (!dayLogs || Object.keys(dayLogs).length === 0)) continue;
-    meds.forEach(m => {
+    const medsForDay = getActiveMedsForDate(dk);
+    medsForDay.forEach(m => {
       totalExpected++;
       byBlock[m.block].expected++;
       if (dayLogs && dayLogs[m.id] && dayLogs[m.id].status === 'taken') {
@@ -7967,15 +8150,16 @@ function computeAdherenceStats(daysWindow) {
 }
 
 function computeStreak() {
-  const meds = getActiveMeds();
   const today = new Date();
   let streak = 0;
   for (let i = 0; i < 60; i++) {
     const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
     const dk = formatDateKey(d);
+    const medsForDay = getActiveMedsForDate(dk);
+    if (!medsForDay.length) continue;
     const dayLogs = state.logs[dk] || {};
-    const taken = meds.filter(m => dayLogs[m.id] && dayLogs[m.id].status === 'taken').length;
-    if (taken >= Math.ceil(meds.length * 0.8)) {
+    const taken = medsForDay.filter(m => dayLogs[m.id] && dayLogs[m.id].status === 'taken').length;
+    if (taken >= Math.ceil(medsForDay.length * 0.8)) {
       streak++;
     } else if (i === 0) {
       continue; // today in progress doesn't break yesterday's streak
@@ -8492,23 +8676,52 @@ function renderProtocolEditor() {
     cont.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3);padding:8px 0">Esquema vacío. Tocá <strong>+ Agregar molécula</strong> arriba para armarlo.</div>`;
     return;
   }
-  cont.innerHTML = meds.map(m => `
+  cont.innerHTML = meds.map(m => {
+    const daysLbl = formatMedDaysSummary(m);
+    return `
     <div class="proto-med-item">
       <div style="flex:1;min-width:0">
         <div style="font-weight:800">${escapeHtml(m.name)}</div>
-        <div style="font-size:0.74rem;color:var(--text-3)">${blockNames[m.block] || m.block} · ${escapeHtml(m.dose)} · ${m.type === 'rx' ? 'Fármaco' : 'Suplemento'}</div>
+        <div style="font-size:0.74rem;color:var(--text-3)">${blockNames[m.block] || m.block} · ${escapeHtml(m.dose)} · ${m.type === 'rx' ? 'Fármaco' : 'Suplemento'}${daysLbl ? ` · 📅 ${escapeHtml(daysLbl)}` : ''}</div>
       </div>
       <div style="display:flex;gap:5px;flex-shrink:0">
         <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="openProtocolMedModal('${m.id}')">✏️ Editar</button>
         <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;color:var(--danger)" onclick="removeProtocolMed('${m.id}')">Quitar</button>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
+}
+
+let pmSelectedDaysDraft = [];
+
+function togglePmDayChip(dow) {
+  const idx = pmSelectedDaysDraft.indexOf(dow);
+  if (idx >= 0) pmSelectedDaysDraft.splice(idx, 1);
+  else pmSelectedDaysDraft.push(dow);
+  document.querySelectorAll('#pmDaysRow .pm-day-chip').forEach(btn => {
+    const d = Number(btn.getAttribute('data-dow'));
+    btn.classList.toggle('on', pmSelectedDaysDraft.includes(d));
+  });
+  const hint = document.getElementById('pmDaysHint');
+  if (hint) {
+    hint.textContent = pmSelectedDaysDraft.length === 0 || pmSelectedDaysDraft.length === 7
+      ? 'Todos los días (7/7)'
+      : `Días activos: ${formatMedDaysSummary({ daysOfWeek: pmSelectedDaysDraft })} (en los otros días se muestra bloqueada en rojo)`;
+  }
+  haptic('light');
 }
 
 function openProtocolMedModal(editMedId) {
   const pr = ensurePatientProtocol();
   const existing = editMedId ? (pr.meds || []).find(m => m.id === editMedId) : null;
+  pmSelectedDaysDraft = (existing && Array.isArray(existing.daysOfWeek) && existing.daysOfWeek.length < 7)
+    ? existing.daysOfWeek.map(Number)
+    : [];
+  const dayButtons = [
+    { dow: 1, lbl: 'L' }, { dow: 2, lbl: 'M' }, { dow: 3, lbl: 'X' },
+    { dow: 4, lbl: 'J' }, { dow: 5, lbl: 'V' }, { dow: 6, lbl: 'S' }, { dow: 0, lbl: 'D' }
+  ];
   openModal(`
     <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">${existing ? '✏️ Editar dosis / molécula' : '💊 Agregar fármaco / suplemento'}</h3>
     <div style="font-size:0.84rem">
@@ -8531,6 +8744,13 @@ function openProtocolMedModal(editMedId) {
           </select>
         </div>
       </div>
+      <label style="font-weight:800;display:block;margin-bottom:4px">📅 Días de administración (dejá vacío si es todos los días)</label>
+      <div class="pm-day-row" id="pmDaysRow">
+        ${dayButtons.map(d => `<button type="button" class="pm-day-chip ${pmSelectedDaysDraft.includes(d.dow) ? 'on' : ''}" data-dow="${d.dow}" onclick="togglePmDayChip(${d.dow})">${d.lbl}</button>`).join('')}
+      </div>
+      <div id="pmDaysHint" style="font-size:0.72rem;color:var(--text-3);margin:-6px 0 8px">
+        ${pmSelectedDaysDraft.length ? `Días activos: ${formatMedDaysSummary({ daysOfWeek: pmSelectedDaysDraft })} (en los otros días se muestra bloqueada en rojo)` : 'Todos los días (7/7)'}
+      </div>
       <label style="font-weight:800;display:block;margin-bottom:3px">Alerta opcional (ej: Vigilar SPI / Separar de Cúrcuma)</label>
       <input type="text" id="pmWarn" value="${existing && existing.warn ? escapeHtml(existing.warn) : ''}" placeholder="Opcional" style="width:100%;margin-bottom:12px" />
     </div>
@@ -8550,20 +8770,24 @@ function saveProtocolMed(editMedId) {
   if (!name) { showToast('Ingresá el nombre'); return; }
   const pr = ensurePatientProtocol();
   const bTitle = ((BLOCKS.find(b => b.id === block) || {}).title || block).split('·')[0].trim();
+  const daysOfWeek = (pmSelectedDaysDraft.length > 0 && pmSelectedDaysDraft.length < 7)
+    ? [...new Set(pmSelectedDaysDraft)].sort((a, b) => a - b)
+    : null;
+  const daysSuffix = daysOfWeek ? ` (${formatMedDaysSummary({ daysOfWeek })})` : '';
 
   if (editMedId) {
     const idx = (pr.meds || []).findIndex(m => m.id === editMedId);
     if (idx >= 0) {
       const prev = pr.meds[idx];
-      pr.meds[idx] = { id: editMedId, block, name, dose, type, ...(warn ? { warn } : {}) };
+      pr.meds[idx] = { id: editMedId, block, name, dose, type, ...(warn ? { warn } : {}), ...(daysOfWeek ? { daysOfWeek } : {}) };
       closeModal();
-      persistPatientProtocol(`Ajuste de dosis: ${prev.name} (${prev.dose}) → ${name} (${dose}) en ${bTitle}.`);
+      persistPatientProtocol(`Ajuste de dosis: ${prev.name} (${prev.dose}) → ${name} (${dose})${daysSuffix} en ${bTitle}.`);
       return;
     }
   }
-  pr.meds.push({ id: 'm_' + Date.now(), block, name, dose, type, ...(warn ? { warn } : {}) });
+  pr.meds.push({ id: 'm_' + Date.now(), block, name, dose, type, ...(warn ? { warn } : {}), ...(daysOfWeek ? { daysOfWeek } : {}) });
   closeModal();
-  persistPatientProtocol(`Se agregó ${name} (${dose}) en la franja ${bTitle}.`);
+  persistPatientProtocol(`Se agregó ${name} (${dose})${daysSuffix} en la franja ${bTitle}.`);
 }
 
 function removeProtocolMed(medId) {
@@ -8640,7 +8864,6 @@ function saveNewStudy() {
 function renderAdherenceHeatmap() {
   const grid = document.getElementById('adherenceHeatmap');
   if (!grid) return;
-  const meds = getActiveMeds();
   const today = new Date();
   const todayKey = getTodayKey();
 
@@ -8653,11 +8876,12 @@ function renderAdherenceHeatmap() {
     const dk = formatDateKey(d);
     const isFuture = d > today;
     const logs = state.logs[dk];
+    const medsForDay = getActiveMedsForDate(dk);
     let cls = '';
     let pctTxt = '';
-    if (!isFuture && logs && Object.keys(logs).length > 0 && meds.length > 0) {
-      const taken = meds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
-      const pct = Math.round((taken / meds.length) * 100);
+    if (!isFuture && logs && Object.keys(logs).length > 0 && medsForDay.length > 0) {
+      const taken = medsForDay.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
+      const pct = Math.round((taken / medsForDay.length) * 100);
       cls = pct >= 85 ? 'lvl-high' : (pct >= 60 ? 'lvl-mid' : 'lvl-low');
       pctTxt = `${pct}%`;
     }
@@ -9675,7 +9899,10 @@ function toggleExpandAllBlocks() {
 
 function renderCrono() {
   const today = getTodayKey();
-  const meds = getActiveMeds();
+  const allMeds = getActiveMeds();
+  const meds = getActiveMedsForDate(today);
+  const offDayMeds = getOffDayMedsForDate(today);
+  const todayFullName = WEEKDAY_FULL[parseDateKeyDow(today)];
   const logs = state.logs[today] || {};
   const takenCount = meds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
   const pct = meds.length ? Math.round((takenCount / meds.length) * 100) : 0;
@@ -9697,7 +9924,7 @@ function renderCrono() {
   const todayCheckinSaved = !!(todayChkForBlocks && todayChkForBlocks.savedAt);
 
   // Visible blocks: hide medication blocks that have 0 meds for this patient (keep 'tarde' for daily activity)
-  const visibleBlocks = BLOCKS.filter(b => b.id === 'tarde' || meds.some(m => m.block === b.id));
+  const visibleBlocks = BLOCKS.filter(b => b.id === 'tarde' || allMeds.some(m => m.block === b.id));
 
   // Hero Ring
   const circ = 2 * Math.PI * 34;
@@ -9741,6 +9968,7 @@ function renderCrono() {
     const bStartMin = isTarde ? exSched.startMin : b.startMin;
     const bEndMin = isTarde ? exSched.endMin : b.endMin;
     const bMeds = meds.filter(m => m.block === b.id);
+    const bOffMeds = offDayMeds.filter(m => m.block === b.id);
     const done = bMeds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
     const isComplete = bMeds.length > 0 ? (done === bMeds.length && (!isTarde || todayExDone)) : (isTarde && todayExDone);
     const isCurrent = nowMin >= bStartMin && nowMin <= bEndMin && !isComplete;
@@ -9754,7 +9982,9 @@ function renderCrono() {
     const displayTitle = bd.title;
     const pillText = bMeds.length > 0
       ? (isComplete ? '✓ Listo' : `${done}/${bMeds.length}`)
-      : (todayExDone ? (todayExMins > 0 ? `✓ ${todayExMins} min` : '✓ Hecho') : 'Pendiente');
+      : (isTarde
+          ? (todayExDone ? (todayExMins > 0 ? `✓ ${todayExMins} min` : '✓ Hecho') : 'Pendiente')
+          : '⛔ Hoy no toca');
 
     return `
       <div id="blockCard_${b.id}" class="block-card ${isCurrent ? 'is-current' : ''} ${isComplete ? 'is-complete' : ''} ${isExpanded ? '' : 'is-collapsed'}">
@@ -9784,6 +10014,7 @@ function renderCrono() {
           ${bMeds.map(m => {
             const rec = logs[m.id];
             const st = rec ? rec.status : 'pending';
+            const schedDays = formatMedDaysSummary(m);
             return `
               <div class="med-row">
                 <div class="med-info">
@@ -9791,7 +10022,7 @@ function renderCrono() {
                   <div class="med-dose">${escapeHtml(m.dose)}</div>
                   <div>
                     <span class="med-tag ${m.type === 'rx' ? 'rx' : ''}">${m.type === 'rx' ? 'Fármaco base' : (m.type === 'care' || /protector solar|crema tópica|bloqueador/i.test(m.name || '') ? 'Cuidado diario' : 'Suplementación')}</span>
-                    ${m.warn ? `<span class="med-tag warn">⚠️ ${m.warn}</span>` : ''}
+                    ${schedDays ? `<span class="med-tag today-day">✅ TOCA HOY · ${escapeHtml(schedDays)}</span>` : (m.warn ? `<span class="med-tag warn">⚠️ ${m.warn}</span>` : '')}
                   </div>
                 </div>
                 <div class="med-check-col">
@@ -9808,6 +10039,35 @@ function renderCrono() {
               </div>
             `;
           }).join('')}
+
+          ${bOffMeds.length > 0 ? `
+            <div class="offday-section">
+              <div class="offday-head">
+                <span>⛔ No toca hoy (${escapeHtml(todayFullName)})</span>
+                <span style="opacity:0.85;font-weight:800">Esquema habitual</span>
+              </div>
+              ${bOffMeds.map(m => {
+                const nextInfo = getNextScheduledDayInfo(m, today);
+                const schedDays = formatMedDaysSummary(m);
+                return `
+                  <div class="med-row is-offday">
+                    <div class="med-info">
+                      <div class="med-name">${escapeHtml(m.name)}</div>
+                      <div class="med-dose">${escapeHtml(m.dose)}</div>
+                      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
+                        <span class="med-tag offday-pill">⛔ HOY NO CORRESPONDE</span>
+                        <span class="med-tag nextday-pill">📅 Próxima: ${escapeHtml(nextInfo.label)}${schedDays ? ' (' + escapeHtml(schedDays) + ')' : ''}</span>
+                      </div>
+                    </div>
+                    <div class="med-check-col">
+                      <button type="button" class="check-circle offday-lock" onclick="notifyOffDayMedTap('${m.id}')" title="Hoy no corresponde">🚫</button>
+                      <span class="med-stamp" style="color:var(--danger)">Hoy no</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
 
           <div class="block-actions">
             ${remaining > 1 ? `
