@@ -3568,6 +3568,13 @@
             </div>
             <button class="btn-secondary" id="btnDoctorWebPush" onclick="openPushGuideModal()">📲 Activar avisos</button>
           </div>
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800;font-size:0.9rem">Copia de seguridad</div>
+              <div style="font-size:0.76rem;color:var(--text-3)" id="backupStatus">Datos y estudios de tus pacientes en un archivo cifrado</div>
+            </div>
+            <button class="btn-secondary" onclick="openBackupModal()">💾 Hacer copia</button>
+          </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
             <button class="btn-primary" style="flex:1.4" onclick="openClinicalSummaryPdf()">📄 Resumen Clínico PDF</button>
             <button class="btn-secondary" style="flex:1" onclick="exportClinicalReport()">📤 Texto WhatsApp</button>
@@ -3711,7 +3718,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v7.1
 // ============================================================
 
-const APP_VERSION  = '7.4.0';
+const APP_VERSION  = '7.5.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -13049,6 +13056,7 @@ function renderMedico() {
   renderLabHistorySection();
   renderProtocolEditor();
   updatePushUiStatus();
+  updateBackupStatus();
   const lDate = document.getElementById('labDateInput');
   if (lDate && !lDate.value) lDate.value = getTodayKey();
   const emLbl = document.getElementById('docAuthEmailLbl');
@@ -15463,6 +15471,314 @@ async function testPushOrNotif() {
   else showToast('No se pudo enviar la prueba. Revisá tu conexión.');
 }
 
+// --- ENCRYPTED BACKUP (doctor only) ---
+// File = magic | salt(16) | iv(12) | AES-256-GCM( gzip( JSON ) ). Key: PBKDF2-SHA256 from the doctor's password.
+// Never included: push subscriptions, server secrets, login passwords, regenerable PDF exports.
+
+const BACKUP_MAGIC = 'CMVIP1\n';
+const BACKUP_ITERATIONS = 600000;
+const BACKUP_BUCKETS = ['study-results', 'clinical-evolutions'];
+// Order matters when restoring: patients own every other row.
+const BACKUP_TABLES = {
+  vip_patients: ['patient_key'],
+  vip_doctor_branding: ['branding_id'],
+  vip_notification_prefs: ['owner_key'],
+  vip_adherence_logs: ['patient_key', 'day_key', 'med_id'],
+  vip_daily_checkins: ['patient_key', 'day_key'],
+  vip_weekly_injections: ['patient_key', 'injection_id'],
+  vip_clinical_notes: ['patient_key', 'note_key'],
+  vip_doctor_alerts: ['patient_key', 'alert_id'],
+  vip_adverse_reports: ['patient_key', 'report_id'],
+  vip_clinical_orders: ['patient_key', 'order_id'],
+  vip_study_uploads: ['patient_key', 'upload_id'],
+  vip_lab_results: ['patient_key', 'result_id'],
+  vip_doctor_private_notes: ['patient_key', 'note_id'],
+  vip_clinical_evolutions: ['patient_key', 'evolution_id'],
+  vip_med_stock: ['patient_key', 'med_id']
+};
+let backupBusy = false;
+let openedBackup = null; // decrypted content, only while the dialog is open
+
+function backupLastKey() { return `vip_last_backup_${currentUserId()}`; }
+
+async function backupKey(password, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: BACKUP_ITERATIONS }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+async function encryptBackup(data, password) {
+  const magic = new TextEncoder().encode(BACKUP_MAGIC);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const zipped = await new Response(new Blob([JSON.stringify(data)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const body = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: magic }, await backupKey(password, salt), zipped);
+  return new Blob([magic, salt, iv, body], { type: 'application/octet-stream' });
+}
+
+async function decryptBackup(blob, password) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const magic = new TextEncoder().encode(BACKUP_MAGIC);
+  const n = magic.length;
+  if (bytes.length < n + 44 || magic.some((b, i) => bytes[i] !== b)) throw new Error('Ese archivo no es una copia de ChronoMed VIP.');
+  let zipped;
+  try {
+    const key = await backupKey(password, bytes.slice(n, n + 16));
+    zipped = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(n + 16, n + 28), additionalData: magic }, key, bytes.slice(n + 28));
+  } catch (e) { throw new Error('Contraseña incorrecta o archivo dañado.'); }
+  const data = JSON.parse(await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  if (data.format !== 1 || !data.tables || !Array.isArray(data.files)) throw new Error('Esta copia es de una versión que la app no reconoce.');
+  return data;
+}
+
+// Reads until an empty page, so a server-side row cap can never truncate a backup silently.
+async function readAllRows(table, columns) {
+  const keys = BACKUP_TABLES[table];
+  const rows = [];
+  for (;;) {
+    await refreshDoctorTokenIfNeeded();
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=${columns || '*'}&order=${keys.join(',')}&limit=500&offset=${rows.length}`, { headers: doctorHeaders() });
+    if (!r.ok) throw new Error(`No se pudo leer ${table} (${r.status}).`);
+    const page = await r.json();
+    if (!page.length) return rows;
+    rows.push(...page);
+  }
+}
+
+async function listBackupFiles(bucket, folder) {
+  const out = [];
+  for (let offset = 0; ;) {
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${bucket}`, {
+      method: 'POST', headers: doctorHeaders(),
+      body: JSON.stringify({ prefix: folder, limit: 100, offset, sortBy: { column: 'name', order: 'asc' } })
+    });
+    if (!r.ok) throw new Error(`No se pudo leer la lista de archivos (${r.status}).`);
+    const page = await r.json();
+    if (!page.length) return out;
+    offset += page.length;
+    for (const it of page) {
+      const path = `${folder}/${it.name}`;
+      if (it.id) out.push(path);
+      else if (path.split('/')[1] !== 'exports') out.push(...await listBackupFiles(bucket, path));
+    }
+  }
+}
+
+function storagePathUrl(kind, bucket, path) {
+  return `${SUPABASE_URL}/storage/v1/object/${kind}${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result).split(',')[1] || '');
+    fr.onerror = () => reject(fr.error);
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function collectBackup(onStep) {
+  const owner = currentUserId();
+  const data = { format: 1, app_version: APP_VERSION, created_at: new Date().toISOString(), doctor_id: owner, tables: {}, files: [], files_failed: [] };
+  for (const t of Object.keys(BACKUP_TABLES)) {
+    onStep('Copiando datos...');
+    data.tables[t] = await readAllRows(t);
+  }
+  for (const bucket of BACKUP_BUCKETS) {
+    for (const p of data.tables.vip_patients) {
+      for (const path of await listBackupFiles(bucket, p.patient_key)) {
+        onStep(`Copiando archivos (${data.files.length + 1})...`);
+        await refreshDoctorTokenIfNeeded();
+        const r = await fetch(storagePathUrl('authenticated/', bucket, path), { headers: doctorHeaders() });
+        if (!r.ok) { data.files_failed.push(path); continue; }
+        const blob = await r.blob();
+        data.files.push({ bucket, path, type: blob.type || 'application/octet-stream', size: blob.size, b64: await blobToBase64(blob) });
+      }
+    }
+  }
+  if (owner !== currentUserId()) throw new Error('La sesión cambió durante la copia.');
+  return data;
+}
+
+function backupSummary(data) {
+  const rows = Object.values(data.tables).reduce((n, r) => n + r.length, 0);
+  return `Pacientes: ${data.tables.vip_patients.length} · Registros: ${rows} · Archivos: ${data.files.length}`;
+}
+
+// What the backup has and the account does not. Existing rows are never compared field by field nor changed.
+async function findMissingFromBackup(data) {
+  const missing = { tables: {}, files: [], rows: 0 };
+  for (const [t, keys] of Object.entries(BACKUP_TABLES)) {
+    const saved = Array.isArray(data.tables[t]) ? data.tables[t] : [];
+    if (!saved.length) continue;
+    const id = (r) => JSON.stringify(keys.map(k => r[k]));
+    const current = await readAllRows(t, keys.join(','));
+    if (t === 'vip_doctor_branding' && current.length) continue; // one profile per doctor
+    const have = new Set(current.map(id));
+    const rows = saved.filter(r => !have.has(id(r)));
+    if (rows.length) { missing.tables[t] = rows; missing.rows += rows.length; }
+  }
+  const have = new Set();
+  const folders = new Set(data.files.map(f => `${f.bucket}|${f.path.split('/')[0]}`));
+  for (const f of folders) {
+    const [bucket, folder] = f.split('|');
+    if (BACKUP_BUCKETS.includes(bucket)) (await listBackupFiles(bucket, folder)).forEach(p => have.add(`${bucket}|${p}`));
+  }
+  missing.files = data.files.filter(f => BACKUP_BUCKETS.includes(f.bucket) && !have.has(`${f.bucket}|${f.path}`));
+  return missing;
+}
+
+async function restoreMissing(missing, onStep) {
+  for (const [t, keys] of Object.entries(BACKUP_TABLES)) {
+    const rows = missing.tables[t] || [];
+    for (let i = 0; i < rows.length; i += 50) {
+      onStep('Recuperando datos...');
+      await refreshDoctorTokenIfNeeded();
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${t}?on_conflict=${keys.join(',')}`, {
+        method: 'POST',
+        headers: doctorHeaders({ 'Prefer': 'resolution=ignore-duplicates,return=minimal' }),
+        body: JSON.stringify(rows.slice(i, i + 50).map(({ id, ...row }) => row)) // id is generated by the database
+      });
+      if (!r.ok) throw new Error(`No se pudo recuperar ${t} (${r.status}). Lo anterior quedó guardado; podés reintentar.`);
+    }
+  }
+  for (const f of missing.files) {
+    onStep('Recuperando archivos...');
+    await refreshDoctorTokenIfNeeded();
+    const headers = { ...doctorHeaders(), 'Content-Type': f.type, 'x-upsert': 'false' };
+    const r = await fetch(storagePathUrl('', f.bucket, f.path), { method: 'POST', headers, body: Uint8Array.from(atob(f.b64), c => c.charCodeAt(0)) });
+    if (!r.ok) throw new Error(`No se pudo recuperar un archivo (${r.status}). Lo anterior quedó guardado; podés reintentar.`);
+  }
+}
+
+function setBackupNotice(text, isError) {
+  const el = document.getElementById('backupNotice');
+  if (el) { el.textContent = text; el.style.color = isError ? 'var(--danger)' : 'var(--text-2)'; }
+}
+
+async function runBackupTask(fn) {
+  if (backupBusy) return;
+  backupBusy = true;
+  const buttons = document.querySelectorAll('#backupActions button');
+  buttons.forEach(b => { b.disabled = true; });
+  try { await fn(); }
+  catch (e) { setBackupNotice((e && e.message) || 'No se pudo completar. Revisá tu conexión.', true); }
+  finally { backupBusy = false; buttons.forEach(b => { b.disabled = false; }); }
+}
+
+function updateBackupStatus() {
+  const el = document.getElementById('backupStatus');
+  if (!el || !isDoctorUnlocked()) return;
+  const last = Number(localStorage.getItem(backupLastKey()) || 0);
+  const days = Math.floor((Date.now() - last) / 86400000);
+  el.textContent = !last ? 'Todavía no hiciste una copia desde este dispositivo'
+    : `${days > 30 ? '⚠️ ' : '✅ '}Última copia desde este dispositivo: ${days === 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`}`;
+}
+
+function openBackupModal() {
+  openedBackup = null;
+  const supported = !isNative() && window.crypto && crypto.subtle && typeof CompressionStream === 'function';
+  openModal(supported ? `
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">💾 Copia de seguridad</h3>
+    <div style="font-size:0.84rem;color:var(--text-2);line-height:1.5;margin-bottom:10px">Baja un archivo cifrado con los datos y estudios de todos tus pacientes. Guardalo fuera de esta computadora, por ejemplo en un pendrive.</div>
+    <label for="backupPass1" style="font-size:0.82rem;font-weight:800">Contraseña de la copia (12 caracteres o más)</label>
+    <input type="password" id="backupPass1" autocomplete="new-password" style="width:100%;margin:4px 0 8px" />
+    <label for="backupPass2" style="font-size:0.82rem;font-weight:800">Repetila</label>
+    <input type="password" id="backupPass2" autocomplete="new-password" style="width:100%;margin:4px 0 8px" />
+    <div style="font-size:0.8rem;color:var(--danger);font-weight:700;margin-bottom:10px">Si olvidás esta contraseña, nadie puede abrir la copia.</div>
+    <div id="backupNotice" role="status" style="font-size:0.84rem;min-height:1.3em;margin-bottom:8px"></div>
+    <div id="backupActions">
+      <div style="display:flex;gap:10px">
+        <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cerrar</button>
+        <button class="btn-primary" style="flex:1.6" onclick="createBackupFile()">💾 Descargar copia</button>
+      </div>
+      <button class="btn-secondary" style="width:100%;margin-top:10px" onclick="openRestoreModal()">🔎 Comprobar o recuperar una copia</button>
+    </div>
+  ` : `
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">💾 Copia de seguridad</h3>
+    <div style="font-size:0.88rem;line-height:1.5;margin-bottom:14px">La copia se hace desde una computadora: abrí ChronoMed VIP en Chrome, entrá con tu usuario y volvé a este mismo botón.</div>
+    <button class="btn-primary" style="width:100%" onclick="closeModal()">✓ Entendido</button>
+  `);
+}
+
+function createBackupFile() {
+  const pass = document.getElementById('backupPass1').value;
+  if (pass.length < 12) { setBackupNotice('Usá 12 caracteres o más. Una frase corta funciona bien.', true); return; }
+  if (pass !== document.getElementById('backupPass2').value) { setBackupNotice('Las contraseñas no coinciden.', true); return; }
+  return runBackupTask(async () => {
+    const data = await collectBackup(setBackupNotice);
+    setBackupNotice('Cifrando y comprobando...');
+    const blob = await encryptBackup(data, pass);
+    // Open it again before handing it over: an unreadable backup is worse than none.
+    if (JSON.stringify(await decryptBackup(blob, pass)) !== JSON.stringify(data)) throw new Error('La copia no pasó la comprobación. Intentá de nuevo.');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ChronoMed_copia_${getTodayKey()}.cmvip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    localStorage.setItem(backupLastKey(), String(Date.now()));
+    updateBackupStatus();
+    document.getElementById('backupPass1').value = '';
+    document.getElementById('backupPass2').value = '';
+    const failed = data.files_failed.length;
+    setBackupNotice(`${failed ? '⚠️' : '✅'} Copia descargada: ${backupSummary(data)}.${failed ? ` ${failed} archivo(s) no se pudieron copiar.` : ''}`, failed > 0);
+  });
+}
+
+function openRestoreModal() {
+  openedBackup = null;
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">🔎 Comprobar o recuperar una copia</h3>
+    <div style="font-size:0.84rem;color:var(--text-2);line-height:1.5;margin-bottom:10px">Primero se revisa qué tiene la copia. Nada cambia hasta que lo confirmes.</div>
+    <label for="restoreFile" style="font-size:0.82rem;font-weight:800">Archivo de la copia (.cmvip)</label>
+    <input type="file" id="restoreFile" style="width:100%;margin:4px 0 8px" />
+    <label for="restorePass" style="font-size:0.82rem;font-weight:800">Contraseña de esa copia</label>
+    <input type="password" id="restorePass" autocomplete="off" style="width:100%;margin:4px 0 10px" />
+    <div id="backupNotice" role="status" style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;white-space:pre-line"></div>
+    <div id="backupActions">
+      <div style="display:flex;gap:10px">
+        <button class="btn-secondary" style="flex:1" onclick="openBackupModal()">Volver</button>
+        <button class="btn-primary" style="flex:1.4" onclick="checkBackupFile()">🔎 Revisar</button>
+      </div>
+      <button class="btn-secondary" id="btnRestoreMissing" style="display:none;width:100%;margin-top:10px;border-color:var(--gold)" onclick="restoreBackupFile()">♻️ Recuperar lo que falta</button>
+    </div>
+  `);
+}
+
+function checkBackupFile() {
+  const file = document.getElementById('restoreFile').files[0];
+  const pass = document.getElementById('restorePass').value;
+  document.getElementById('btnRestoreMissing').style.display = 'none';
+  openedBackup = null;
+  if (!file || !pass) { setBackupNotice('Elegí el archivo y escribí su contraseña.', true); return; }
+  return runBackupTask(async () => {
+    setBackupNotice('Abriendo la copia...');
+    const data = await decryptBackup(file, pass);
+    const head = `✅ La copia se abre bien.\nFecha: ${new Date(data.created_at).toLocaleString('es-PY')}\nContiene: ${backupSummary(data)}.`;
+    if (data.doctor_id !== currentUserId()) { setBackupNotice(`${head}\nEs de otra cuenta médica, así que no se puede recuperar acá.`, true); return; }
+    setBackupNotice('Comparando con tus datos actuales...');
+    const missing = await findMissingFromBackup(data);
+    if (!missing.rows && !missing.files.length) { setBackupNotice(`${head}\nNo falta nada: tus datos actuales ya incluyen todo lo de la copia.`); return; }
+    openedBackup = { owner: currentUserId(), missing };
+    const names = (missing.tables.vip_patients || []).map(p => p.full_name).join(', ');
+    setBackupNotice(`${head}\nFaltan hoy: registros ${missing.rows}, archivos ${missing.files.length}.${names ? `\nPacientes que volverían: ${names}.` : ''}\nRecuperar agrega solo eso. No cambia lo que ya tenés, pero puede traer de vuelta algo que borraste a propósito.`);
+    document.getElementById('btnRestoreMissing').style.display = '';
+  });
+}
+
+function restoreBackupFile() {
+  return runBackupTask(async () => {
+    const job = openedBackup;
+    if (!job || job.owner !== currentUserId()) throw new Error('Revisá la copia de nuevo antes de recuperar.');
+    await restoreMissing(job.missing, setBackupNotice);
+    openedBackup = null;
+    document.getElementById('btnRestoreMissing').style.display = 'none';
+    setBackupNotice(`✅ Recuperado. Registros: ${job.missing.rows} · Archivos: ${job.missing.files.length}.`);
+    await loadDoctorPatients();
+  });
+}
+
 function toggleAlarms(val) {
   state.settings.alarmsEnabled = !!val;
   saveState();
@@ -15534,6 +15850,7 @@ function closeModal() {
   const backdrop = document.getElementById('modalBackdrop');
   backdrop.classList.remove('open');
   syncBodyOverlayLock();
+  openedBackup = null;
   const opener = _modalOpenerEl;
   _modalOpenerEl = null;
   if (opener && opener.isConnected !== false && typeof opener.focus === 'function') {
