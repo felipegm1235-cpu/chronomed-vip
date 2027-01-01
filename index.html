@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="ChronoMed VIP" />
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<title>ChronoMed VIP · Dr. Felipe Melgarejo</title>
+<title>ChronoMed VIP</title>
 <style>
   :root {
     color-scheme: light;
@@ -2801,7 +2801,7 @@
       <div class="patient-wrap">
         <div class="monogram">VIP</div>
         <div style="min-width:0">
-          <div class="vip-kicker">Dr. Felipe Melgarejo · Reg. Prof. 23.499</div>
+          <div class="vip-kicker" id="doctorKicker">ChronoMed VIP</div>
           <div class="patient-name">Paciente VIP</div>
         </div>
       </div>
@@ -2982,7 +2982,7 @@
           </div>
           <div class="sub-panel danger-panel" id="apapNoReasonPanel">
             <div style="font-size:0.78rem;font-weight:800;color:var(--danger);margin-bottom:6px">
-              ¿Por qué no pudiste usar el APAP anoche? (ayuda al Dr. Melgarejo a ajustar mascarilla/presión):
+              ¿Por qué no pudiste usar el APAP anoche? (ayuda <span data-dr="al" data-dr-form="short">a tu médico</span> a ajustar mascarilla/presión):
             </div>
             <div class="scale-row" id="apapReasonRow" style="margin-bottom:6px"></div>
             <input type="text" id="chkApapNoReasonText" placeholder="Detalle opcional..." style="width:100%" oninput="setApapNoReasonCustom(this.value)" />
@@ -3100,7 +3100,7 @@
             <input type="text" id="chkBp" placeholder="120/80" style="width:100%" oninput="setCheckinDraftField('bp', this.value)" />
           </div>
         </div>
-        <input type="text" id="chkNote" placeholder="Comentario para el Dr. Melgarejo..." style="width:100%;margin-bottom:4px" oninput="setCheckinDraftField('notes', this.value)" />
+        <input type="text" id="chkNote" placeholder="Comentario para tu médico..." style="width:100%;margin-bottom:4px" oninput="setCheckinDraftField('notes', this.value)" />
       </div>
 
       <!-- WEIGHT PROGRESS TO GOAL CHART -->
@@ -3242,7 +3242,7 @@
         <div class="pin-card">
           <div style="font-size:2rem;margin-bottom:6px">🩺🔐</div>
           <div class="vip-kicker">Acceso Médico Autenticado · Supabase Auth</div>
-          <div style="font-size:1.15rem;font-weight:900;margin-top:4px">Dr. Felipe Melgarejo González</div>
+          <div style="font-size:1.15rem;font-weight:900;margin-top:4px">Panel médico</div>
           <div style="font-size:0.8rem;opacity:0.78;margin:4px 0 16px">
             Iniciá sesión con tu cuenta médica para administrar pacientes VIP, editar protocolos y ver telemetría clínica.
           </div>
@@ -3263,9 +3263,9 @@
       <!-- MULTI-PATIENT VIP DIRECTORY BAR -->
       <div class="card" style="background:linear-gradient(135deg,#0D151C,#182B3A);color:#FFF;border-color:rgba(212,175,106,0.45)">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-          <div class="vip-kicker">Dr. Felipe Melgarejo · Pacientes VIP</div>
+          <div class="vip-kicker"><span data-dr="" data-dr-form="name">Tu médico</span> · Pacientes VIP</div>
           <div style="display:flex;gap:6px">
-            <button class="sync-pill" onclick="openDualTutorial('doctor', 0)">📖 Guía Dr.</button>
+            <button class="sync-pill" onclick="openDualTutorial('doctor', 0)">📖 Guía</button>
             <button class="sync-pill" onclick="confirmSignOut()" title="Cerrar sesión" aria-label="Cerrar sesión">🚪</button>
           </div>
         </div>
@@ -3546,6 +3546,13 @@
           <div id="doctorNotifCenter" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"></div>
           <div class="setting-row">
             <div>
+              <div style="font-weight:800;font-size:0.9rem">Mi perfil profesional</div>
+              <div style="font-size:0.76rem;color:var(--text-3)">Nombre, registro, membrete y firma que ven tus pacientes</div>
+            </div>
+            <button class="btn-secondary" onclick="openDoctorProfileModal()">✏️ Editar</button>
+          </div>
+          <div class="setting-row">
+            <div>
               <div style="font-weight:800;font-size:0.9rem">Seguridad de cuenta médica</div>
               <div style="font-size:0.76rem;color:var(--text-3)" id="docAuthEmailLbl">Sesión médica activa en este dispositivo</div>
             </div>
@@ -3602,7 +3609,7 @@
       <div style="text-align:center;margin-bottom:14px">
         <div style="font-size:2.2rem;margin-bottom:4px">🩺✨</div>
         <div class="vip-kicker">ChronoMed VIP · Acceso Privado</div>
-        <div style="font-size:1.22rem;font-weight:900;margin-top:4px">Dr. Felipe Melgarejo González</div>
+        <div style="font-size:1.22rem;font-weight:900;margin-top:4px">Bienvenido a ChronoMed VIP</div>
         <div style="font-size:0.78rem;opacity:0.78;margin-top:4px">
           Ingresá tu usuario y contraseña una sola vez. Tu sesión queda guardada de forma segura en este teléfono.
         </div>
@@ -3704,7 +3711,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v7.1
 // ============================================================
 
-const APP_VERSION  = '7.2.0';
+const APP_VERSION  = '7.3.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -3826,6 +3833,106 @@ let clinicalEvolutions = [];
 let controlTowerRows = [];
 let signedUrlCache = {};
 let doctorBranding = { letterhead_b64: '', signature_b64: '' };
+
+// --- Doctor identity: the signed-in doctor, or the patient's treating doctor ---
+const DOCTOR_IDENTITY_FIELDS = ['display_name', 'full_name', 'short_name', 'specialty', 'license_text', 'location_text'];
+const DOCTOR_IDENTITY_STORAGE = 'vip_doctor_identity';
+const emptyDoctorIdentity = () => Object.fromEntries(DOCTOR_IDENTITY_FIELDS.map(k => [k, '']));
+let doctorIdentity = emptyDoctorIdentity();
+
+// Written by one person and rendered on other people's screens: only plain name characters
+// survive, so the values are safe inside HTML, attributes and calendar files.
+function cleanIdentityText(v) {
+  return String(v || '').replace(/'/g, '\u2019').replace(/[^\p{L}\p{M}\p{N} .,·°ºª/()\u2019\u2013\u2014-]/gu, ' ').replace(/ {2,}/g, ' ').trim().slice(0, 120);
+}
+
+function currentUserId() {
+  try {
+    const part = authSession.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return String(JSON.parse(atob(part)).sub || '');
+  } catch (e) { return ''; }
+}
+
+// dr('del') -> "del Dr. X" / "de la Dra. X" / "de tu médico" when the identity is unknown.
+function dr(prep, form) {
+  const d = doctorIdentity;
+  const name = form === 'full' ? (d.full_name || d.display_name) : form === 'name' ? d.display_name : (d.short_name || d.display_name);
+  if (!name) return { '': 'tu médico', el: 'tu médico', del: 'de tu médico', al: 'a tu médico', El: 'Tu médico' }[prep];
+  const art = /^Dra\b/.test(name) ? { el: 'la ', del: 'de la ', al: 'a la ', El: 'La ' }
+    : /^Dr\b/.test(name) ? { el: 'el ', del: 'del ', al: 'al ', El: 'El ' }
+    : { del: 'de ', al: 'a ' };
+  return (art[prep] || '') + name;
+}
+
+function doctorCredentials(withLocation) {
+  const d = doctorIdentity;
+  return [d.specialty, d.license_text, withLocation ? d.location_text : ''].filter(Boolean).join(' · ');
+}
+
+function doctorOffice(sep) {
+  const d = doctorIdentity;
+  return ['Consultorio' + (d.display_name ? ' ' + d.display_name : ''), d.location_text.split(' — ')[0]].filter(Boolean).join(sep);
+}
+
+function isSafeBrandImage(v) {
+  return /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v || '');
+}
+
+function applyDoctorIdentityToDom() {
+  const k = document.getElementById('doctorKicker');
+  if (k) k.textContent = [doctorIdentity.display_name, doctorIdentity.license_text].filter(Boolean).join(' · ') || 'ChronoMed VIP';
+  if (typeof document.querySelectorAll !== 'function') return;
+  document.querySelectorAll('[data-dr]').forEach(el => {
+    const t = dr(el.getAttribute('data-dr'), el.getAttribute('data-dr-form'));
+    el.textContent = el.getAttribute('data-dr') === '' ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  });
+}
+
+function doctorIdentityOwner() {
+  if (!authSession) return '';
+  return authSession.role === 'doctor' ? `doctor:${currentUserId()}` : `patient:${authSession.patient_key || ''}`;
+}
+
+function setDoctorIdentity(row) {
+  const next = emptyDoctorIdentity();
+  DOCTOR_IDENTITY_FIELDS.forEach(k => { next[k] = cleanIdentityText(row && row[k]); });
+  const changed = JSON.stringify(next) !== JSON.stringify(doctorIdentity);
+  doctorIdentity = next;
+  applyDoctorIdentityToDom();
+  return changed;
+}
+
+function restoreDoctorIdentity() {
+  let row = null;
+  try {
+    const c = JSON.parse(localStorage.getItem(DOCTOR_IDENTITY_STORAGE) || 'null');
+    if (c && c.owner && c.owner === doctorIdentityOwner()) row = c.row;
+  } catch (e) {}
+  setDoctorIdentity(row);
+}
+
+function resetDoctorIdentity() {
+  doctorBranding = { letterhead_b64: '', signature_b64: '' };
+  setDoctorIdentity(null);
+  try { localStorage.removeItem(DOCTOR_IDENTITY_STORAGE); } catch (e) {}
+}
+
+// RLS returns only the caller's own row (doctor) or their treating doctor's (patient).
+async function loadDoctorIdentity() {
+  const owner = doctorIdentityOwner();
+  if (!owner || typeof fetch !== 'function') return 'error';
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_branding?select=${DOCTOR_IDENTITY_FIELDS.join(',')}&limit=1`, { headers: sbHeaders() });
+    if (!r.ok) return 'error';
+    const rows = await r.json();
+    if (doctorIdentityOwner() !== owner) return 'error'; // account changed meanwhile
+    const row = (Array.isArray(rows) && rows[0]) || null;
+    const changed = setDoctorIdentity(row);
+    try { localStorage.setItem(DOCTOR_IDENTITY_STORAGE, JSON.stringify({ owner, row: doctorIdentity })); } catch (e) {}
+    if (changed && isLoggedIn()) { renderAll(); syncNativeAlarms(); }
+    return doctorIdentity.display_name ? 'ok' : 'missing';
+  } catch (e) { return 'error'; }
+}
 let currentOpenDocTitle = 'Documento_ChronoMed_VIP';
 let currentOpenDocSpec = null;
 let dismissedStudyBannerIds = new Set();
@@ -3849,7 +3956,7 @@ const DEFAULT_DOCTOR_NOTIF_PREFS = {
 function getNotifPrefsOwner() {
   const isDoc = isDoctorUnlocked();
   return {
-    ownerKey: isDoc ? 'doctor_global' : PATIENT_KEY,
+    ownerKey: isDoc ? (currentUserId() && `doctor_${currentUserId()}`) : PATIENT_KEY,
     userRole: isDoc ? 'doctor' : 'patient'
   };
 }
@@ -4859,7 +4966,7 @@ function openDayCompleteCelebration() {
     </div>
     <h3 class="cel-title" style="margin:0 0 5px;font-size:1.24rem;font-weight:900">🏆 ¡Día 100% Perfecto, ${escapeHtml(firstName)}!</h3>
     <div class="cel-quote" style="font-size:0.83rem;line-height:1.42;margin-bottom:4px">
-      Completaste todas tus indicaciones de hoy con precisión clínica. Tu constancia ya está registrada para el Dr. Melgarejo.
+      Completaste todas tus indicaciones de hoy con precisión clínica. Tu constancia ya está registrada para ${dr('el')}.
     </div>
     ${build7DayStreakStripHtml()}
     <div style="text-align:left;margin-bottom:13px">
@@ -5575,7 +5682,7 @@ function openSkipModal(medId) {
   openModal(`
     <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">⊘ Omitir dosis · ${escapeHtml(med.name)}</h3>
     <div style="font-size:0.86rem;color:var(--text-2);margin-bottom:10px">
-      Elegí el motivo para que quede registrado para el Dr. Melgarejo:
+      Elegí el motivo para que quede registrado para ${dr('el')}:
     </div>
     <div class="scale-row" style="margin-bottom:10px">
       ${activeSkips.map((r,i) => `<button type="button" class="scale-chip ${i===0?'active-warn':''}" style="height:auto;padding:7px 11px" onclick="pickSkipReason(this,'${escapeHtml(r)}')">${escapeHtml(r)}</button>`).join('')}
@@ -5655,7 +5762,7 @@ function saveWeeklyInjection(forceBypass72h) {
         Tu última aplicación semanal fue hace solo <strong>${hrsLabel} ${hrsLabel === 1 ? 'hora' : 'horas'}</strong>. Por seguridad clínica, debés esperar al menos <strong>72 horas (3 días)</strong> entre aplicaciones para evitar sobredosis y molestias digestivas intensas.
       </div>
       <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:14px">
-        Si ya te aplicaste hoy por indicación expresa del Dr. Melgarejo, podés confirmar el registro abajo; si fue un toque accidental, tocá <strong>Cancelar</strong>.
+        Si ya te aplicaste hoy por indicación expresa ${dr('del')}, podés confirmar el registro abajo; si fue un toque accidental, tocá <strong>Cancelar</strong>.
       </div>
       <div style="display:flex;gap:10px">
         <button type="button" class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
@@ -6617,7 +6724,7 @@ function stepAlcoholUnits(delta) {
 
 const CHECKIN_MOTIVATION_LINES = [
   'Cada día constante transforma tus biomarcadores, tu sueño y tu energía real.',
-  'Tu disciplina diaria le da al Dr. Melgarejo precisión quirúrgica para cuidar tu salud.',
+  'Tu disciplina diaria le da a tu médico precisión quirúrgica para cuidar tu salud.',
   'Los grandes resultados metabólicos se construyen con días sólidos como el de hoy.',
   'Excelente constancia: tu cuerpo, tu descanso y tu corazón lo agradecen.'
 ];
@@ -6919,7 +7026,7 @@ function evaluateCheckinCriticalFlags(c) {
         id: 'hyper_severe',
         severity: 'urgent',
         title: `🩸 Hiperglucemia elevada (${g} mg/dL)`,
-        guidance: 'Reforzá hidratación con agua sin azúcar, verificá que no hayas omitido medicación y avisá al Dr. Melgarejo. Si tenés náuseas, vómitos, dolor abdominal o falta de aire, acudí a Urgencias.'
+        guidance: `Reforzá hidratación con agua sin azúcar, verificá que no hayas omitido medicación y avisá ${dr('al')}. Si tenés náuseas, vómitos, dolor abdominal o falta de aire, acudí a Urgencias.`
       });
     }
   }
@@ -6939,7 +7046,7 @@ function evaluateCheckinCriticalFlags(c) {
       id: 'sglt2_sickday',
       severity: 'emergency',
       title: '⚠️ Protocolo Día de Enfermedad (iSGLT2 — riesgo euDKA)',
-      guidance: 'Tu esquema incluye un inhibidor SGLT2 (ej. Dapagliflozina). Ante vómitos, diarrea, deshidratación o ayuno prolongado: pausá temporalmente esa toma y avisá al Dr. Melgarejo. Si sentís dolor abdominal, náuseas persistentes, cansancio extremo o respiración acelerada, acudí a Urgencias incluso si tu glucemia está normal.'
+      guidance: `Tu esquema incluye un inhibidor SGLT2 (ej. Dapagliflozina). Ante vómitos, diarrea, deshidratación o ayuno prolongado: pausá temporalmente esa toma y avisá ${dr('al')}. Si sentís dolor abdominal, náuseas persistentes, cansancio extremo o respiración acelerada, acudí a Urgencias incluso si tu glucemia está normal.`
     });
   }
   return flags;
@@ -6962,7 +7069,7 @@ function openClinicalSafetyTriageModal(flags) {
     `).join('')}
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
       <button type="button" class="btn-primary" style="background:var(--danger);color:#FFF;border:none" onclick="closeModal(); openAdverseReportModal()">
-        📸 Enviar reporte inmediato al Dr. Melgarejo
+        📸 Enviar reporte inmediato ${dr('al')}
       </button>
       <button type="button" class="btn-secondary" style="width:100%" onclick="closeModal()">
         Entendido, cerrar aviso
@@ -7201,15 +7308,17 @@ function saveDietGuide() {
 
 async function ensureDoctorBrandingLoaded() {
   if (doctorBranding.letterhead_b64 && doctorBranding.signature_b64) return doctorBranding;
+  const owner = doctorIdentityOwner();
   if (typeof fetch !== 'function') return doctorBranding;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_branding?branding_id=eq.dr_felipe_melgarejo&select=letterhead_b64,signature_b64&limit=1`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_branding?select=letterhead_b64,signature_b64&limit=1`, {
       headers: sbHeaders()
     });
     if (r.ok) {
       const rows = await r.json();
-      if (rows && rows[0]) {
-        doctorBranding = rows[0];
+      if (rows && rows[0] && doctorIdentityOwner() === owner) {
+        const { letterhead_b64: lh, signature_b64: sg } = rows[0];
+        doctorBranding = { letterhead_b64: isSafeBrandImage(lh) ? lh : '', signature_b64: isSafeBrandImage(sg) ? sg : '' };
       }
     }
   } catch (e) {}
@@ -7239,7 +7348,7 @@ function renderPatientOrders() {
       const statusHtml = canEmit
         ? `<span class="goal-pill met">✅ Autorizada (${o.prints_remaining} ${o.prints_remaining===1?'emisión':'emisiones'} disponible)</span>`
         : o.reprint_requested
-          ? `<span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">⏳ Reimpresión solicitada al Dr. Melgarejo</span>`
+          ? `<span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">⏳ Reimpresión solicitada ${dr('al')}</span>`
           : `<span class="goal-pill off">🔒 Emitida · Requiere autorización para reimprimir</span>`;
       return `
         <div class="order-card rx-card">
@@ -7252,7 +7361,7 @@ function renderPatientOrders() {
             </button>
           ` : `
             <button class="btn-primary" ${o.reprint_requested ? 'disabled style="opacity:0.65"' : ''} onclick="requestRxReprint('${o.order_id}')">
-              ${o.reprint_requested ? '⏳ Esperando autorización del Dr. Melgarejo' : '📩 Solicitar autorización de reimpresión'}
+              ${o.reprint_requested ? `⏳ Esperando autorización ${dr('del')}` : '📩 Solicitar autorización de reimpresión'}
             </button>
           `}
         </div>
@@ -7269,7 +7378,7 @@ function renderPatientOrders() {
     } else if (otherOrders.length > 0) {
       sumEl.innerHTML = `<div style="font-size:0.78rem;color:var(--emerald);font-weight:800;margin-bottom:10px">✓ No tenés estudios sin realizar en este momento.</div>`;
     } else {
-      sumEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-3);margin-bottom:8px">Pedidos exactos redactados por el Dr. Felipe Melgarejo:</div>`;
+      sumEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-3);margin-bottom:8px">Pedidos exactos redactados por ${dr('el', 'name')}:</div>`;
     }
   }
 
@@ -7282,7 +7391,7 @@ function renderPatientOrders() {
         ? `<div class="order-urgent-tag">🚨 PENDIENTE · FALTA REALIZAR${o.daily_reminder ? ' (AVISO DIARIO)' : ''}</div>`
         : '';
       const statusPill = o.doctor_verified
-        ? `<span class="goal-pill met">✅ Realizado y Verificado por Dr. Melgarejo</span>`
+        ? `<span class="goal-pill met">✅ Realizado y Verificado por ${dr('')}</span>`
         : o.patient_done_at
           ? `<span class="goal-pill" style="background:var(--warn-bg);color:var(--warn)">⏳ Marcaste realizado · Esperando verificación médica</span>`
           : '';
@@ -7378,7 +7487,7 @@ function renderStudyRemindersBanner() {
       <div class="study-reminder-badge">🧪 ESTUDIO PENDIENTE · RECORDATORIO DIARIO</div>
       <div style="font-size:1.05rem;font-weight:900;margin-bottom:3px;padding-right:34px">${escapeHtml(o.title)}</div>
       <div style="font-size:0.82rem;opacity:0.93;line-height:1.42;margin-bottom:12px">
-        Fecha de indicación: <strong>${escapeHtml(o.order_date || 'Vigente')}</strong>. Este aviso se repetirá cada día hasta que <strong>subas el resultado</strong> y el Dr. Melgarejo lo verifique.
+        Fecha de indicación: <strong>${escapeHtml(o.order_date || 'Vigente')}</strong>. Este aviso se repetirá cada día hasta que <strong>subas el resultado</strong> y ${dr('el')} lo verifique.
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <button class="btn-ver-pedido-hot" onclick="openOfficialOrder('${o.order_id}', false)">📄 VER PEDIDO</button>
@@ -7476,7 +7585,7 @@ async function patientMarkOrderDone(orderId, opts = {}) {
     if (!opts || !opts.suppressPush) {
       fireWebPush('doctor', '🧪 Estudio marcado como realizado', `${patientProfile.name} confirmó que ya se realizó "${o ? o.title : 'su estudio'}". Tocá para verificar.`, 'studies', `ord_done:${orderId}:${doneAt}`);
     }
-    showToast('✓ Confirmado · Aviso pausado hasta verificación del Dr. Melgarejo');
+    showToast(`✓ Confirmado · Aviso pausado hasta verificación ${dr('del')}`);
   } catch (e) {
     showToast('Error de conexión al confirmar estudio');
   }
@@ -7557,7 +7666,7 @@ async function doctorVerifyOrder(orderId) {
     haptic('success');
     syncNativeAlarms();
     renderAll();
-    sendDoctorAlertDirect('Estudio verificado ✓', `El Dr. Felipe Melgarejo verificó "${o.title}". Tu recordatorio diario quedó desactivado.`, `ORD_STUDY:${orderId}`, { category: 'orders_rx' });
+    sendDoctorAlertDirect('Estudio verificado ✓', `${dr('El', 'name')} verificó "${o.title}". Tu recordatorio diario quedó desactivado.`, `ORD_STUDY:${orderId}`, { category: 'orders_rx' });
     showToast('✅ Confirmado y archivado en tu sección de Laboratorios');
   } catch (e) {
     showToast('Error al verificar estudio');
@@ -8356,7 +8465,7 @@ async function requestRxReprint(orderId) {
     haptic('success');
     renderPatientOrders();
     fireWebPush('doctor', '💊 Solicitud de reimpresión de receta', `${patientProfile.name} solicitó autorización para reimprimir ${o ? o.title : 'su receta'}.`, 'rx_reprint', `rx_req:${orderId}`);
-    showToast('📩 Solicitud enviada al Dr. Melgarejo');
+    showToast(`📩 Solicitud enviada ${dr('al')}`);
   } catch (e) {
     showToast('Error de conexión al enviar solicitud');
   }
@@ -8381,7 +8490,7 @@ async function authorizeRxReprint(orderId, mode) {
     renderPatientOrders();
     renderMedico();
     if (mode > 0) {
-      sendDoctorAlertDirect('Receta autorizada para emitir', `El Dr. Melgarejo autorizó la emisión/reimpresión de ${o.title}. Ingresá a la pestaña Estudios para emitir tu PDF oficial.`, `ORD_RX:${orderId}`, { category: 'orders_rx' });
+      sendDoctorAlertDirect('Receta autorizada para emitir', `${dr('El')} autorizó la emisión/reimpresión de ${o.title}. Ingresá a la pestaña Estudios para emitir tu PDF oficial.`, `ORD_RX:${orderId}`, { category: 'orders_rx' });
       showToast('✅ Reimpresión autorizada (+1) y aviso enviado');
     } else {
       showToast('🔒 Emisión de receta bloqueada');
@@ -8420,10 +8529,10 @@ async function openOfficialOrder(orderId, skipConsume) {
 
   document.getElementById('officialPaperBody').innerHTML = `
     ${brand.letterhead_b64
-      ? `<img src="${brand.letterhead_b64}" class="official-lh" alt="Dr. Felipe Melgarejo González" />`
+      ? `<img src="${brand.letterhead_b64}" class="official-lh" alt="${dr('', 'full')}" />`
       : `<div style="text-align:center;border-bottom:2px dotted #222;padding-bottom:10px;margin-bottom:14px">
-           <div style="font-size:1.45rem;font-weight:900;font-style:italic">Dr. Felipe Melgarejo González</div>
-           <div style="font-size:0.88rem">Médico, Especialista en Medicina Interna. Reg. Prof. 23.499 · Asunción — Paraguay</div>
+           <div style="font-size:1.45rem;font-weight:900;font-style:italic">${dr('', 'full')}</div>
+           <div style="font-size:0.88rem">${doctorCredentials(true)}</div>
          </div>`
     }
     <div class="official-meta">
@@ -8436,8 +8545,8 @@ async function openOfficialOrder(orderId, skipConsume) {
     ${motiveHtml}
     <div class="official-sig-wrap">
       ${brand.signature_b64
-        ? `<img src="${brand.signature_b64}" alt="Firma y Sello Dr. Felipe Melgarejo" />`
-        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">Dr. Felipe Melgarejo<br/>Medicina Interna · Reg. Prof. 23.499</div>`
+        ? `<img src="${brand.signature_b64}" alt="Firma y Sello ${dr('', 'name')}" />`
+        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">${dr('', 'name')}<br/>${doctorCredentials()}</div>`
       }
     </div>
     <div class="official-footer-bar"></div>
@@ -8487,7 +8596,7 @@ async function shareGeneratedPdfWhatsApp() {
         await navigator.share({
           files: [file],
           title: fileName.replace(/\.pdf$/i, ''),
-          text: `Documento oficial — Dr. Felipe Melgarejo González`
+          text: `Documento oficial — ${dr('', 'full')}`
         });
         return;
       }
@@ -8960,9 +9069,11 @@ async function submitUnifiedLogin() {
     resetTransientUiState();
     applyAuthUiVisibility();
     haptic('success');
+    resetDoctorIdentity();
+    const identityStatus = await loadDoctorIdentity();
 
     if (role === 'doctor') {
-      showToast('🩺 Bienvenido, Dr. Melgarejo');
+      showToast(doctorIdentity.display_name ? `🩺 Hola, ${dr('')}` : '🩺 Sesión médica iniciada');
       await loadDoctorPatients();
       if (doctorPatients.length) {
         const match = doctorPatients.find(p => p.patient_key === PATIENT_KEY) || doctorPatients[0];
@@ -8980,6 +9091,7 @@ async function submitUnifiedLogin() {
       await runSync(false, true);
       syncNativeAlarms();
       switchTab('medico');
+      if (identityStatus === 'missing') openDoctorProfileModal();
     } else {
       showToast('✓ Acceso verificado — tu sesión queda guardada');
       await runSync(false, true);
@@ -9144,6 +9256,7 @@ function signOutNow() {
   syncInFlight = false;
   resetTransientUiState();
   authSession = null;
+  resetDoctorIdentity();
   PATIENT_KEY = '';
   patientProfile = createEmptyPatientProfile();
   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -9193,6 +9306,103 @@ function openChangePasswordModal() {
       <button class="btn-primary" style="flex:1" onclick="saveNewDoctorPassword()">Guardar clave</button>
     </div>
   `);
+}
+
+// --- Doctor profile editor ---
+let profileImageDraft = {};
+
+async function openDoctorProfileModal() {
+  const brand = await ensureDoctorBrandingLoaded();
+  if (!isDoctorUnlocked()) return;
+  profileImageDraft = {};
+  const d = doctorIdentity;
+  const field = (id, label, value, ph) => `
+      <label for="${id}" style="font-weight:800;display:block;margin-bottom:3px">${label}</label>
+      <input type="text" id="${id}" value="${escapeHtml(value)}" placeholder="${ph}" maxlength="120" style="width:100%;margin-bottom:8px" />`;
+  const image = (key, label) => `
+      <label for="dp_${key}" style="font-weight:800;display:block;margin-bottom:3px">${label}</label>
+      <img id="dpPrev_${key}" alt="${label}" src="${brand[key] || ''}" style="${brand[key] ? '' : 'display:none;'}max-width:100%;max-height:90px;background:#FFF;border:1px solid var(--border);border-radius:8px;margin-bottom:4px" />
+      <input type="file" id="dp_${key}" accept="image/png,image/jpeg" style="width:100%;margin-bottom:10px" onchange="handleProfileImage('${key}', this)" />`;
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.1rem;font-weight:900">🩺 Mi perfil profesional</h3>
+    <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">Tus pacientes ven estos datos en la app, los avisos y los documentos.</div>
+    <div style="max-height:62vh;overflow-y:auto;font-size:0.84rem">
+      ${field('dpName', 'Nombre para tus pacientes *', d.display_name, 'Ej: Dra. Ana Pérez')}
+      ${field('dpFull', 'Nombre completo para documentos', d.full_name, 'Ej: Dra. Ana Pérez Gómez')}
+      ${field('dpShort', 'Nombre corto', d.short_name, 'Ej: Dra. Pérez')}
+      ${field('dpSpec', 'Especialidad *', d.specialty, 'Ej: Cardiología')}
+      ${field('dpLic', 'Registro profesional *', d.license_text, 'Ej: Reg. Prof. 12.345')}
+      ${field('dpLoc', 'Ciudad y país', d.location_text, 'Ej: Asunción — Paraguay')}
+      ${image('letterhead_b64', 'Membrete (imagen horizontal)')}
+      ${image('signature_b64', 'Firma y sello')}
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1.2" id="btnSaveProfile" onclick="saveDoctorProfile()">✓ Guardar perfil</button>
+    </div>
+  `);
+}
+
+// Re-encodes to PNG (the PDF renderer only embeds PNG) and drops photo metadata.
+async function handleProfileImage(key, input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; });
+    const scale = Math.min(1, (key === 'letterhead_b64' ? 1200 : 600) / img.naturalWidth);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/png');
+    if (!isSafeBrandImage(data) || data.length > 2000000) { input.value = ''; showToast('Imagen muy pesada. Recortala y probá de nuevo'); return; }
+    profileImageDraft[key] = data;
+    const prev = document.getElementById(`dpPrev_${key}`);
+    if (prev) { prev.src = data; prev.style.display = ''; }
+  } catch (e) {
+    input.value = '';
+    showToast('No se pudo leer la imagen. Usá PNG o JPG');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function saveDoctorProfile() {
+  const val = (id) => cleanIdentityText(document.getElementById(id).value);
+  const row = {
+    display_name: val('dpName'), full_name: val('dpFull') || val('dpName'), short_name: val('dpShort') || val('dpName'),
+    specialty: val('dpSpec'), license_text: val('dpLic'), location_text: val('dpLoc'), ...profileImageDraft
+  };
+  if (!row.display_name || !row.specialty || !row.license_text) { showToast('Completá nombre, especialidad y registro'); return; }
+  const btn = document.getElementById('btnSaveProfile');
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const uid = currentUserId();
+    if (!uid) throw new Error('No session');
+    const send = (method, qs, body) => fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_branding${qs}`, {
+      method, headers: doctorHeaders({ 'Prefer': 'return=representation' }), body: JSON.stringify(body)
+    });
+    row.updated_at = new Date().toISOString();
+    let r = await send('PATCH', `?doctor_id=eq.${encodeURIComponent(uid)}&select=branding_id`, row);
+    if (r.ok && !(await r.json()).length) r = await send('POST', '?select=branding_id', { branding_id: `doc_${uid}`, doctor_id: uid, ...row });
+    if (!r.ok) throw new Error('Save failed');
+    Object.assign(doctorBranding, profileImageDraft);
+    profileImageDraft = {};
+    setDoctorIdentity(row);
+    try { localStorage.setItem(DOCTOR_IDENTITY_STORAGE, JSON.stringify({ owner: doctorIdentityOwner(), row: doctorIdentity })); } catch (e) {}
+    closeModal();
+    renderAll();
+    haptic('success');
+    showToast('✓ Perfil profesional guardado');
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = '✓ Guardar perfil';
+    showToast('No se pudo guardar el perfil. Probá de nuevo');
+  }
 }
 
 async function saveNewDoctorPassword() {
@@ -9931,7 +10141,7 @@ function applyProfileToDom() {
   const nEl = document.querySelector('.patient-name');
   if (mEl) mEl.textContent = patientProfile.initials || 'VIP';
   if (nEl) nEl.textContent = patientProfile.name || 'Paciente VIP';
-  document.title = patientProfile.name ? `ChronoMed VIP · ${patientProfile.name}` : 'ChronoMed VIP · Dr. Felipe Melgarejo';
+  document.title = patientProfile.name ? `ChronoMed VIP · ${patientProfile.name}` : 'ChronoMed VIP';
   const tEl = document.getElementById('docPatientTitle');
   if (tEl) tEl.textContent = `${patientProfile.name || 'Paciente VIP'}${patientProfile.age ? ' · ' + patientProfile.age : ''}${patientProfile.ci ? ' · C.I. ' + patientProfile.ci : ''}`;
   const dEl = document.getElementById('docPatientDiag');
@@ -10369,7 +10579,7 @@ async function createPatientAccessLink(patientKey, fullName) {
     });
     const res = await resp.json();
     if (!resp.ok || !res.ok) throw new Error(res.error || 'No se pudo crear el enlace');
-    lastAccessMessage = `Hola ${fullName.split(' ')[0]}, este es tu acceso privado a ChronoMed VIP (Dr. Felipe Melgarejo):\n\n🔐 Tocá acá para crear tu contraseña:\n${PWA_BASE_URL}#acceso=${res.token}\n\n👤 Tu usuario: ${res.username}\n\n• El enlace es personal, sirve una sola vez y vence pronto: abrilo apenas puedas y no lo reenvíes.\n• Si venció, avisame y te mando otro.\n• En iPhone: después de crear tu contraseña, abrí ${PWA_BASE_URL} en Safari → Compartir → Agregar a pantalla de inicio.`;
+    lastAccessMessage = `Hola ${fullName.split(' ')[0]}, este es tu acceso privado a ChronoMed VIP (${dr('', 'name')}):\n\n🔐 Tocá acá para crear tu contraseña:\n${PWA_BASE_URL}#acceso=${res.token}\n\n👤 Tu usuario: ${res.username}\n\n• El enlace es personal, sirve una sola vez y vence pronto: abrilo apenas puedas y no lo reenvíes.\n• Si venció, avisame y te mando otro.\n• En iPhone: después de crear tu contraseña, abrí ${PWA_BASE_URL} en Safari → Compartir → Agregar a pantalla de inicio.`;
     openModal(`
       <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🔐 Enlace listo para ${escapeHtml(fullName)}</h3>
       <div style="font-size:0.84rem;color:var(--text-2);line-height:1.5;margin-bottom:14px">
@@ -10401,7 +10611,7 @@ function copyAccessMessage() {
 function shareCurrentPatientLink() {
   const found = doctorPatients.find(p => p.patient_key === PATIENT_KEY);
   const uname = (found && found.patient_username) || patientProfile.name.split(' ')[0].toLowerCase();
-  const msg = `Hola ${patientProfile.name.split(' ')[0]}, podés ingresar a tu app privada ChronoMed VIP (Dr. Felipe Melgarejo) acá:\n\n🔗 ${PWA_BASE_URL}\n👤 Usuario: ${uname}\n\n• En iPhone: abrí en Safari → Compartir → Agregar a pantalla de inicio.\n• Tu sesión queda guardada tras el primer ingreso.`;
+  const msg = `Hola ${patientProfile.name.split(' ')[0]}, podés ingresar a tu app privada ChronoMed VIP (${dr('', 'name')}) acá:\n\n🔗 ${PWA_BASE_URL}\n👤 Usuario: ${uname}\n\n• En iPhone: abrí en Safari → Compartir → Agregar a pantalla de inicio.\n• Tu sesión queda guardada tras el primer ingreso.`;
   if (isNative()) {
     try { window.AndroidBridge.shareText(`Acceso ChronoMed VIP - ${patientProfile.name}`, msg); return; } catch (e) {}
   }
@@ -10825,7 +11035,7 @@ function openSendDoctorAlertModal() {
     <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:8px">
       Aparecerá al instante en la pantalla principal de <strong>${escapeHtml(patientProfile.name)}</strong> y te avisará cuando lo confirme.
     </div>
-    <input type="text" id="daTitle" value="Nueva indicación del Dr. Melgarejo" style="width:100%;margin-bottom:8px;font-weight:800" />
+    <input type="text" id="daTitle" value="Nueva indicación ${dr('del')}" style="width:100%;margin-bottom:8px;font-weight:800" />
     <textarea id="daMessage" rows="3" placeholder="Ej: Por tu LDL de 68 sumamos Ezetimibe 10 mg con la cena desde hoy. Cualquier molestia avisame por acá." style="width:100%;margin-bottom:12px;font-family:inherit;padding:10px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text)"></textarea>
     <div style="display:flex;gap:10px">
       <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
@@ -10877,7 +11087,7 @@ async function acknowledgeDoctorAlert(alertId) {
   if (al) al.acknowledged_at = nowIso;
   haptic('success');
   renderCrono();
-  showToast('✓ Confirmación enviada al Dr. Melgarejo');
+  showToast(`✓ Confirmación enviada ${dr('al')}`);
   try {
     await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&alert_id=eq.${encodeURIComponent(alertId)}`, {
       method: 'PATCH',
@@ -10935,16 +11145,16 @@ function renderDoctorAlertsBanner() {
       const emoji = cs.slice('REINFORCEMENT:'.length) || '👏';
       return `
         <div class="doc-reinforce-card">
-          <div class="doc-alert-badge" style="color:var(--gold-bright)">${escapeHtml(emoji)} Reconocimiento del Dr. Felipe Melgarejo</div>
+          <div class="doc-alert-badge" style="color:var(--gold-bright)">${escapeHtml(emoji)} Reconocimiento ${dr('del', 'name')}</div>
           <div style="font-size:1.03rem;font-weight:900;margin-bottom:4px">${escapeHtml(a.title)}</div>
           <div style="font-size:0.88rem;opacity:0.95;line-height:1.45;margin-bottom:12px">${escapeHtml(a.message)}</div>
-          <button class="btn-block-complete" onclick="acknowledgeDoctorAlert('${a.alert_id}')">🙏 ¡Gracias, Doctor!</button>
+          <button class="btn-block-complete" onclick="acknowledgeDoctorAlert('${a.alert_id}')">🙏 ¡Gracias!</button>
         </div>
       `;
     }
     return `
       <div class="doc-alert-banner">
-        <div class="doc-alert-badge">📩 Indicación del Dr. Felipe Melgarejo</div>
+        <div class="doc-alert-badge">📩 Indicación ${dr('del', 'name')}</div>
         <div style="font-size:1.05rem;font-weight:900;margin-bottom:4px">${escapeHtml(a.title)}</div>
         <div style="font-size:0.88rem;opacity:0.93;line-height:1.45;margin-bottom:12px">${escapeHtml(a.message)}</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -11132,7 +11342,7 @@ async function saveAdverseReport() {
   haptic('success');
   closeModal();
   renderAdverseLists();
-  showToast('🚨 Reporte enviado al Dr. Melgarejo');
+  showToast(`🚨 Reporte enviado ${dr('al')}`);
 
   try {
     await refreshDoctorTokenIfNeeded();
@@ -11230,8 +11440,8 @@ async function submitAdverseReview(reportId) {
       })
     });
     const alertMsg = comment
-      ? `El Dr. Felipe Melgarejo revisó tu reporte "${r.category}" y dejó un comentario para vos.`
-      : `El Dr. Felipe Melgarejo revisó tu reporte "${r.category}".`;
+      ? `${dr('El', 'name')} revisó tu reporte "${r.category}" y dejó un comentario para vos.`
+      : `${dr('El', 'name')} revisó tu reporte "${r.category}".`;
     sendDoctorAlertDirect(`Reporte revisado: ${r.category}`, alertMsg, `ADV_REVIEW:${reportId}`, { category: 'doctor_notes' });
     showToast('✅ Reporte revisado y paciente notificado');
   } catch (e) {
@@ -11262,10 +11472,10 @@ function openAdverseDetailModal(reportId, alertId) {
     }
     ${r.doctor_comment ? `
       <div class="adv-doc-reply-box" style="margin-bottom:12px">
-        <div style="font-size:0.72rem;font-weight:900;color:var(--emerald);text-transform:uppercase;margin-bottom:3px">💬 Comentario del Dr. Felipe Melgarejo</div>
+        <div style="font-size:0.72rem;font-weight:900;color:var(--emerald);text-transform:uppercase;margin-bottom:3px">💬 Comentario ${dr('del', 'name')}</div>
         <div style="font-size:0.88rem;line-height:1.45">${escapeHtml(r.doctor_comment)}</div>
       </div>
-    ` : (r.doctor_reviewed ? `<div class="alert-banner ok" style="margin-bottom:12px">✓ Revisado por el Dr. Felipe Melgarejo.</div>` : `<div class="alert-banner warn" style="margin-bottom:12px">⏳ Pendiente de revisión del médico.</div>`)}
+    ` : (r.doctor_reviewed ? `<div class="alert-banner ok" style="margin-bottom:12px">✓ Revisado por ${dr('el', 'name')}.</div>` : `<div class="alert-banner warn" style="margin-bottom:12px">⏳ Pendiente de revisión del médico.</div>`)}
     <div style="display:flex;gap:8px">
       <button type="button" class="btn-primary" style="flex:1" onclick="${alertId ? `acknowledgeDoctorAlert('${alertId}'); ` : ''}closeModal()">✓ Entendido</button>
     </div>
@@ -11504,7 +11714,7 @@ function getTutorialSteps(mode) {
     {
       short: 'Tu Plan', icon: '✨', title: `¡Hola, ${escapeHtml(patFirstName)}! Tu Plan VIP Personalizado`,
       actionLabel: 'Ir a mi Cronoterapia →', actionTab: 'crono',
-      body: `<div class="tut-box">Esta guía fue armada especialmente para <strong>tu esquema exacto</strong> indicado por el Dr. Felipe Melgarejo. Tu sesión privada queda guardada en este teléfono.</div>
+      body: `<div class="tut-box">Esta guía fue armada especialmente para <strong>tu esquema exacto</strong> indicado por ${dr('el', 'name')}. Tu sesión privada queda guardada en este teléfono.</div>
              <div class="tut-mock">
                <div><strong>Tu rutina diaria configurada:</strong></div>
                <div class="tut-mock-chips">${activeBlockChips.join('')}</div>
@@ -11514,7 +11724,7 @@ function getTutorialSteps(mode) {
     {
       short: 'Crono', icon: '⏱️', title: 'Tomas en 1 Toque, Pastillero y Racha',
       actionLabel: 'Abrir Crono ahora →', actionTab: 'crono',
-      body: `<div class="tut-box">Tus franjas horarias están ordenadas según tu plan exacto con el Dr. Felipe Melgarejo. Al marcar cada toma o bloque sumás progreso y racha diaria (podés silenciar los sonidos en la tarjeta de logro si preferís).</div>
+      body: `<div class="tut-box">Tus franjas horarias están ordenadas según tu plan exacto con ${dr('el', 'name')}. Al marcar cada toma o bloque sumás progreso y racha diaria (podés silenciar los sonidos en la tarjeta de logro si preferís).</div>
              <div class="tut-mock">
                <div><strong>Atajos útiles en tu pantalla principal:</strong></div>
                <div class="tut-mock-chips">
@@ -11569,7 +11779,7 @@ function getTutorialSteps(mode) {
                  <span class="tut-mock-chip ok">💬 Respuesta del médico</span>
                </div>
              </div>
-             <div class="tut-box">El Dr. Melgarejo recibe el aviso al instante y puede enviarte un comentario clínico directo a tu app.</div>`
+             <div class="tut-box">${dr('El')} recibe el aviso al instante y puede enviarte un comentario clínico directo a tu app.</div>`
     },
     {
       short: 'Estudios', icon: '📋', title: 'Pedidos, Recetas y Escáner Multi-Hoja',
@@ -11588,7 +11798,7 @@ function getTutorialSteps(mode) {
     {
       short: 'Consulta', icon: '🩺', title: 'Consulta Agendada, Calendario y Cuestionario',
       actionLabel: 'Ver Mi Consulta →', actionTab: 'estudios',
-      body: `<div class="tut-box">Cuando el Dr. Melgarejo agenda tu próxima consulta, ves una tarjeta azul serena con fecha, hora y un botón para <strong>guardarla en el Calendario real de tu teléfono</strong>.</div>
+      body: `<div class="tut-box">Cuando ${dr('el')} agenda tu próxima consulta, ves una tarjeta azul serena con fecha, hora y un botón para <strong>guardarla en el Calendario real de tu teléfono</strong>.</div>
              <div class="tut-mock">
                <div><strong>Preparación sin estrés:</strong></div>
                <div class="tut-mock-chips">
@@ -11711,7 +11921,7 @@ function exportClinicalReport() {
   const patLabel = `${patientProfile.name || 'Paciente VIP'}${patientProfile.age ? ' (' + patientProfile.age + (patientProfile.ci ? ' · C.I. ' + patientProfile.ci : '') + ')' : ''}`;
   const lines = [
     `🩺 *INFORME DE ADHERENCIA VIP — ChronoMed*`,
-    `👨‍⚕️ Dr. Felipe Melgarejo González · Medicina Interna · Reg. Prof. 23.499`,
+    `👨‍⚕️ ${[dr('', 'full'), doctorCredentials()].filter(Boolean).join(' · ')}`,
     `👤 Paciente: ${patLabel}`,
     `📅 Fecha: ${formatHumanDate(today)}`,
     `📊 Adherencia 7 días: *${s7.pct}%* (${s7.totalTaken}/${s7.totalExpected} tomas) · Racha: ${streak} días`,
@@ -12113,7 +12323,7 @@ function renderSemanal() {
     if (wk.enabled && gapDays !== null && gapDays >= 14) {
       gapBox.innerHTML = `
         <div class="alert-banner danger" style="margin-bottom:12px">
-          ⚠️ <strong>Brecha de dosis (${gapDays} días desde tu última aplicación):</strong> por seguridad y para evitar molestias digestivas intensas, consultá con el <strong>Dr. Felipe Melgarejo</strong> antes de aplicar tu dosis habitual para confirmar si conviene reiniciar escalonadamente.
+          ⚠️ <strong>Brecha de dosis (${gapDays} días desde tu última aplicación):</strong> por seguridad y para evitar molestias digestivas intensas, consultá con <strong>${dr('el', 'name')}</strong> antes de aplicar tu dosis habitual para confirmar si conviene reiniciar escalonadamente.
         </div>
       `;
     } else {
@@ -12419,12 +12629,12 @@ function renderGiTriageGuide(c) {
   box.innerHTML = `
     ${sglt2Alert ? `
       <div class="alert-banner danger" style="margin-bottom:8px">
-        🚨 <strong>Protocolo Día de Enfermedad (iSGLT2):</strong> ante vómitos, diarrea o deshidratación, pausá temporalmente tu iSGLT2 (ej. Dapagliflozina) y avisá al Dr. Melgarejo. Si aparece dolor abdominal intenso o falta de aire, acudí a Urgencias <strong>incluso con glucemia normal</strong>.
+        🚨 <strong>Protocolo Día de Enfermedad (iSGLT2):</strong> ante vómitos, diarrea o deshidratación, pausá temporalmente tu iSGLT2 (ej. Dapagliflozina) y avisá ${dr('al')}. Si aparece dolor abdominal intenso o falta de aire, acudí a Urgencias <strong>incluso con glucemia normal</strong>.
       </div>
     ` : ''}
     ${tips.length ? `
       <div class="triage-card">
-        <div style="font-weight:900;color:var(--gold-bright);margin-bottom:4px">🩺 Guía rápida de manejo seguro · Dr. Melgarejo</div>
+        <div style="font-weight:900;color:var(--gold-bright);margin-bottom:4px">🩺 Guía rápida de manejo seguro · ${dr('')}</div>
         <div>${tips.join('<br/>')}</div>
         <div style="font-size:0.73rem;opacity:0.82;margin-top:6px">Si los síntomas persisten o empeoran, tocá <strong>📸 Reportar efecto adverso</strong> arriba para avisar de inmediato.</div>
       </div>
@@ -12688,7 +12898,7 @@ async function sendQuickReinforcement(patientKey, fullName, ev) {
   if (!patientKey) return;
   const firstName = String(fullName || 'Paciente').trim().split(/\s+/)[0];
   const alertId = `reinf_${Date.now()}`;
-  const title = '👏 Reconocimiento del Dr. Felipe Melgarejo';
+  const title = `👏 Reconocimiento ${dr('del', 'name')}`;
   const message = `¡Excelente constancia, ${firstName}! Estoy viendo tu adherencia y seguimiento en ChronoMed VIP — seguí así, cada día suma a tus metas.`;
   const row = {
     patient_key: patientKey,
@@ -13320,7 +13530,7 @@ function renderPatientNotifCenter() {
     },
     {
       key: 'doctor_notes',
-      title: '🩺 Indicaciones y comentarios del Dr. Melgarejo',
+      title: `🩺 Indicaciones y comentarios ${dr('del')}`,
       sub: 'Cambios de protocolo, avisos en vivo y respuestas a reportes'
     },
     {
@@ -13471,28 +13681,28 @@ function syncNativeAlarms() {
     if (ctrlDays === 2) {
       arr.push({
         hour: 20, minute: 30, weekday: todayWeekday, oneShot: true, triggerAtMs: makeTodayAtMs(20, 30),
-        title: '🩺 Consulta en 2 días · Dr. Felipe Melgarejo',
+        title: `🩺 Consulta en 2 días · ${dr('', 'name')}`,
         body: qActiveAlarm
           ? (progAlarm.complete
               ? `Tu consulta es el ${datePyAlarm}${timeSuffix}. Tu cuestionario ya está listo (podés editarlo en Estudios).`
               : `Tu consulta es el ${datePyAlarm}${timeSuffix}. Completá tu cuestionario pre-consulta esta noche con tranquilidad.`)
-          : `Tu consulta con el Dr. Felipe Melgarejo es el ${datePyAlarm}${timeSuffix}. Revisá si tenés estudios por subir.`,
+          : `Tu consulta con ${dr('el', 'name')} es el ${datePyAlarm}${timeSuffix}. Revisá si tenés estudios por subir.`,
         skipDate: ''
       });
     } else if (ctrlDays === 1 && qActiveAlarm && !progAlarm.complete) {
       arr.push({
         hour: 20, minute: 30, weekday: todayWeekday, oneShot: true, triggerAtMs: makeTodayAtMs(20, 30),
-        title: '🩺 Mañana es tu consulta · Dr. Felipe Melgarejo',
+        title: `🩺 Mañana es tu consulta · ${dr('', 'name')}`,
         body: `Recordatorio sereno: completá tu cuestionario pre-consulta antes de dormir para aprovechar mejor tu turno del ${datePyAlarm}${timeSuffix}.`,
         skipDate: ''
       });
     } else if (ctrlDays === 0) {
       arr.push({
         hour: 8, minute: 0, weekday: todayWeekday, oneShot: true, triggerAtMs: makeTodayAtMs(8, 0),
-        title: `🩺 Hoy es tu consulta${timeSuffix} · Dr. Felipe Melgarejo`,
+        title: `🩺 Hoy es tu consulta${timeSuffix} · ${dr('', 'name')}`,
         body: qActiveAlarm && !progAlarm.complete
           ? 'Buen día. Recordá completar tu cuestionario pre-consulta antes de asistir a tu turno.'
-          : 'Buen día. Tu consulta con el Dr. Felipe Melgarejo es hoy.',
+          : `Buen día. Tu consulta con ${dr('el', 'name')} es hoy.`,
         skipDate: ''
       });
     }
@@ -13616,14 +13826,14 @@ function addConsultationToRealCalendar() {
   const isDoc = isDoctorUnlocked();
   const title = isDoc
     ? `Consulta VIP · ${patientProfile.name || 'Paciente'}`
-    : 'Consulta Médica · Dr. Felipe Melgarejo González';
+    : `Consulta Médica · ${dr('', 'full')}`;
   const descParts = [
-    isDoc ? `Paciente VIP: ${patientProfile.name}` : 'Médico Tratante: Dr. Felipe Melgarejo González (Reg. Prof. 23.499)',
+    isDoc ? `Paciente VIP: ${patientProfile.name}` : `Médico Tratante: ${dr('', 'full')}${doctorIdentity.license_text ? ` (${doctorIdentity.license_text})` : ''}`,
     patientProfile.nextControlNote ? `Indicaciones: ${patientProfile.nextControlNote}` : '',
     'Agendado desde ChronoMed VIP.'
   ].filter(Boolean);
   const description = descParts.join('\n');
-  const location = 'Consultorio Dr. Felipe Melgarejo · Asunción';
+  const location = doctorOffice(' · ');
 
   // 1. Native Android Pixel: opens real Google Calendar app directly via CalendarContract!
   if (isNative() && typeof window.AndroidBridge.addCalendarEvent === 'function') {
@@ -13655,7 +13865,7 @@ function downloadConsultIcsFile() {
   const isDoc = isDoctorUnlocked();
   const title = isDoc
     ? `Consulta VIP - ${patientProfile.name || 'Paciente'}`
-    : 'Consulta Medica - Dr. Felipe Melgarejo';
+    : `Consulta Medica - ${dr('', 'name')}`;
   const desc = (patientProfile.nextControlNote || 'Control medico VIP ChronoMed').replace(/\n/g, '\\n');
   const ics = [
     'BEGIN:VCALENDAR',
@@ -13668,7 +13878,7 @@ function downloadConsultIcsFile() {
     `DTEND:${formatCalUtc(win.end)}`,
     `SUMMARY:${title}`,
     `DESCRIPTION:${desc}`,
-    'LOCATION:Consultorio Dr. Felipe Melgarejo - Asuncion',
+    `LOCATION:${doctorOffice(' - ')}`,
     'BEGIN:VALARM',
     'TRIGGER:-P2D',
     'ACTION:DISPLAY',
@@ -13686,7 +13896,7 @@ function downloadConsultIcsFile() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Consulta_Dr_Melgarejo_${String(patientProfile.nextControlDate || '').slice(0, 10)}.ics`;
+  a.download = `Consulta_Medica_${String(patientProfile.nextControlDate || '').slice(0, 10)}.ics`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -13747,7 +13957,7 @@ function renderNextControlBanner() {
   const activeWindow = isConsultActiveReminderWindow(days);
   const countdownText = days === 0 ? 'HOY' : (days === 1 ? 'MAÑANA' : `en ${days} días`);
   const windowHint = days === 0
-    ? '🌅 Buen día — tu consulta con el Dr. Melgarejo es hoy.'
+    ? `🌅 Buen día — tu consulta con ${dr('el')} es hoy.`
     : (days === 2
         ? (qActive ? '🌙 Faltan 2 días — momento ideal para completar tu cuestionario con tranquilidad.' : '🌙 Faltan 2 días para tu consulta médica.')
         : '🔔 Avisos automáticos: 2 días antes (de noche · 20:30 hs) y el día de la consulta (de mañana · 08:00 hs).');
@@ -13757,7 +13967,7 @@ function renderNextControlBanner() {
       <button type="button" class="consult-banner-close" title="Ocultar hasta la próxima vez" onclick="dismissConsultBannerSession()">✕</button>
       <div class="consult-calm-badge">🩺 Consulta Médica Agendada · ${countdownText}</div>
       <div class="consult-title" style="font-size:1.06rem;font-weight:900;padding-right:32px">
-        Dr. Felipe Melgarejo · ${datePy}${timeTxt}
+        ${dr('', 'name')} · ${datePy}${timeTxt}
       </div>
       ${patientProfile.nextControlNote ? `<div class="consult-note" style="font-size:0.83rem;margin-top:4px;line-height:1.4">${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
       <div class="consult-hint" style="font-size:0.75rem;margin-top:6px;line-height:1.4">${windowHint}</div>
@@ -13774,7 +13984,7 @@ function renderNextControlBanner() {
           <button type="button" class="btn-secondary consult-sub-btn" style="padding:7px 11px;font-size:0.76rem" onclick="switchTab('estudios'); switchEstudiosSection('pedidos')">📎 Ver estudios (${unverified.length})</button>
         ` : ''}
       </div>
-      ${(qActive && prog.complete) ? `<div class="consult-hint" style="font-size:0.72rem;margin-top:7px;font-weight:700">✓ Enviado al Dr. Melgarejo · Podés revisar o editar tus respuestas cuando quieras en "Estudios → Mi Consulta".</div>` : ''}
+      ${(qActive && prog.complete) ? `<div class="consult-hint" style="font-size:0.72rem;margin-top:7px;font-weight:700">✓ Enviado ${dr('al')} · Podés revisar o editar tus respuestas cuando quieras en "Estudios → Mi Consulta".</div>` : ''}
     </div>
   `;
 }
@@ -13792,7 +14002,7 @@ function renderPatientPreConsultCard() {
         <div style="font-size:2rem;margin-bottom:6px">🩺</div>
         <div style="font-weight:900;font-size:0.98rem;color:var(--calm-blue);margin-bottom:4px">Tu Próxima Consulta VIP</div>
         <div style="font-size:0.82rem;color:var(--text-2);line-height:1.45">
-          Todavía no tenés una fecha agendada. Cuando el <strong>Dr. Felipe Melgarejo</strong> agende tu próxima consulta, aparecerá acá para guardarla en tu calendario.
+          Todavía no tenés una fecha agendada. Cuando <strong>${dr('el', 'name')}</strong> agende tu próxima consulta, aparecerá acá para guardarla en tu calendario.
         </div>
       </div>
     `;
@@ -13828,7 +14038,7 @@ function renderPatientPreConsultCard() {
         <button type="button" class="btn-consult-quest" style="width:100%" onclick="openPreConsultQuestionnaireModal()">✏️ Editar o revisar mis respuestas</button>
       ` : `
         <div style="font-size:0.79rem;color:var(--text-2);margin-bottom:10px">
-          El Dr. Melgarejo preparó un cuestionario breve para tu consulta. Completalo con tranquilidad y podés editarlo cuando quieras.
+          ${dr('El')} preparó un cuestionario breve para tu consulta. Completalo con tranquilidad y podés editarlo cuando quieras.
         </div>
         <button type="button" class="btn-consult-quest" style="width:100%" onclick="openPreConsultQuestionnaireModal()">📋 Completar cuestionario (${prog.answered}/${prog.total})</button>
       `) : `
@@ -13858,7 +14068,7 @@ function openPreConsultQuestionnaireModal() {
       <div style="font-size:0.72rem;font-weight:900;color:var(--calm-blue);text-transform:uppercase;letter-spacing:0.05em">🩺 Cuestionario Pre-Consulta VIP</div>
       <h3 style="margin:3px 0 4px;font-size:1.06rem;font-weight:900">Consulta: ${datePy}${timeTxt}</h3>
       <div style="font-size:0.79rem;color:var(--text-2)">
-        Respondé <strong>todas las preguntas</strong> con tranquilidad (podés tocar una respuesta rápida o escribir tu detalle). Al finalizar, se enviará automáticamente al Dr. Melgarejo y podrás editarlo cuando quieras en <strong>Estudios</strong>.
+        Respondé <strong>todas las preguntas</strong> con tranquilidad (podés tocar una respuesta rápida o escribir tu detalle). Al finalizar, se enviará automáticamente ${dr('al')} y podrás editarlo cuando quieras en <strong>Estudios</strong>.
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.78rem;font-weight:900;color:var(--calm-blue)">
         <span id="pqProgressLabel">Completadas: ${prog.answered} de ${prog.total}</span>
@@ -13991,7 +14201,7 @@ function submitPreConsultQuestionnaire() {
       `quest:${PATIENT_KEY}:${pc.updatedAt}`
     );
   }
-  showToast('✅ Cuestionario enviado al Dr. Melgarejo (podés editarlo cuando quieras en Estudios)');
+  showToast(`✅ Cuestionario enviado ${dr('al')} (podés editarlo cuando quieras en Estudios)`);
 }
 
 function renderDoctorConsultCard() {
@@ -14210,7 +14420,7 @@ function saveDoctorQuestionnaireTemplate() {
   if (wasDisabled) {
     sendDoctorAlertDirect(
       '📋 Cuestionario pre-consulta disponible',
-      `El Dr. Felipe Melgarejo habilitó tu cuestionario pre-consulta (${cleaned.length} preguntas). Podés completarlo tranquilo en Estudios → Mi Consulta.`,
+      `${dr('El', 'name')} habilitó tu cuestionario pre-consulta (${cleaned.length} preguntas). Podés completarlo tranquilo en Estudios → Mi Consulta.`,
       'CONSULT:quest',
       { category: 'consults', alertIdPrefix: 'con' }
     );
@@ -14344,7 +14554,7 @@ async function saveNextControlDate(clearIt) {
       const timePart = timeVal ? ` a las ${timeVal} hs` : '';
       sendDoctorAlertDirect(
         `🩺 Consulta agendada: ${formatIsoDatePy(dateVal)}${timePart}`,
-        noteVal || `Tu consulta con el Dr. Felipe Melgarejo quedó agendada para el ${formatIsoDatePy(dateVal)}${timePart}. Podés guardarla en tu calendario desde la app.`,
+        noteVal || `Tu consulta con ${dr('el', 'name')} quedó agendada para el ${formatIsoDatePy(dateVal)}${timePart}. Podés guardarla en tu calendario desde la app.`,
         `CONSULT:${dateVal}`,
         { category: 'consults', alertIdPrefix: 'con' }
       );
@@ -14941,10 +15151,10 @@ async function openClinicalSummaryPdf() {
 
   document.getElementById('officialPaperBody').innerHTML = `
     ${brand.letterhead_b64
-      ? `<img src="${brand.letterhead_b64}" class="official-lh" alt="Dr. Felipe Melgarejo González" />`
+      ? `<img src="${brand.letterhead_b64}" class="official-lh" alt="${dr('', 'full')}" />`
       : `<div style="text-align:center;border-bottom:2px dotted #222;padding-bottom:10px;margin-bottom:14px">
-           <div style="font-size:1.45rem;font-weight:900;font-style:italic">Dr. Felipe Melgarejo González</div>
-           <div style="font-size:0.88rem">Médico, Especialista en Medicina Interna. Reg. Prof. 23.499 · Asunción — Paraguay</div>
+           <div style="font-size:1.45rem;font-weight:900;font-style:italic">${dr('', 'full')}</div>
+           <div style="font-size:0.88rem">${doctorCredentials(true)}</div>
          </div>`
     }
     <div class="official-meta">
@@ -15004,8 +15214,8 @@ async function openClinicalSummaryPdf() {
 
     <div class="official-sig-wrap">
       ${brand.signature_b64
-        ? `<img src="${brand.signature_b64}" alt="Firma y Sello Dr. Felipe Melgarejo" />`
-        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">Dr. Felipe Melgarejo<br/>Medicina Interna · Reg. Prof. 23.499</div>`
+        ? `<img src="${brand.signature_b64}" alt="Firma y Sello ${dr('', 'name')}" />`
+        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">${dr('', 'name')}<br/>${doctorCredentials()}</div>`
       }
     </div>
     <div class="official-footer-bar"></div>
@@ -15367,13 +15577,14 @@ if (isLoggedIn()) {
   try { const cp = PATIENT_KEY ? localStorage.getItem(`vip_prof_${PATIENT_KEY}`) : null; if (cp) patientProfile = { ...createEmptyPatientProfile(), ...JSON.parse(cp) }; } catch (e) {}
   notifiedAlertIds = loadNotifiedAlertIds();
   notificationPrefs = loadLocalNotifPrefs();
+  restoreDoctorIdentity();
   applyProfileToDom();
   renderAll();
   syncNativeAuthToAndroid();
   syncNotificationPrefsToAndroid();
   syncNativeAlarms();
   checkIosInstallHint();
-  runSync(false, true);
+  runSync(false, true).then(loadDoctorIdentity); // after runSync: it refreshes the token first
   if (isDoctorUnlocked()) loadDoctorPatients();
   if (!state.settings.tutorialSeen) {
     setTimeout(() => openDualTutorial(isDoctorUnlocked() ? 'doctor' : 'patient', 0), 400);

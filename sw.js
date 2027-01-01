@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chronomed-vip-v720';
+const CACHE_NAME = 'chronomed-vip-v730';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -48,7 +48,7 @@ self.addEventListener('message', (e) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'ChronoMed VIP', body: 'Tenés una actualización del Dr. Felipe Melgarejo.', url: './', category: '', event_id: '' };
+  let data = { title: 'ChronoMed VIP', body: 'Tenés una actualización de tu médico.', url: './', category: '', event_id: '' };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch (e) {
