@@ -3718,7 +3718,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v7.1
 // ============================================================
 
-const APP_VERSION  = '7.6.0';
+const APP_VERSION  = '7.7.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -15964,6 +15964,36 @@ function renderAll() {
 }
 
 let _otaReloadInFlight = false;
+const APP_OFFER_SNOOZE_KEY = 'vip_app_offer_snooze';
+
+// Installed Android apps older than 7.7.0 cannot update themselves: offer them the new one, once a day at most.
+async function checkAppOffer() {
+  if (!isNative() || !isLoggedIn() || typeof fetch !== 'function' || typeof window.AndroidBridge.getAppVersionCode === 'function') return;
+  if (Number(localStorage.getItem(APP_OFFER_SNOOZE_KEY) || 0) > Date.now()) return;
+  try {
+    const r = await fetch(`${PWA_BASE_URL}app.json`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const o = await r.json();
+    if (o.audience !== 'all' && !(o.audience === 'doctor' && isDoctorUnlocked())) return;
+    if (!/^https:\/\/github\.com\/felipegm1235-cpu\/chronomed-vip\/releases\/download\/[\w.\/-]+\.apk$/.test(o.url || '')) return;
+    if (!isLoggedIn() || ['modalBackdrop', 'tutBackdrop'].some(id => document.getElementById(id).classList.contains('open'))) return;
+    localStorage.setItem(APP_OFFER_SNOOZE_KEY, String(Date.now() + 86400000));
+    openModal(`
+      <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">✨ Hay una app nueva de ChronoMed</h3>
+      <div style="font-size:0.88rem;line-height:1.5;margin-bottom:10px">Mejora tus recordatorios. Se instala <strong>una sola vez</strong>, encima de la actual: no perdés datos ni tenés que volver a ingresar. Después se actualiza por internet.</div>
+      <ol style="font-size:0.88rem;line-height:1.55;margin:0 0 14px;padding-left:22px">
+        <li style="margin-bottom:8px">Tocá <strong>Descargar</strong> y, cuando termine, <strong>Abrir</strong>.</li>
+        <li style="margin-bottom:8px">Si el teléfono pide permiso para instalar apps desde el navegador, activalo y volvé atrás.</li>
+        <li>Tocá <strong>Actualizar</strong> y abrí ChronoMed.</li>
+      </ol>
+      <div style="display:flex;gap:10px">
+        <button class="btn-secondary" style="flex:1" onclick="closeModal()">Más tarde</button>
+        <button class="btn-primary" style="flex:1.4" onclick="closeModal(); window.open('${o.url}', '_blank')">⬇️ Descargar</button>
+      </div>
+    `);
+  } catch (e) {}
+}
+
 async function checkForOtaUpdate() {
   if (pendingAccess || _otaReloadInFlight || typeof fetch !== 'function' || navigator.onLine === false) return;
   const versionUrl = location.protocol === 'https:'
@@ -16030,6 +16060,7 @@ window.onAppResume = function() {
   runSync(false);
   if (isDoctorUnlocked()) loadDoctorPatients();
   checkForOtaUpdate();
+  checkAppOffer();
 };
 
 // Automatic keyboard elevation: ensures bottom inputs (Check-in Biometría, Notes, Modals) always lift cleanly above soft keyboard
@@ -16118,6 +16149,7 @@ if (isLoggedIn()) {
   }
 }
 setTimeout(checkForOtaUpdate, 900);
+setTimeout(checkAppOffer, 4000);
 setInterval(() => {
   if (!document.hidden && navigator.onLine !== false) checkForOtaUpdate();
 }, 300000);

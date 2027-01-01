@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chronomed-vip-v760';
+const CACHE_NAME = 'chronomed-vip-v770';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', (e) => {
   }
   if (reqUrl.protocol !== 'http:' && reqUrl.protocol !== 'https:') return;
   // Never intercept Supabase API/Storage or version.json OTA checks
-  if (e.request.url.includes('supabase.co') || e.request.url.includes('version.json')) return;
+  if (e.request.url.includes('supabase.co') || e.request.url.includes('version.json') || e.request.url.includes('app.json')) return;
   const isDoc = e.request.mode === 'navigate' || e.request.url.endsWith('.html') || e.request.url.endsWith('/chronomed-vip/');
   const req = isDoc ? new Request(e.request, { cache: 'reload' }) : e.request;
   e.respondWith(
