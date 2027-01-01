@@ -410,6 +410,7 @@
   }
 
   .check-circle {
+    position: relative;
     width: 44px;
     height: 44px;
     border-radius: 14px;
@@ -422,18 +423,137 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.14s ease;
+    transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.24s ease;
   }
-  .check-circle:active { transform: scale(0.92); }
+  .check-circle:active { transform: scale(0.86); }
   .check-circle.taken {
-    background: var(--emerald);
-    border-color: var(--emerald);
+    background: linear-gradient(145deg, #10B981, #059669);
+    border-color: #10B981;
     color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.34);
+  }
+  @keyframes checkPopSpring {
+    0% { transform: scale(0.75); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    42% { transform: scale(1.26) rotate(-6deg); box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+    72% { transform: scale(0.94) rotate(2deg); }
+    100% { transform: scale(1) rotate(0deg); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.34); }
+  }
+  .check-circle.just-checked {
+    animation: checkPopSpring 0.48s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .check-circle.skipped {
     background: var(--warn-bg);
     border-color: var(--warn-border);
     color: var(--warn);
+  }
+  @keyframes heroPulseHit {
+    0% { box-shadow: 0 12px 28px rgba(13, 21, 28, 0.22); }
+    40% { box-shadow: 0 12px 34px rgba(46, 196, 152, 0.46), 0 0 0 2px rgba(46, 196, 152, 0.55); }
+    100% { box-shadow: 0 12px 28px rgba(13, 21, 28, 0.22); }
+  }
+  .hero-adherence.pulse-hit {
+    animation: heroPulseHit 0.62s ease-out;
+  }
+  @keyframes shockwaveExpand {
+    0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; }
+    100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+  }
+  .fx-shockwave {
+    position: fixed;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid #2EC498;
+    pointer-events: none;
+    z-index: 9998;
+    animation: shockwaveExpand 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .fx-shockwave.gold { border-color: #FBBF24; border-width: 3.5px; }
+  @keyframes sparkFly {
+    0% { transform: translate(-50%, -50%) translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.25) rotate(var(--rot)); opacity: 0; }
+  }
+  .fx-spark {
+    position: fixed;
+    width: var(--sz, 7px);
+    height: var(--sz, 7px);
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 9998;
+    animation: sparkFly var(--dur, 0.58s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes floatPillRise {
+    0% { transform: translate(-50%, -20%) scale(0.75); opacity: 0; }
+    20% { transform: translate(-50%, -65%) scale(1.06); opacity: 1; }
+    100% { transform: translate(-50%, -175%) scale(0.96); opacity: 0; }
+  }
+  .fx-float-pill {
+    position: fixed;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0D2927, #148665);
+    color: #ECFDF5;
+    border: 1.5px solid rgba(46, 196, 152, 0.85);
+    font-size: 0.74rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    pointer-events: none;
+    z-index: 9998;
+    animation: floatPillRise 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .fx-float-pill.gold {
+    background: linear-gradient(135deg, #3B2809, #B47B1B);
+    color: #FEF3C7;
+    border-color: #FBBF24;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.42);
+  }
+  .vip-combo-banner {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-130%);
+    width: calc(100% - 28px);
+    max-width: 400px;
+    z-index: 9997;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 15px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #0F2536 0%, #103A33 65%, #174435 100%);
+    color: #FFFFFF;
+    border: 1.5px solid rgba(212, 175, 106, 0.72);
+    box-shadow: 0 16px 38px rgba(6, 15, 24, 0.44), 0 0 26px rgba(46, 196, 152, 0.25);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .vip-combo-banner.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  .vip-combo-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.16) 48%, transparent 72%);
+    transform: translateX(-100%);
+    animation: shimmerSweep 1.3s ease-out 0.15s;
+  }
+  @keyframes shimmerSweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(120%); }
+  }
+  #celebrateCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10000;
   }
 
   .med-stamp {
@@ -1556,11 +1676,114 @@
     font-size: 0.75rem;
     font-weight: 800;
   }
+  .win-chip.pop-in {
+    opacity: 0;
+    animation: popBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
   html.dark .win-chip {
     background: rgba(46, 196, 152, 0.16);
     border: 1px solid rgba(46, 196, 152, 0.45);
     color: #A7F3D0;
   }
+  .cel-ring-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    margin: 2px auto 8px;
+  }
+  .cel-ring-wrap svg { width: 112px; height: 112px; transform: rotate(-90deg); }
+  .cel-ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .cel-score-num {
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--emerald);
+  }
+  html.dark .cel-score-num { color: #34D399; }
+  .cel-rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(212, 175, 106, 0.18), rgba(245, 158, 11, 0.22));
+    border: 1px solid rgba(212, 175, 106, 0.65);
+    color: #B47B1B;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  html.dark .cel-rank-pill { color: #FDE68A; }
+  .streak-week-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin: 10px 0 12px;
+    padding: 9px 8px;
+    border-radius: 14px;
+    background: rgba(15, 25, 35, 0.05);
+    border: 1px solid var(--border);
+  }
+  html.dark .streak-week-row {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .streak-day-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: var(--text-3);
+  }
+  .streak-day-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    color: var(--text-3);
+  }
+  .streak-day-dot.lit {
+    background: linear-gradient(145deg, #F59E0B, #EA580C);
+    border-color: #FBBF24;
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+  }
+  .streak-day-dot.today-ignite {
+    background: linear-gradient(145deg, #10B981, #059669);
+    border-color: #6EE7B7;
+    color: #FFFFFF;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.55);
+    animation: popBounce 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  }
+  .cel-sound-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+  html.dark .cel-sound-btn { color: #CBD5E1; border-color: rgba(255,255,255,0.2); }
   .wt-kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -3110,6 +3333,10 @@
     <div id="lightboxCaption" style="color:#FFF;margin-top:10px;font-size:0.88rem;text-align:center;font-weight:700"></div>
   </div>
 
+  <!-- FULL-SCREEN METALLIC CONFETTI CANVAS & VIP COMBO BANNER -->
+  <canvas id="celebrateCanvas"></canvas>
+  <div class="vip-combo-banner" id="vipComboBanner"></div>
+
   <!-- POSITIVE REINFORCEMENT CHECK-IN CELEBRATION OVERLAY -->
   <div class="celebrate-overlay" id="checkinCelebrateOverlay" onclick="if(event.target===this) closeCheckinCelebration()">
     <div class="celebrate-card" id="checkinCelebrateCard"></div>
@@ -3149,7 +3376,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '6.2.0';
+const APP_VERSION  = '6.3.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -3634,8 +3861,390 @@ function formatHumanDate(key) {
 
 function haptic(kind) {
   if (isNative()) {
-    try { kind === 'success' ? window.AndroidBridge.vibrateSuccess() : window.AndroidBridge.vibrateLight(); } catch (e) {}
+    try {
+      if (kind === 'celebrate') {
+        window.AndroidBridge.vibrateSuccess();
+        setTimeout(() => { try { window.AndroidBridge.vibrateSuccess(); } catch (e) {} }, 120);
+      } else if (kind === 'success') {
+        window.AndroidBridge.vibrateSuccess();
+      } else {
+        window.AndroidBridge.vibrateLight();
+      }
+      return;
+    } catch (e) {}
   }
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    try {
+      if (kind === 'celebrate') navigator.vibrate([22, 55, 36, 55, 50]);
+      else if (kind === 'success') navigator.vibrate(24);
+      else navigator.vibrate(10);
+    } catch (e) {}
+  }
+}
+
+// ============================================================
+// 2B. DOPAMINE FEEDBACK ENGINE (HARMONIC AUDIO + SPARKS + CANVAS CONFETTI)
+// ============================================================
+
+let _vipAudioCtx = null;
+
+function isSoundEnabled() {
+  return !(state && state.settings && state.settings.soundEnabled === false);
+}
+
+function toggleFeedbackSound() {
+  if (!state.settings) state.settings = {};
+  state.settings.soundEnabled = !isSoundEnabled();
+  saveState();
+  const btn = document.getElementById('celSoundToggleBtn');
+  if (btn) btn.textContent = isSoundEnabled() ? '🔊 Sonido activo' : '🔇 Silenciado';
+  if (isSoundEnabled()) playDopamineSound('check', 2);
+  showToast(isSoundEnabled() ? '🔊 Sonidos de logro activados' : '🔇 Sonidos silenciados');
+}
+
+function getVipAudioCtx() {
+  const AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+  if (!AC) return null;
+  if (!_vipAudioCtx) {
+    try { _vipAudioCtx = new AC(); } catch (e) { return null; }
+  }
+  if (_vipAudioCtx && _vipAudioCtx.state === 'suspended') {
+    try { _vipAudioCtx.resume(); } catch (e) {}
+  }
+  return _vipAudioCtx;
+}
+
+function playTone(ctx, freq, startOffset, duration, gainPeak, type) {
+  const t0 = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(gainPeak, t0 + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.02);
+}
+
+function playDopamineSound(kind, comboStep) {
+  if (!isSoundEnabled()) return;
+  const ctx = getVipAudioCtx();
+  if (!ctx) return;
+  try {
+    if (kind === 'check') {
+      // Ascending warm pentatonic bell ladder (C5 -> D5 -> E5 -> G5 -> A5 -> C6)
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const idx = Math.max(0, Math.min(scale.length - 1, Number(comboStep) || 0));
+      const f = scale[idx];
+      playTone(ctx, f, 0, 0.24, 0.14, 'triangle');
+      playTone(ctx, f * 2, 0.01, 0.16, 0.045, 'sine');
+    } else if (kind === 'uncheck') {
+      playTone(ctx, 360, 0, 0.09, 0.06, 'sine');
+      playTone(ctx, 270, 0.04, 0.11, 0.05, 'sine');
+    } else if (kind === 'water') {
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(480, t0);
+      osc.frequency.exponentialRampToValueAtTime(980, t0 + 0.11);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.11, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.18);
+    } else if (kind === 'block') {
+      // Resolving warm major-7th arpeggio
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        playTone(ctx, f, i * 0.055, 0.34, 0.12, 'triangle');
+        playTone(ctx, f * 1.5, i * 0.055 + 0.01, 0.20, 0.03, 'sine');
+      });
+    } else if (kind === 'checkin' || kind === 'perfect_day') {
+      // Luxury VIP harmonic fanfare
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((f, i) => {
+        playTone(ctx, f, i * 0.065, i === notes.length - 1 ? 0.62 : 0.32, 0.13, 'triangle');
+      });
+      // Soft final shimmer chord
+      playTone(ctx, 523.25, 0.28, 0.65, 0.06, 'sine');
+      playTone(ctx, 783.99, 0.28, 0.65, 0.06, 'sine');
+    }
+  } catch (e) {}
+}
+
+function getEventCoords(ev, fallbackEl) {
+  if (ev && typeof ev.clientX === 'number' && ev.clientX > 0) {
+    return { x: ev.clientX, y: ev.clientY };
+  }
+  const target = (ev && ev.currentTarget) || fallbackEl;
+  if (target && typeof target.getBoundingClientRect === 'function') {
+    const r = target.getBoundingClientRect();
+    if (r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  return { x: (window.innerWidth || 380) / 2, y: (window.innerHeight || 720) * 0.42 };
+}
+
+function spawnCheckSparkBurst(x, y, opts) {
+  if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') return;
+  const o = opts || {};
+  const count = o.count || 10;
+  const colors = o.gold
+    ? ['#FBBF24', '#F59E0B', '#2EC498', '#34D399', '#FEF3C7']
+    : (o.water ? ['#38BDF8', '#0EA5E9', '#2EC498', '#BAE6FD'] : ['#2EC498', '#34D399', '#FBBF24', '#6EE7B7', '#38BDF8']);
+
+  // Expanding luminous shockwave ring
+  const ring = document.createElement('span');
+  ring.className = 'fx-shockwave' + (o.gold ? ' gold' : '');
+  ring.style.left = x + 'px';
+  ring.style.top = y + 'px';
+  document.body.appendChild(ring);
+  setTimeout(() => { try { ring.remove(); } catch (e) {} }, 560);
+
+  // Radial micro-sparks
+  for (let i = 0; i < count; i++) {
+    const sp = document.createElement('span');
+    sp.className = 'fx-spark';
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+    const dist = (o.gold ? 48 : 34) + Math.random() * 28;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist - 8;
+    const sz = 5 + Math.round(Math.random() * 4);
+    sp.style.left = x + 'px';
+    sp.style.top = y + 'px';
+    sp.style.background = colors[i % colors.length];
+    sp.style.setProperty('--dx', dx.toFixed(1) + 'px');
+    sp.style.setProperty('--dy', dy.toFixed(1) + 'px');
+    sp.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 320) + 'deg');
+    sp.style.setProperty('--sz', sz + 'px');
+    sp.style.setProperty('--dur', (0.48 + Math.random() * 0.22).toFixed(2) + 's');
+    document.body.appendChild(sp);
+    setTimeout(() => { try { sp.remove(); } catch (e) {} }, 750);
+  }
+
+  // Rising floating reward pill
+  if (o.label) {
+    const pill = document.createElement('span');
+    pill.className = 'fx-float-pill' + (o.gold ? ' gold' : '');
+    pill.textContent = o.label;
+    const clampedX = Math.max(82, Math.min((window.innerWidth || 380) - 82, x));
+    pill.style.left = clampedX + 'px';
+    pill.style.top = Math.max(60, y - 14) + 'px';
+    document.body.appendChild(pill);
+    setTimeout(() => { try { pill.remove(); } catch (e) {} }, 920);
+  }
+}
+
+let _vipComboTimer = null;
+function showVipComboBanner(title, sub, icon) {
+  const el = document.getElementById('vipComboBanner');
+  if (!el) return;
+  el.innerHTML = `
+    <div style="font-size:1.55rem;line-height:1;flex-shrink:0">${icon || '✨'}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-weight:900;font-size:0.88rem;line-height:1.25;color:#FEF3C7">${escapeHtml(title)}</div>
+      ${sub ? `<div style="font-size:0.74rem;color:#A7F3D0;margin-top:2px;font-weight:700">${escapeHtml(sub)}</div>` : ''}
+    </div>
+  `;
+  el.classList.add('show');
+  clearTimeout(_vipComboTimer);
+  _vipComboTimer = setTimeout(() => el.classList.remove('show'), 2900);
+}
+
+let _confettiRaf = null;
+function launchConfettiCanvas(intensity) {
+  const canvas = document.getElementById('celebrateCanvas');
+  if (!canvas || typeof canvas.getContext !== 'function' || typeof requestAnimationFrame !== 'function') return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = window.innerWidth || 390;
+  const H = window.innerHeight || 780;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const count = intensity === 'grand' ? 76 : (intensity === 'water' ? 36 : 44);
+  const palette = intensity === 'water'
+    ? ['#38BDF8', '#0EA5E9', '#2EC498', '#BAE6FD', '#6EE7B7']
+    : ['#2EC498', '#FBBF24', '#34D399', '#38BDF8', '#F59E0B', '#A7F3D0', '#FDE68A'];
+
+  const particles = Array.from({ length: count }, (_, i) => {
+    const fromLeft = i % 2 === 0;
+    const isTop = intensity === 'block' || intensity === 'water';
+    const x = isTop ? (W * 0.15 + Math.random() * W * 0.7) : (fromLeft ? 16 : W - 16);
+    const y = isTop ? (H * 0.22 + Math.random() * 60) : (H * 0.56 + (Math.random() - 0.5) * 90);
+    const vx = isTop
+      ? (Math.random() - 0.5) * 7.5
+      : (fromLeft ? (3.5 + Math.random() * 6.5) : -(3.5 + Math.random() * 6.5));
+    const vy = isTop ? -(3.5 + Math.random() * 5.5) : -(6.5 + Math.random() * 6.5);
+    return {
+      x, y, vx, vy,
+      w: 5 + Math.random() * 6,
+      h: 8 + Math.random() * 8,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.28,
+      color: palette[i % palette.length],
+      shape: i % 5 === 0 ? 'circle' : 'ribbon',
+      alpha: 1,
+      life: 0,
+      maxLife: 78 + Math.random() * 38
+    };
+  });
+
+  if (_confettiRaf) cancelAnimationFrame(_confettiRaf);
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    let alive = 0;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.life++;
+      if (p.life > p.maxLife) continue;
+      alive++;
+      p.vy += 0.22; // gravity
+      p.vx *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vRot;
+      const fadeStart = p.maxLife * 0.65;
+      p.alpha = p.life > fadeStart ? Math.max(0, 1 - (p.life - fadeStart) / (p.maxLife - fadeStart)) : 1;
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * (0.45 + 0.55 * Math.abs(Math.cos(p.rot * 2))));
+      }
+      ctx.restore();
+    }
+    if (alive > 0) {
+      _confettiRaf = requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0, 0, W, H);
+      _confettiRaf = null;
+    }
+  }
+  _confettiRaf = requestAnimationFrame(frame);
+}
+
+function getVipRankInfo(streak) {
+  if (streak >= 30) return { badge: '👑 Leyenda VIP', nextTarget: 60, nextLabel: '60 días' };
+  if (streak >= 14) return { badge: '💎 Disciplina Elite', nextTarget: 30, nextLabel: '30 días' };
+  if (streak >= 7)  return { badge: '🏅 Constancia VIP', nextTarget: 14, nextLabel: '14 días' };
+  if (streak >= 3)  return { badge: '⚡ Ritmo Imparable', nextTarget: 7, nextLabel: '7 días' };
+  return { badge: '🌱 Inicio Sólido', nextTarget: 3, nextLabel: '3 días' };
+}
+
+function build7DayStreakStripHtml() {
+  const dayLetters = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+  const meds = getActiveMeds();
+  const cells = [];
+  for (let offset = 6; offset >= 0; offset--) {
+    const d = new Date();
+    d.setDate(d.getDate() - offset);
+    const dk = formatDateKey(d);
+    const isToday = offset === 0;
+    const logs = (state.logs && state.logs[dk]) || {};
+    const taken = meds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
+    const ch = state.checkins && state.checkins[dk];
+    const active = isToday || (taken > 0) || !!(ch && (ch.savedAt || ch.exerciseDone || ch.waterMl >= 1000));
+    const cls = isToday ? 'today-ignite' : (active ? 'lit' : '');
+    cells.push(`
+      <div class="streak-day-cell">
+        <span>${dayLetters[d.getDay()]}</span>
+        <div class="streak-day-dot ${cls}">${isToday ? '✓' : (active ? '🔥' : '·')}</div>
+      </div>
+    `);
+  }
+  return `<div class="streak-week-row">${cells.join('')}</div>`;
+}
+
+function animateCelebrateRingScore(targetScore) {
+  const numEl = document.getElementById('celScoreNum');
+  const arcEl = document.getElementById('celScoreArc');
+  if (!numEl || !arcEl) return;
+  const circ = 2 * Math.PI * 46;
+  const finalScore = Math.max(0, Math.min(100, Math.round(targetScore)));
+  if (typeof requestAnimationFrame !== 'function') {
+    numEl.textContent = String(finalScore);
+    arcEl.setAttribute('stroke-dashoffset', String(circ - (finalScore / 100) * circ));
+    return;
+  }
+  const tStart = Date.now();
+  const dur = 760;
+  function step() {
+    const p = Math.min(1, (Date.now() - tStart) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const cur = Math.round(finalScore * eased);
+    numEl.textContent = String(cur);
+    arcEl.setAttribute('stroke-dashoffset', String((circ - (cur / 100) * circ).toFixed(1)));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+let _lastPerfectDayKeyCelebrated = '';
+function openDayCompleteCelebration() {
+  const today = getTodayKey();
+  if (_lastPerfectDayKeyCelebrated === today) return;
+  _lastPerfectDayKeyCelebrated = today;
+  const ov = document.getElementById('checkinCelebrateOverlay');
+  const card = document.getElementById('checkinCelebrateCard');
+  if (!ov || !card) return;
+  const firstName = String(patientProfile.name || '').trim().split(/\s+/)[0] || 'Paciente';
+  const meds = getActiveMeds();
+  const streak = Math.max(1, computeStreak());
+  const rank = getVipRankInfo(streak);
+  const nextPct = Math.min(100, Math.round((streak / rank.nextTarget) * 100));
+  const circ = 2 * Math.PI * 46;
+
+  playDopamineSound('perfect_day');
+  haptic('celebrate');
+  launchConfettiCanvas('grand');
+
+  card.innerHTML = `
+    <div class="cel-rank-pill">${rank.badge} · Racha ${streak} ${streak === 1 ? 'día' : 'días'}</div>
+    <div class="cel-ring-wrap">
+      <svg viewBox="0 0 112 112">
+        <circle cx="56" cy="56" r="46" fill="none" stroke="rgba(16,185,129,0.16)" stroke-width="9"></circle>
+        <circle id="celScoreArc" cx="56" cy="56" r="46" fill="none" stroke="#10B981" stroke-width="9" stroke-linecap="round"
+          stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"></circle>
+      </svg>
+      <div class="cel-ring-center">
+        <div class="cel-score-num"><span id="celScoreNum">0</span>%</div>
+        <div style="font-size:0.65rem;font-weight:800;color:var(--text-3);margin-top:2px">${meds.length}/${meds.length} HOY</div>
+      </div>
+    </div>
+    <h3 class="cel-title" style="margin:0 0 5px;font-size:1.24rem;font-weight:900">🏆 ¡Día 100% Perfecto, ${escapeHtml(firstName)}!</h3>
+    <div class="cel-quote" style="font-size:0.83rem;line-height:1.42;margin-bottom:4px">
+      Completaste todas tus indicaciones de hoy con precisión clínica. Tu constancia ya está registrada para el Dr. Melgarejo.
+    </div>
+    ${build7DayStreakStripHtml()}
+    <div style="text-align:left;margin-bottom:13px">
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;font-weight:800;color:var(--text-2);margin-bottom:3px">
+        <span>Próximo hito: ${rank.nextLabel}</span>
+        <span style="color:var(--emerald)">${streak}/${rank.nextTarget}d</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${nextPct}%;background:linear-gradient(90deg,#F59E0B,#10B981)"></div></div>
+    </div>
+    <button type="button" class="btn-block-complete" style="min-height:46px;font-size:0.92rem" onclick="closeCheckinCelebration()">
+      🔥 ¡A mantener la racha!
+    </button>
+    <button type="button" class="cel-sound-btn" id="celSoundToggleBtn" onclick="toggleFeedbackSound()">
+      ${isSoundEnabled() ? '🔊 Sonido activo' : '🔇 Silenciado'}
+    </button>
+  `;
+  ov.classList.add('open');
+  animateCelebrateRingScore(100);
 }
 
 function showToast(msg) {
@@ -3968,12 +4577,15 @@ function manualSyncNow() {
 // 4. ADHERENCE ACTIONS (SINGLE MED, FULL BLOCK, SKIP)
 // ============================================================
 
-function toggleMed(medId) {
+function toggleMed(medId, ev) {
   const today = getTodayKey();
-  const med = getActiveMeds().find(m => m.id === medId);
+  const activeMeds = getActiveMeds();
+  const med = activeMeds.find(m => m.id === medId);
   if (!med) return;
   if (!state.logs[today]) state.logs[today] = {};
   const existing = state.logs[today][medId];
+  const wasAllDayDone = activeMeds.length > 0 && activeMeds.every(m => state.logs[today][m.id] && state.logs[today][m.id].status === 'taken');
+  const coords = getEventCoords(ev);
   let justTaken = false;
 
   if (existing && existing.status === 'taken') {
@@ -3982,6 +4594,7 @@ function toggleMed(medId) {
       day_key: today, med_id: medId, block_id: med.block, status: 'undone', time_str: '', taken_at: 0, reason: null
     });
     haptic('light');
+    playDopamineSound('uncheck');
   } else {
     const now = new Date();
     const rec = { status: 'taken', timeStr: formatClock(now), takenAt: now.getTime(), reason: '' };
@@ -3989,12 +4602,14 @@ function toggleMed(medId) {
     enqueueSync('vip_adherence_logs', 'patient_key,day_key,med_id', `${today}|${medId}`, {
       day_key: today, med_id: medId, block_id: med.block, status: 'taken', time_str: rec.timeStr, taken_at: rec.takenAt, reason: null
     });
-    haptic('success');
     justTaken = true;
   }
 
-  const bMeds = getActiveMeds().filter(m => m.block === med.block);
-  const bAllDone = bMeds.length > 0 && bMeds.every(m => state.logs[today][m.id] && state.logs[today][m.id].status === 'taken');
+  const bMeds = activeMeds.filter(m => m.block === med.block);
+  const doneInBlock = bMeds.filter(m => state.logs[today][m.id] && state.logs[today][m.id].status === 'taken').length;
+  const bAllDone = bMeds.length > 0 && doneInBlock === bMeds.length;
+  const isAllDayDone = activeMeds.length > 0 && activeMeds.every(m => state.logs[today][m.id] && state.logs[today][m.id].status === 'taken');
+
   if (justTaken && bAllDone) {
     cronoBlockExpandOverrides[med.block] = false;
   } else {
@@ -4003,12 +4618,44 @@ function toggleMed(medId) {
 
   saveState();
   preserveBlockScrollPosition(med.block, () => renderAll(), (justTaken && bAllDone) ? 'collapse' : 'anchor');
+
+  if (justTaken) {
+    const btnAfter = document.querySelector(`[data-med-btn="${medId}"]`);
+    if (btnAfter) btnAfter.classList.add('just-checked');
+    const heroCard = document.querySelector('.hero-adherence');
+    if (heroCard) {
+      heroCard.classList.remove('pulse-hit');
+      heroCard.classList.add('pulse-hit');
+    }
+
+    if (isAllDayDone && !wasAllDayDone) {
+      spawnCheckSparkBurst(coords.x, coords.y, { count: 16, gold: true, label: '🏆 ¡100% HOY!' });
+      setTimeout(() => openDayCompleteCelebration(), 360);
+    } else if (bAllDone) {
+      const bObj = BLOCKS.find(x => x.id === med.block);
+      const bd = bObj ? getBlockDisplay(bObj) : { title: 'Bloque', icon: '✨' };
+      haptic('celebrate');
+      playDopamineSound('block');
+      spawnCheckSparkBurst(coords.x, coords.y, { count: 14, gold: true, label: '✨ ¡Bloque completo!' });
+      launchConfettiCanvas('block');
+      showVipComboBanner(`¡${bd.title} completado!`, `${doneInBlock}/${bMeds.length} tomas cumplidas · ¡Excelente ritmo!`, bd.icon);
+    } else {
+      haptic('success');
+      playDopamineSound('check', doneInBlock - 1);
+      const rem = bMeds.length - doneInBlock;
+      const microLabel = rem === 1 ? '🔥 ¡Solo falta 1!' : `+1 ✨ (${doneInBlock}/${bMeds.length})`;
+      spawnCheckSparkBurst(coords.x, coords.y, { count: 9, gold: false, label: microLabel });
+    }
+  }
 }
 
-function completeBlock(blockId) {
+function completeBlock(blockId, ev) {
   const today = getTodayKey();
-  const meds = getActiveMeds().filter(m => m.block === blockId);
+  const activeMeds = getActiveMeds();
+  const meds = activeMeds.filter(m => m.block === blockId);
   if (!state.logs[today]) state.logs[today] = {};
+  const wasAllDayDone = activeMeds.length > 0 && activeMeds.every(m => state.logs[today][m.id] && state.logs[today][m.id].status === 'taken');
+  const coords = getEventCoords(ev);
   const now = new Date();
   const ts = formatClock(now);
   let count = 0;
@@ -4026,10 +4673,25 @@ function completeBlock(blockId) {
   if (count > 0) {
     // Always collapse this completed block (even if previously re-opened manually)
     cronoBlockExpandOverrides[blockId] = false;
-    haptic('success');
     saveState();
     preserveBlockScrollPosition(blockId, () => renderAll(), 'collapse');
-    showToast(`✓ Bloque completado a las ${ts} (${count} moléculas)`);
+
+    const heroCard = document.querySelector('.hero-adherence');
+    if (heroCard) heroCard.classList.add('pulse-hit');
+    const isAllDayDone = activeMeds.length > 0 && activeMeds.every(m => state.logs[today][m.id] && state.logs[today][m.id].status === 'taken');
+    const bObj = BLOCKS.find(x => x.id === blockId);
+    const bd = bObj ? getBlockDisplay(bObj) : { title: 'Bloque', icon: '✨' };
+
+    if (isAllDayDone && !wasAllDayDone) {
+      spawnCheckSparkBurst(coords.x, coords.y, { count: 18, gold: true, label: '🏆 ¡100% HOY!' });
+      setTimeout(() => openDayCompleteCelebration(), 360);
+    } else {
+      haptic('celebrate');
+      playDopamineSound('block');
+      spawnCheckSparkBurst(coords.x, coords.y, { count: 16, gold: true, label: `✨ +${count} ¡Bloque 100%!` });
+      launchConfettiCanvas('block');
+      showVipComboBanner(`¡${bd.title} completado!`, `${count} ${count === 1 ? 'toma registrada' : 'tomas registradas'} a las ${ts}`, bd.icon);
+    }
   }
 }
 
@@ -4308,12 +4970,22 @@ function addWater(deltaMl) {
   const goalMl = getWaterGoalMl();
   const goalL = (goalMl / 1000).toFixed(1).replace('.0', '').replace('.', ',');
   c.waterMl = Math.max(0, Math.min(6000, prev + deltaMl));
-  haptic(c.waterMl >= goalMl ? 'success' : 'light');
+  const crossedGoal = prev < goalMl && c.waterMl >= goalMl;
+  haptic(crossedGoal ? 'celebrate' : 'light');
   syncCheckinObj(k, c);
   saveState();
   renderWaterBar();
   if (c.waterMl >= Math.round(goalMl * 0.8)) syncNativeAlarms();
-  if (prev < goalMl && c.waterMl >= goalMl) showToast(`💧 ¡Meta diaria de ${goalL} L alcanzada!`);
+  if (crossedGoal) {
+    playDopamineSound('block');
+    launchConfettiCanvas('water');
+    showVipComboBanner(`¡Meta diaria de ${goalL} L alcanzada!`, 'Hidratación VIP cumplida al 100%', '💧');
+  } else if (deltaMl > 0) {
+    playDopamineSound('water');
+    const lbl = document.getElementById('waterValLabel');
+    const pt = getEventCoords(null, lbl);
+    spawnCheckSparkBurst(pt.x, pt.y, { count: 7, water: true, label: `+${deltaMl} ml 💧` });
+  }
 }
 
 function renderWaterBar() {
@@ -5044,44 +5716,74 @@ function openCheckinCelebration(c) {
   const streak = Math.max(computeStreak(), computeCheckinStreak());
   const mods = getPatientClinicalModules();
   const wins = [];
-  if (meds.length > 0 && taken === meds.length) wins.push('🏆 100% protocolo del día');
-  else if (taken > 0) wins.push(`💊 ${taken}/${meds.length} tomas registradas`);
-  if ((Number(c.waterMl) || 0) >= Math.round(mods.waterGoalMl * 0.8)) wins.push(`💧 Hidratación (${(c.waterMl / 1000).toFixed(1)} L)`);
-  if (c.exerciseDone) {
-    const exMin = (c.exerciseDetails && c.exerciseDetails.totalMinutes) ? ` (${c.exerciseDetails.totalMinutes} min)` : '';
-    wins.push(`🏋️ Entrenamiento${exMin}`);
+  let score = 28; // Base reward for completing clinical check-in
+  if (meds.length > 0) {
+    const medRatio = taken / meds.length;
+    score += Math.round(medRatio * 34);
+    if (taken === meds.length) wins.push('🏆 100% protocolo del día');
+    else if (taken > 0) wins.push(`💊 ${taken}/${meds.length} tomas registradas`);
+  } else {
+    score += 24;
   }
-  if (c.noAlcohol) wins.push('🚫 0% alcohol');
-  if (mods.hasApap && c.apapUsed === true) wins.push('😷 APAP cumplido');
-  if (c.lightDinner) wins.push('🥗 Cena liviana');
-  if (c.weightKg) wins.push(`⚖️ Peso: ${c.weightKg} kg`);
+  const waterMl = Number(c.waterMl) || 0;
+  if (waterMl >= mods.waterGoalMl) { score += 14; wins.push(`💧 Meta hidratación (${(waterMl / 1000).toFixed(1)} L)`); }
+  else if (waterMl >= Math.round(mods.waterGoalMl * 0.7)) { score += 9; wins.push(`💧 Hidratación (${(waterMl / 1000).toFixed(1)} L)`); }
+  if (c.exerciseDone) {
+    score += 12;
+    const exMin = (c.exerciseDetails && c.exerciseDetails.totalMinutes) ? ` (${c.exerciseDetails.totalMinutes} min)` : '';
+    wins.push(`🏋️ Actividad física${exMin}`);
+  }
+  if (c.noAlcohol) { score += 6; wins.push('🚫 0% alcohol'); }
+  if (mods.hasApap && c.apapUsed === true) { score += 6; wins.push('😷 APAP cumplido'); }
+  if (c.lightDinner) { score += 4; wins.push('🥗 Cena liviana'); }
+  if (c.weightKg) { score += 4; wins.push(`⚖️ Peso: ${c.weightKg} kg`); }
   if (!wins.length) wins.push('🧬 Seguimiento clínico al día');
+  score = Math.min(100, score);
 
+  const rank = getVipRankInfo(streak);
+  const nextPct = Math.min(100, Math.round((streak / rank.nextTarget) * 100));
+  const circ = 2 * Math.PI * 46;
   const quote = CHECKIN_MOTIVATION_LINES[Math.floor(Date.now() / 60000) % CHECKIN_MOTIVATION_LINES.length];
-  const confettiColors = ['#2EC498', '#FBBF24', '#38BDF8', '#34D399', '#F472B6', '#A78BFA'];
-  const confettiHtml = Array.from({ length: 18 }, (_, i) => {
-    const left = 5 + ((i * 5.3) % 90);
-    const delay = ((i % 6) * 0.11).toFixed(2);
-    const col = confettiColors[i % confettiColors.length];
-    return `<span class="confetti-dot" style="left:${left}%;background:${col};animation-delay:${delay}s"></span>`;
-  }).join('');
+
+  playDopamineSound('checkin');
+  haptic('celebrate');
+  launchConfettiCanvas('grand');
 
   card.innerHTML = `
-    ${confettiHtml}
-    <div style="font-size:2.8rem;line-height:1;margin-bottom:6px">${wins.length >= 4 ? '🏆' : '🔥'}</div>
-    <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:var(--emerald);margin-bottom:4px">
-      Check-in clínico completado · Racha ${streak} ${streak === 1 ? 'día' : 'días'}
+    <div class="cel-rank-pill">${rank.badge} · Racha ${streak} ${streak === 1 ? 'día' : 'días'}</div>
+    <div class="cel-ring-wrap">
+      <svg viewBox="0 0 112 112">
+        <circle cx="56" cy="56" r="46" fill="none" stroke="rgba(16,185,129,0.16)" stroke-width="9"></circle>
+        <circle id="celScoreArc" cx="56" cy="56" r="46" fill="none" stroke="${score >= 85 ? '#10B981' : '#F59E0B'}" stroke-width="9" stroke-linecap="round"
+          stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"></circle>
+      </svg>
+      <div class="cel-ring-center">
+        <div class="cel-score-num"><span id="celScoreNum">0</span></div>
+        <div style="font-size:0.62rem;font-weight:900;letter-spacing:0.04em;color:var(--text-3);margin-top:2px">PUNTAJE VIP</div>
+      </div>
     </div>
-    <h3 class="cel-title" style="margin:0 0 6px;font-size:1.22rem;font-weight:900">¡Excelente jornada, ${escapeHtml(firstName)}!</h3>
-    <div class="cel-quote" style="font-size:0.84rem;line-height:1.45;margin-bottom:13px">${escapeHtml(quote)}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px">
-      ${wins.map(w => `<span class="win-chip">${escapeHtml(w)}</span>`).join('')}
+    <h3 class="cel-title" style="margin:0 0 5px;font-size:1.22rem;font-weight:900">¡Excelente jornada, ${escapeHtml(firstName)}!</h3>
+    <div class="cel-quote" style="font-size:0.82rem;line-height:1.42;margin-bottom:4px">${escapeHtml(quote)}</div>
+    ${build7DayStreakStripHtml()}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px">
+      ${wins.map((w, i) => `<span class="win-chip pop-in" style="animation-delay:${(0.12 + i * 0.075).toFixed(3)}s">${escapeHtml(w)}</span>`).join('')}
     </div>
-    <button type="button" class="btn-block-complete" style="min-height:44px;font-size:0.9rem" onclick="closeCheckinCelebration()">
+    <div style="text-align:left;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;font-weight:800;color:var(--text-2);margin-bottom:3px">
+        <span>Próximo hito de racha: ${rank.nextLabel}</span>
+        <span style="color:var(--emerald)">${streak}/${rank.nextTarget}d</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${nextPct}%;background:linear-gradient(90deg,#F59E0B,#10B981)"></div></div>
+    </div>
+    <button type="button" class="btn-block-complete" style="min-height:46px;font-size:0.92rem" onclick="closeCheckinCelebration()">
       ✨ ¡Seguimos así!
+    </button>
+    <button type="button" class="cel-sound-btn" id="celSoundToggleBtn" onclick="toggleFeedbackSound()">
+      ${isSoundEnabled() ? '🔊 Sonido activo' : '🔇 Silenciado'}
     </button>
   `;
   ov.classList.add('open');
+  animateCelebrateRingScore(score);
 }
 
 function closeCheckinCelebration() {
@@ -7119,6 +7821,7 @@ function resetTransientUiState() {
   checkinDirtyToday = false;
   cronoBlockExpandOverrides = {};
   cronoExpandAllMode = false;
+  _lastPerfectDayKeyCelebrated = '';
   dismissedConsultBannerKey = '';
   if (typeof dismissedStudyBannerIds !== 'undefined' && dismissedStudyBannerIds.clear) dismissedStudyBannerIds.clear();
   activeEstudiosSection = 'pedidos';
@@ -9092,7 +9795,7 @@ function renderCrono() {
                   </div>
                 </div>
                 <div class="med-check-col">
-                  <button class="check-circle ${st === 'taken' ? 'taken' : (st === 'skipped' ? 'skipped' : '')}" onclick="toggleMed('${m.id}')">
+                  <button class="check-circle ${st === 'taken' ? 'taken' : (st === 'skipped' ? 'skipped' : '')}" data-med-btn="${m.id}" onclick="toggleMed('${m.id}', event)">
                     ${st === 'taken' ? '✓' : (st === 'skipped' ? '⊘' : '')}
                   </button>
                   ${st === 'taken'
@@ -9108,7 +9811,7 @@ function renderCrono() {
 
           <div class="block-actions">
             ${remaining > 1 ? `
-              <button class="btn-block-complete" onclick="completeBlock('${b.id}')">
+              <button class="btn-block-complete" onclick="completeBlock('${b.id}', event)">
                 ✓ Completar todo el bloque (${remaining})
               </button>
             ` : ''}
