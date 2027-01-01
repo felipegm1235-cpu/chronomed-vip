@@ -3490,7 +3490,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '6.4.0';
+const APP_VERSION  = '6.5.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -4725,6 +4725,7 @@ async function pullCloud(isManual) {
 
     syncOnline = true;
     updateSyncBadge(true, 'En vivo');
+    syncSeenLiveIdsToAndroid();
     if (changed) { saveState(); renderAll(); }
     if (isManual) showToast('✓ Sincronizado con el servidor clínico');
   } catch (e) {
@@ -7877,6 +7878,41 @@ function applyAuthUiVisibility() {
   }
 }
 
+function syncNativeAuthToAndroid() {
+  if (!isNative() || !window.AndroidBridge) return;
+  try {
+    if (authSession && authSession.access_token && typeof window.AndroidBridge.syncNativeAuth === 'function') {
+      window.AndroidBridge.syncNativeAuth(JSON.stringify({
+        access_token: authSession.access_token,
+        refresh_token: authSession.refresh_token || '',
+        expires_at: authSession.expires_at || 0,
+        role: authSession.role || 'patient',
+        patient_key: authSession.patient_key || PATIENT_KEY || ''
+      }));
+    }
+  } catch (e) {}
+}
+
+function syncSeenLiveIdsToAndroid() {
+  if (!isNative() || !window.AndroidBridge || typeof window.AndroidBridge.markNativeLiveIdsSeen !== 'function') return;
+  try {
+    const ids = [];
+    if (isDoctorUnlocked()) {
+      (adverseReports || []).forEach(r => { if (r && r.report_id) ids.push('adv:' + r.report_id); });
+      (clinicalOrders || []).forEach(o => {
+        if (!o || !o.order_id) return;
+        if (o.order_type !== 'rx' && o.patient_done_at) ids.push('ord_done:' + o.order_id + ':' + o.patient_done_at);
+        if (o.order_type === 'rx' && o.reprint_requested) ids.push('rx_req:' + o.order_id);
+      });
+      const pc = state && state.preConsult;
+      if (pc && pc.completedAt) ids.push('quest:' + PATIENT_KEY + ':' + pc.completedAt);
+    } else {
+      (doctorAlerts || []).forEach(a => { if (a && a.alert_id) ids.push('alert:' + a.alert_id); });
+    }
+    if (ids.length > 0) window.AndroidBridge.markNativeLiveIdsSeen(ids.join('\n'));
+  } catch (e) {}
+}
+
 async function refreshDoctorTokenIfNeeded() {
   if (!authSession || !authSession.refresh_token || typeof fetch !== 'function') return;
   const nowSec = Math.floor(Date.now() / 1000);
@@ -7899,6 +7935,7 @@ async function refreshDoctorTokenIfNeeded() {
         patient_key: am.patient_key || authSession.patient_key || ''
       };
       try { localStorage.setItem(AUTH_STORAGE, JSON.stringify(authSession)); } catch (e) {}
+      syncNativeAuthToAndroid();
     } else if (r.status === 400 || r.status === 401) {
       signOutNow();
     }
@@ -7936,6 +7973,7 @@ async function submitUnifiedLogin() {
       patient_key: am.patient_key || ''
     };
     try { localStorage.setItem(AUTH_STORAGE, JSON.stringify(authSession)); } catch (e) {}
+    syncNativeAuthToAndroid();
     document.getElementById('gatePassInput').value = '';
 
     if (role === 'patient' && am.patient_key) {
@@ -8035,6 +8073,9 @@ function signOutNow() {
   doctorAlerts = [];
   adverseReports = [];
   try { localStorage.removeItem(AUTH_STORAGE); } catch (e) {}
+  if (isNative() && window.AndroidBridge && typeof window.AndroidBridge.clearNativeAuth === 'function') {
+    try { window.AndroidBridge.clearNativeAuth(); } catch (e) {}
+  }
   const uIn = document.getElementById('gateUserInput');
   const pIn = document.getElementById('gatePassInput');
   if (uIn) uIn.value = '';
@@ -10891,8 +10932,26 @@ function renderMedico() {
 // 9. ALARMS, THEME, NAVIGATION
 // ============================================================
 
+function parseBlockStartTime(windowStr, fallbackH, fallbackM) {
+  if (typeof windowStr === 'string') {
+    const m = windowStr.match(/(\d{1,2}):(\d{2})/);
+    if (m) {
+      return {
+        hour: Math.max(0, Math.min(23, parseInt(m[1], 10))),
+        min: Math.max(0, Math.min(59, parseInt(m[2], 10)))
+      };
+    }
+  }
+  return { hour: fallbackH, min: fallbackM };
+}
+
 function syncNativeAlarms() {
   if (!isNative()) return;
+  // Doctor phone should NOT get patient medication pill alarms (receives Doctor Live Alerts via AlertSyncReceiver instead!)
+  if (isDoctorUnlocked()) {
+    try { window.AndroidBridge.syncAlarms('[]', false); } catch (e) {}
+    return;
+  }
   const mods = getPatientClinicalModules();
   const apapRem = mods.hasApap;
   const exSched = getExerciseSchedule();
@@ -10904,9 +10963,10 @@ function syncNativeAlarms() {
   }).map(b => {
     const bd = getBlockDisplay(b);
     const isTarde = b.id === 'tarde';
+    const parsed = isTarde ? { hour: exSched.hour, min: exSched.min } : parseBlockStartTime(bd.window, b.alarmHour, b.alarmMin);
     return {
-      hour: isTarde ? exSched.hour : b.alarmHour,
-      minute: isTarde ? exSched.min : b.alarmMin,
+      hour: parsed.hour,
+      minute: parsed.min,
       weekday: -1,
       title: (b.id === 'presueno' && apapRem)
         ? `${bd.icon} ${bd.title.split('·')[0].trim()} + 😷 Recordatorio APAP`
@@ -10914,7 +10974,7 @@ function syncNativeAlarms() {
           ? `${bd.icon} ${bd.title} · ${exSched.timeStr} hs`
           : `${bd.icon} ChronoMed VIP · ${bd.title.split('·')[0].trim()}`,
       body: (b.id === 'presueno' && apapRem)
-        ? `22:15 hs — Tomar bloque Pre-Sueño y preparar/colocarte tu APAP antes de acostarte.`
+        ? `${pad2(parsed.hour)}:${pad2(parsed.min)} hs — Tomar bloque Pre-Sueño y preparar/colocarte tu APAP antes de acostarte.`
         : isTarde
           ? `Franja ${exSched.window} — momento de tu actividad física. Tocá para registrarlo.`
           : `Franja ${bd.window} — tocá para registrar tu protocolo.`
@@ -12458,9 +12518,9 @@ async function updatePushUiStatus() {
   const pBtn = document.getElementById('btnPatientWebPush');
   const dBtn = document.getElementById('btnDoctorWebPush');
   if (isNative()) {
-    if (pSt) pSt.textContent = '✓ App Android nativa: alarmas y avisos integrados activos';
+    if (pSt) pSt.textContent = '✅ App Android nativa: alarmas exactas + avisos del médico en pantalla bloqueada activos';
     if (pBtn) pBtn.style.display = 'none';
-    if (dSt) dSt.textContent = 'App Android nativa activa (Web Push es para iPhone/Safari/PC)';
+    if (dSt) dSt.textContent = '✅ App Android nativa: avisos en vivo de pacientes activos incluso con app cerrada';
     if (dBtn) dBtn.style.display = 'none';
     return;
   }
@@ -12475,9 +12535,9 @@ async function updatePushUiStatus() {
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
     if (sub && Notification.permission === 'granted') {
-      if (pSt) pSt.textContent = '✅ Notificaciones Push activas en este dispositivo';
+      if (pSt) pSt.textContent = '✅ Push activos (iPhone/Web): recibís avisos del médico y recordatorios automáticos de tus horarios en pantalla bloqueada';
       if (pBtn) pBtn.textContent = '✅ Push activo (re-vincular)';
-      if (dSt) dSt.textContent = '✅ Push médico activo en este dispositivo';
+      if (dSt) dSt.textContent = '✅ Push médico activo en pantalla bloqueada';
       if (dBtn) dBtn.textContent = '✅ Push activo';
     }
   } catch (e) {}
@@ -12703,6 +12763,7 @@ if (isLoggedIn()) {
   try { const cp = localStorage.getItem(`vip_prof_${PATIENT_KEY}`); if (cp) patientProfile = { ...patientProfile, ...JSON.parse(cp) }; } catch (e) {}
   applyProfileToDom();
   renderAll();
+  syncNativeAuthToAndroid();
   syncNativeAlarms();
   checkIosInstallHint();
   runSync(false);
