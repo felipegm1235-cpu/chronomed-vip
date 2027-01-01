@@ -3463,7 +3463,7 @@
         <span style="font-size:0.78rem;font-weight:800;color:var(--gold)" id="tutStepLabel">Paso 1 de 5</span>
         <button class="btn-secondary" style="padding:4px 10px;font-size:0.78rem" onclick="closeDualTutorial()">Cerrar ✕</button>
       </div>
-      <div class="tut-mode-bar">
+      <div class="tut-mode-bar" id="tutModeBar">
         <button class="tut-mode-btn active" id="tModePatient" onclick="openDualTutorial('patient', 0)">👤 Guía Paciente</button>
         <button class="tut-mode-btn" id="tModeDoctor" onclick="openDualTutorial('doctor', 0)">🩺 Guía Médico</button>
       </div>
@@ -3490,7 +3490,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '6.5.0';
+const APP_VERSION  = '6.5.1';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -9569,187 +9569,228 @@ function closeLightbox() { document.getElementById('photoLightbox').classList.re
 // 7C. DYNAMIC INTERACTIVE DUAL TUTORIAL (PACIENTE + MÉDICO)
 // ============================================================
 
-const DUAL_TUTORIAL = {
-  patient: [
-    {
-      short: 'Inicio', icon: '🔐', title: 'Acceso Privado y Cambio de Cuenta',
-      actionLabel: 'Ir a mi Cronoterapia →', actionTab: 'crono',
-      body: `<div class="tut-box">Ingresás tu usuario y contraseña <strong>una sola vez</strong> y tu sesión queda guardada de forma segura. Nadie más puede ver tu historial.</div>
-             <div class="tut-mock">
-               <div><strong>Barra superior siempre visible:</strong></div>
-               <div class="tut-mock-chips">
-                 <span class="tut-mock-chip gold">? Tutorial</span>
-                 <span class="tut-mock-chip">A+ Letra grande</span>
-                 <span class="tut-mock-chip">🌙 Modo noche</span>
-                 <span class="tut-mock-chip warn">🚪 Cambiar usuario</span>
+function getTutorialSteps(mode) {
+  const wk = getWeeklyConfig();
+  const mods = getPatientClinicalModules();
+  const waterGoalL = (mods.waterGoalMl / 1000).toFixed(1).replace('.0', '').replace('.', ',');
+  const hasAlternatingMeds = getActiveMeds().some(m => Array.isArray(m.daysOfWeek) && m.daysOfWeek.length > 0 && m.daysOfWeek.length < 7);
+  const sleepExtras = [];
+  if (mods.hasApap) sleepExtras.push('uso de APAP (IAH y fuga)');
+  if (mods.hasRbd) sleepExtras.push('episodios de sueño REM');
+  if (mods.hasSpi) sleepExtras.push('Piernas Inquietas (SPI)');
+  const checkinDetail = sleepExtras.length
+    ? `En segundos registrás ${sleepExtras.join(', ')}, horas de sueño, tolerancia digestiva, hábitos, peso, glucemia y presión arterial.`
+    : `En segundos registrás tus horas de sueño (o si fue entrecortado), tolerancia digestiva, hábitos del día, peso, glucemia y presión arterial.`;
+
+  if (mode === 'doctor') {
+    return [
+      {
+        short: 'Torre VIP', icon: '🏥', title: 'Torre de Control VIP y Cambio Rápido',
+        actionLabel: 'Ir al Panel Médico →', actionTab: 'medico',
+        body: `<div class="tut-box">Tu cuenta médica (protegida por JWT + RLS en servidor) ordena automáticamente a <strong>todos tus pacientes VIP por urgencia clínica</strong> (efectos adversos, estudios por verificar, reimpresiones y adherencia).</div>
+               <div class="tut-mock">
+                 <div><strong>Barra fija superior de vista rápida:</strong></div>
+                 <div class="tut-mock-chips">
+                   <span class="tut-mock-chip gold">👁️ Viendo app de [Paciente]</span>
+                   <span class="tut-mock-chip">➕ Nuevo VIP</span>
+                   <span class="tut-mock-chip warn">🚪 Cambiar cuenta</span>
+                 </div>
                </div>
-             </div>
-             <div class="tut-box">Tocá <strong>🚪</strong> arriba a la derecha cuando quieras cerrar sesión o cambiar a otro usuario en el mismo teléfono.</div>`
+               <div class="tut-box">Podés previsualizar la app exacta de cada paciente en 1 toque y volver al Panel Médico sin cerrar sesión.</div>`
+      },
+      {
+        short: 'Protocolo', icon: '💊', title: 'Protocolo en Vivo y Días Alternos (L–D)',
+        actionLabel: 'Abrir Editor de Protocolo →', actionTab: 'medico',
+        body: `<div class="tut-box">Desde <strong>💊 Editor de Protocolo en Vivo</strong> editás dosis sin borrar nada, configurás <strong>días específicos de la semana (L M X J V S D)</strong> para esquemas alternos o semanales, plan nutricional y meta de proteína.</div>
+               <div class="tut-mock">
+                 <div><strong>Esquema inteligente para el paciente:</strong></div>
+                 <div class="tut-mock-chips">
+                   <span class="tut-mock-chip ok">✅ TOCA HOY (marcable)</span>
+                   <span class="tut-mock-chip warn">⛔ HOY NO (bloqueado en rojo)</span>
+                   <span class="tut-mock-chip gold">📩 Aviso automático en vivo</span>
+                 </div>
+               </div>`
+      },
+      {
+        short: 'Estudios', icon: '🧪', title: 'Pedidos Exactos, Escáner y Archivo Confirmado',
+        actionLabel: 'Ver Pedidos y Archivo →', actionTab: 'medico',
+        body: `<div class="tut-box">Tus pedidos y recetas conservan tu <strong>texto y motivo exactos</strong> (nunca se autogeneran). Activá <strong>🔔 Aviso diario</strong> en cualquier laboratorio o estudio.</div>
+               <div class="tut-mock">
+                 <div><strong>Circuito cerrado de laboratorios:</strong></div>
+                 <div class="tut-mock-chips">
+                   <span class="tut-mock-chip">📄 Ver PDF escaneado del paciente</span>
+                   <span class="tut-mock-chip ok">✅ Confirmar → 📂 Archivo Labs</span>
+                   <span class="tut-mock-chip warn">🔔 Reactivar alarma</span>
+                   <span class="tut-mock-chip gold">🧪 Cargar a curvas</span>
+                 </div>
+               </div>
+               <div class="tut-box">En recetas (RX), autorizás <strong>+1 reimpresión</strong> en 1 toque cuando el paciente la solicita.</div>`
+      },
+      {
+        short: 'Adversos', icon: '🚨', title: 'Efectos Adversos con Comentario en Vivo',
+        actionLabel: 'Ver Reportes →', actionTab: 'medico',
+        body: `<div class="tut-box">Cuando un paciente reporta una molestia (con o sin foto), tocá <strong>✓ Marcar revisado</strong> y dejale un <strong>comentario clínico directo</strong>.</div>
+               <div class="tut-mock">
+                 <div><strong>Qué recibe el paciente al instante:</strong></div>
+                 <div class="tut-mock-chips">
+                   <span class="tut-mock-chip ok">📩 Notificación de revisión</span>
+                   <span class="tut-mock-chip gold">👁️ Botón ver comentario médico</span>
+                 </div>
+               </div>
+               <div class="tut-box">En el Check-in del paciente el reporte queda resumido y discreto por 2 días para no estorbar sus registros diarios.</div>`
+      },
+      {
+        short: 'Consulta', icon: '🩺', title: 'Consulta Agendada y Cuestionario Pre-Consulta',
+        actionLabel: 'Agendar / Configurar Consulta →', actionTab: 'medico',
+        body: `<div class="tut-box">Agendá la consulta con fecha y hora real (incluso con 1 mes o más de anticipación) y agregala al calendario del teléfono.</div>
+               <div class="tut-mock">
+                 <div><strong>Cuestionario 100% bajo tu control:</strong></div>
+                 <div class="tut-mock-chips">
+                   <span class="tut-mock-chip">🔒 Oculto hasta que lo actives</span>
+                   <span class="tut-mock-chip gold">📝 Respuestas rápidas editables</span>
+                   <span class="tut-mock-chip ok">🔔 Aviso 2d antes (noche) y día (mañana)</span>
+                 </div>
+               </div>
+               <div class="tut-box">Cuando el paciente completa todas las respuestas, te llega aviso inmediato al Radar Clínico y a tu teléfono.</div>`
+      },
+      {
+        short: 'Labs/PDF', icon: '📈', title: 'Metas Personalizadas, Evoluciones y PDF 30d',
+        actionLabel: 'Ver Evolución y PDF →', actionTab: 'medico',
+        body: `<div class="tut-box">• <strong>🧪 Curvas y Radar Clínico:</strong> cada paciente usa sus propias metas de laboratorio (LDL, HbA1c, Vit D, TSH, Testosterona, Prolactina, Ferritina) y módulos activos (sin mezclar datos entre pacientes).<br/>• <strong>📁 Evoluciones (hasta 50 MB):</strong> subí PDF, Word o fotos de tus consultas (🔒 privadas por defecto o compartibles).<br/>• <strong>📄 Informe PDF (30 días):</strong> listo con tu membrete, firma y sello.</div>`
+      },
+      {
+        short: 'Avisos', icon: '🔔', title: 'Notificaciones en Pantalla Bloqueada y OTA',
+        actionLabel: 'Ir a Ajustes Médicos →', actionTab: 'medico',
+        body: `<div class="tut-box">• <strong>En tu Android (APK):</strong> recibís avisos nativos con la app cerrada ante efectos adversos, estudios subidos, pedidos de reimpresión y cuestionarios completos (sin que te suenen las pastillas de tus pacientes).<br/>• <strong>En iPhone / Web:</strong> activá <strong>📲 Push</strong> en Ajustes para alertas instantáneas.<br/>• <strong>Actualizaciones OTA:</strong> cada mejora llega sola sin reinstalar.</div>`
+      }
+    ];
+  }
+
+  // PATIENT TUTORIAL (100% personalized to this patient's active modules!)
+  const pSteps = [
+    {
+      short: 'Inicio', icon: '🔐', title: 'Tu Espacio Privado ChronoMed VIP',
+      actionLabel: 'Ir a mi Cronoterapia →', actionTab: 'crono',
+      body: `<div class="tut-box">Tu sesión queda guardada de forma segura en este teléfono: nadie más puede ver tu esquema, estudios ni registros.</div>
+             <div class="tut-mock">
+               <div><strong>Barra superior siempre a mano:</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip gold">? Esta guía</span>
+                 <span class="tut-mock-chip">A+ Letra grande</span>
+                 <span class="tut-mock-chip">🌙 Modo claro/noche</span>
+                 <span class="tut-mock-chip warn">🚪 Cerrar sesión</span>
+               </div>
+             </div>`
     },
     {
-      short: 'Crono', icon: '⏱️', title: 'Cronoterapia en 1 Toque + Hidratación',
+      short: 'Crono', icon: '⏱️', title: 'Tomas en 1 Toque, Pastillero y Racha',
       actionLabel: 'Abrir Crono ahora →', actionTab: 'crono',
-      body: `<div class="tut-box">Tus medicamentos, suplementos y cuidados están ordenados por franja horaria personalizada según la indicación del Dr. Felipe Melgarejo.</div>
+      body: `<div class="tut-box">Tus franjas horarias están ordenadas según tu plan exacto con el Dr. Felipe Melgarejo. Al marcar cada toma o bloque sumás progreso y racha diaria (podés silenciar los sonidos en la tarjeta de logro si preferís).</div>
              <div class="tut-mock">
-               <div><strong>Cada bloque muestra tus tomas del turno</strong></div>
-               <div style="opacity:0.82;margin-top:3px">Tocá cada ítem o completá todo el bloque en 1 toque.</div>
+               <div><strong>Atajos útiles en tu pantalla principal:</strong></div>
                <div class="tut-mock-chips">
                  <span class="tut-mock-chip ok">✓ Completar bloque (1 toque)</span>
-                 <span class="tut-mock-chip">💧 +250 ml / +500 ml</span>
+                 <span class="tut-mock-chip">💧 Agua (meta ${waterGoalL} L)</span>
+                 <span class="tut-mock-chip gold">💊 Lista para pastillero</span>
+                 ${hasAlternatingMeds ? `<span class="tut-mock-chip warn">⛔ Rojo = Hoy no corresponde</span>` : `<span class="tut-mock-chip">⊘ Omitir con motivo</span>`}
                </div>
              </div>
-             <div class="tut-box">Si por algún motivo no pudiste tomar algo, tocá <strong>⊘ Omitir</strong> y elegí el motivo para que tu médico lo vea.</div>`
+             ${hasAlternatingMeds
+               ? `<div class="tut-box"><strong>Días alternos inteligentes:</strong> solo aparecen marcables las tomas que corresponden <strong>hoy</strong> (<code>✅ TOCA HOY</code>); las de otros días figuran bloqueadas en rojo con su próxima fecha.</div>`
+               : `<div class="tut-box">Si algún día no pudiste tomar algo, tocá <strong>⊘ Omitir</strong> y elegí el motivo para avisar al doctor.</div>`}`
     },
     {
-      short: 'Semanal', icon: '💉', title: 'Esquema Semanal (si tu plan lo incluye)',
-      actionLabel: 'Abrir Semanal →', actionTab: 'semanal',
-      body: `<div class="tut-box">Si tu tratamiento incluye aplicación subcutánea semanal, la app te sugiere el sitio de rotación abdominal y registra tu evolución semanal.</div>
+      short: 'Actividad', icon: '🏋️', title: 'Actividad Física y Horario Adaptable',
+      actionLabel: 'Ver mi Actividad Física →', actionTab: 'crono',
+      body: `<div class="tut-box">En tu cronograma diario registrás en 2 toques tu caminata, bici, caminadora o musculación (con minutos, grupo muscular e intensidad).</div>
              <div class="tut-mock">
-               <div><strong>¿Marcaste una aplicación sin querer?</strong></div>
+               <div><strong>Ajustalo a tu rutina real:</strong></div>
                <div class="tut-mock-chips">
-                 <span class="tut-mock-chip ok">📍 Rotación automática</span>
+                 <span class="tut-mock-chip gold">🕒 Cambiar horario</span>
+                 <span class="tut-mock-chip ok">✓ Se sincroniza con tu médico</span>
+               </div>
+             </div>`
+    }
+  ];
+
+  if (wk && wk.enabled) {
+    pSteps.push({
+      short: 'Semanal', icon: '💉', title: 'Aplicación Semanal y Rotación',
+      actionLabel: 'Abrir Semanal →', actionTab: 'semanal',
+      body: `<div class="tut-box">En <strong>💉 Semanal</strong> la app te sugiere automáticamente el próximo cuadrante del abdomen, registra tu peso y te permite cambiar tu día fijo indicando el motivo si lo necesitás.</div>
+             <div class="tut-mock">
+               <div><strong>Control simple y seguro:</strong></div>
+               <div class="tut-mock-chips">
+                 <span class="tut-mock-chip ok">📍 Rotación abdominal</span>
                  <span class="tut-mock-chip warn">🗑️ Eliminar si hubo error</span>
                </div>
              </div>`
-    },
+    });
+  }
+
+  pSteps.push(
     {
-      short: 'Check-in', icon: '🧬', title: 'Check-in Diario, Biometría y Fotos',
+      short: 'Check-in', icon: '🧬', title: 'Check-in Diario, Progreso de Peso y Fotos',
       actionLabel: 'Ir a Check-in →', actionTab: 'checkin',
-      body: `<div class="tut-box">En 10 segundos registrás tu descanso, tolerancia digestiva, hábitos del día, peso, glucemia y presión arterial. Si tomaste alcohol, podés indicar exactamente <strong>tipo y cantidad de tragos</strong>.</div>
+      body: `<div class="tut-box">${checkinDetail} Al guardar ves tu <strong>Puntaje VIP</strong>, tu racha semanal y tu <strong>gráfico de peso hacia tu meta</strong>.</div>
              <div class="tut-mock">
-               <div><strong>🚨 ¿Sentiste una molestia o reacción?</strong></div>
+               <div><strong>🚨 ¿Sentiste una molestia o efecto adverso?</strong></div>
                <div class="tut-mock-chips">
                  <span class="tut-mock-chip warn">📸 Sacar foto o Galería</span>
-                 <span class="tut-mock-chip">✕ Quitar foto antes de enviar</span>
+                 <span class="tut-mock-chip ok">💬 Respuesta del médico</span>
                </div>
              </div>
-             <div class="tut-box">Le llega al instante al Dr. Melgarejo con notificación y podés eliminar reportes erróneos si hace falta.</div>`
+             <div class="tut-box">El Dr. Melgarejo recibe el aviso al instante y puede enviarte un comentario clínico directo a tu app.</div>`
     },
     {
-      short: 'Recetas', icon: '💊', title: 'Recetas Oficiales con Reimpresión Controlada',
-      actionLabel: 'Ver mis Recetas →', actionTab: 'estudios',
-      body: `<div class="tut-box">En <strong>📋 Estudios</strong> tenés tu receta firmada con membrete oficial del Dr. Felipe Melgarejo lista para guardar en PDF o imprimir.</div>
+      short: 'Estudios', icon: '📋', title: 'Pedidos, Recetas y Escáner Multi-Hoja',
+      actionLabel: 'Abrir Estudios →', actionTab: 'estudios',
+      body: `<div class="tut-box">En <strong>📋 Estudios</strong> tenés 4 accesos claros: <strong>Pedidos y Recetas</strong>, <strong>Mi Consulta</strong>, <strong>Historia y Dieta</strong> y <strong>Ajustes</strong>.</div>
              <div class="tut-mock">
-               <div><strong>Control de seguridad de recetas:</strong></div>
+               <div><strong>Subí tus laboratorios en segundos:</strong></div>
                <div class="tut-mock-chips">
-                 <span class="tut-mock-chip ok">🖨️ Emitir Receta Oficial</span>
-                 <span class="tut-mock-chip gold">📩 Pedir autorización de reimpresión</span>
+                 <span class="tut-mock-chip">📄 Ver pedido oficial PDF</span>
+                 <span class="tut-mock-chip ok">📷 Escáner varias hojas → 1 PDF</span>
+                 <span class="tut-mock-chip gold">🖨️ Emitir Receta / Pedir reimpresión</span>
                </div>
              </div>
-             <div class="tut-box">Cuando ya la emitiste, con 1 toque le pedís autorización a tu médico para reimprimirla y te avisa apenas la habilita.</div>`
+             <div class="tut-box">Si el doctor activó un aviso diario de laboratorio, al tocar <strong>Ya me lo hice y quiero subir resultados</strong> podés escanear varias hojas livianas o adjuntar el PDF directo.</div>`
     },
     {
-      short: 'Estudios', icon: '📎', title: 'Aviso Diario y Subida de Resultados (25 MB)',
-      actionLabel: 'Abrir Estudios y subir →', actionTab: 'estudios',
-      body: `<div class="tut-box">Cuando el doctor activa un <strong>aviso diario</strong> en un laboratorio o estudio, la app te lo recuerda cada día hasta que confirmes que ya te lo hiciste y él lo verifique.</div>
+      short: 'Consulta', icon: '🩺', title: 'Consulta Agendada, Calendario y Cuestionario',
+      actionLabel: 'Ver Mi Consulta →', actionTab: 'estudios',
+      body: `<div class="tut-box">Cuando el Dr. Melgarejo agenda tu próxima consulta, ves una tarjeta azul serena con fecha, hora y un botón para <strong>guardarla en el Calendario real de tu teléfono</strong>.</div>
              <div class="tut-mock">
-               <div><strong>🔔 Recordatorio Diario · Laboratorio</strong></div>
+               <div><strong>Preparación sin estrés:</strong></div>
                <div class="tut-mock-chips">
-                 <span class="tut-mock-chip">📄 Ver pedido PDF</span>
-                 <span class="tut-mock-chip gold">📎 Subir Foto/PDF (hasta 25 MB c/u)</span>
-                 <span class="tut-mock-chip ok">✓ Ya me lo hice</span>
+                 <span class="tut-mock-chip">📅 Agregar al calendario</span>
+                 <span class="tut-mock-chip ok">📝 Cuestionario pre-consulta (si aplica)</span>
                </div>
              </div>
-             <div class="tut-box">También podés ver la <strong>cuenta regresiva a tu próximo control</strong> y tus curvas evolutivas de laboratorio.</div>`
+             <div class="tut-box">Si el médico habilita un cuestionario previo, te avisará 2 días antes a la noche y la mañana de tu consulta, y podrás editar tus respuestas cuando quieras en <strong>Estudios → Mi Consulta</strong>.</div>`
     },
     {
-      short: 'Push', icon: '📲', title: 'Alarmas, Push en iPhone y Actualizaciones',
+      short: 'Avisos', icon: '🔔', title: 'Notificaciones en Pantalla Bloqueada',
       actionLabel: 'Configurar avisos →', actionTab: 'estudios',
-      body: `<div class="tut-box">• <strong>En iPhone:</strong> abrí el link en Safari → <em>Compartir (↑) → Agregar a pantalla de inicio</em> → luego tocá <strong>📲 Activar Push</strong> en Estudios para recibir avisos del médico en pantalla bloqueada.<br/>• <strong>En Android:</strong> las alarmas exactas y notificaciones ya vienen integradas en la app.<br/>• <strong>Actualizaciones OTA:</strong> la app siempre se actualiza sola al abrirla.</div>`
+      body: `<div class="tut-box">• <strong>En iPhone:</strong> abrí el enlace en Safari → <em>Compartir (↑) → Agregar a pantalla de inicio</em> → entrá a <strong>Estudios → Ajustes → 📲 Activar Push</strong>. Te llegarán en pantalla bloqueada tanto los <strong>horarios automáticos</strong> de tu plan como los avisos en vivo del doctor.<br/>• <strong>En Android (APK):</strong> tus alarmas exactas y los avisos en vivo del médico funcionan automáticamente incluso con la app cerrada.<br/>• <strong>Actualizaciones OTA:</strong> la app se actualiza sola al abrirla.</div>`
     }
-  ],
-  doctor: [
-    {
-      short: 'Acceso', icon: '🔐', title: 'Cuenta Médica Multi-Paciente y Cambio Rápido',
-      actionLabel: 'Ir al Panel Médico →', actionTab: 'medico',
-      body: `<div class="tut-box">Tu cuenta médica (protegida por JWT + RLS en servidor) ve <strong>todos tus pacientes VIP</strong> desde la barra superior de chips, mientras cada paciente solo ve sus propios datos.</div>
-             <div class="tut-mock">
-               <div><strong>Tip rápido para probar como paciente y volver a tu cuenta:</strong></div>
-               <div class="tut-mock-chips">
-                 <span class="tut-mock-chip warn">🚪 Botón Salir arriba a la derecha</span>
-                 <span class="tut-mock-chip gold">➕ Nuevo VIP con usuario propio</span>
-               </div>
-             </div>`
-    },
-    {
-      short: 'Protocolo', icon: '💊', title: 'Edición de Dosis en Vivo y Plantillas',
-      actionLabel: 'Abrir Editor de Protocolo →', actionTab: 'medico',
-      body: `<div class="tut-box">Desde <strong>💊 Editor de Protocolo en Vivo</strong> podés tocar <strong>✏️ Editar</strong> en cualquier fármaco o suplemento para cambiar la dosis sin borrar nada, o usar <strong>📋 Plantillas</strong> para cargar un paciente nuevo en 30 segundos.</div>
-             <div class="tut-mock">
-               <div><strong>Sincronización instantánea:</strong></div>
-               <div class="tut-mock-chips">
-                 <span class="tut-mock-chip ok">✏️ Editar dosis en vivo</span>
-                 <span class="tut-mock-chip gold">📩 Aviso + Push automático al paciente</span>
-               </div>
-             </div>`
-    },
-    {
-      short: 'Evoluciones', icon: '📁', title: 'Historia Clínica · Evoluciones Completas (50 MB)',
-      actionLabel: 'Subir una evolución →', actionTab: 'medico',
-      body: `<div class="tut-box">En <strong>📁 Historia Clínica · Evoluciones de Consulta</strong> podés subir el archivo completo de cada consulta (<strong>PDF, Word .docx, TXT o Foto hasta 50 MB por archivo</strong>) junto con la fecha y un resumen.</div>
-             <div class="tut-mock">
-               <div><strong>Control total de privacidad por archivo:</strong></div>
-               <div class="tut-mock-chips">
-                 <span class="tut-mock-chip gold">🔒 Privada (solo médico por defecto)</span>
-                 <span class="tut-mock-chip ok">👤 Compartir copia con paciente (opcional)</span>
-               </div>
-             </div>`
-    },
-    {
-      short: 'Estudios', icon: '🧪', title: 'Pedidos Exactos, Verificación y Reactivar Alarma',
-      actionLabel: 'Ver Pedidos y Recetas →', actionTab: 'medico',
-      body: `<div class="tut-box">Tus pedidos y recetas se guardan con tu <strong>texto y motivo exactos</strong> (nunca se autogeneran). Podés activar <strong>🔔 Aviso diario</strong> en cualquier estudio.</div>
-             <div class="tut-mock">
-               <div><strong>Circuito cerrado de verificación:</strong></div>
-               <div class="tut-mock-chips">
-                 <span class="tut-mock-chip">📄 Revisar Foto/PDF adjunto</span>
-                 <span class="tut-mock-chip ok">✅ Verificar realizado</span>
-                 <span class="tut-mock-chip warn">🔔 Reactivar alarma diaria</span>
-                 <span class="tut-mock-chip gold">🧪 Cargar valores</span>
-               </div>
-             </div>
-             <div class="tut-box">En recetas (RX), controlás cuántas emisiones quedan y autorizás <strong>+1 reimpresión</strong> en 1 toque.</div>`
-    },
-    {
-      short: 'Labs', icon: '📈', title: 'Curvas de Laboratorios y Radar Clínico',
-      actionLabel: 'Ver Laboratorios →', actionTab: 'medico',
-      body: `<div class="tut-box">Cada control cargado con fecha construye <strong>curvas evolutivas automáticas</strong> (LDL &lt;55, Ferritina &gt;75, HbA1c &lt;5.7, Prolactina &lt;20, Vit D &gt;30, PCR-us, TSH) y dispara alertas clínicas en tiempo real.</div>
-             <div class="tut-mock">
-               <div><strong>Radar Clínico Automático detecta:</strong></div>
-               <div class="tut-mock-chips">
-                 <span class="tut-mock-chip warn">🚨 Efectos adversos</span>
-                 <span class="tut-mock-chip gold">🧪 Estudios por verificar</span>
-                 <span class="tut-mock-chip">🍷 Alcohol (tipo y cantidad)</span>
-                 <span class="tut-mock-chip">😷 APAP / SPI / Mareos</span>
-               </div>
-             </div>`
-    },
-    {
-      short: 'Informe PDF', icon: '📄', title: 'Resumen Clínico PDF (30 días) con Membrete',
-      actionLabel: 'Generar Informe PDF →', actionTab: 'medico',
-      body: `<div class="tut-box">Con el botón <strong>📄 Informe PDF</strong> generás en 1 segundo un resumen completo de los últimos 30 días con tu <strong>membrete, firma y sello</strong>: adherencia por franja, check-ins, laboratorios, estudios y esquema vigente.</div>`
-    },
-    {
-      short: 'Control', icon: '📅', title: 'Próximo Control y Notas Privadas del Médico',
-      actionLabel: 'Agendar Próximo Control →', actionTab: 'medico',
-      body: `<div class="tut-box">• <strong>📅 Próximo control:</strong> le muestra cuenta regresiva al paciente y le avisa 7 días antes si le faltan estudios.<br/>• <strong>🔒 Notas Privadas del Médico:</strong> espacio encriptado con fijado (📌) para tus evoluciones internas, 100% invisible para el paciente.</div>`
-    },
-    {
-      short: 'Push/OTA', icon: '🚀', title: 'Notificaciones Push Reales y Updates OTA',
-      actionLabel: 'Ir a Ajustes Médicos →', actionTab: 'medico',
-      body: `<div class="tut-box">• Activá <strong>📲 Push</strong> en tu iPhone/Web para enterarte al instante cuando un paciente sube un laboratorio, marca un estudio hecho o reporta una molestia.<br/>• Cada mejora que publicamos llega automáticamente a todos los teléfonos sin reinstalar.</div>`
-    }
-  ]
-};
+  );
+  return pSteps;
+}
 
 let tutMode = 'patient';
 let tutIdx = 0;
 
 function openDualTutorial(mode, idx) {
-  tutMode = mode === 'doctor' ? 'doctor' : 'patient';
+  const canDoc = isDoctorUnlocked();
+  tutMode = (mode === 'doctor' && canDoc) ? 'doctor' : 'patient';
   tutIdx = typeof idx === 'number' ? idx : 0;
-  document.getElementById('tModePatient').classList.toggle('active', tutMode === 'patient');
-  document.getElementById('tModeDoctor').classList.toggle('active', tutMode === 'doctor');
+  const bar = document.getElementById('tutModeBar');
+  if (bar) bar.style.display = canDoc ? 'flex' : 'none';
+  const pBtn = document.getElementById('tModePatient');
+  const dBtn = document.getElementById('tModeDoctor');
+  if (pBtn) pBtn.classList.toggle('active', tutMode === 'patient');
+  if (dBtn) dBtn.classList.toggle('active', tutMode === 'doctor');
   renderDualTutorial();
   document.getElementById('tutBackdrop').classList.add('open');
 }
@@ -9763,7 +9804,7 @@ function closeDualTutorial() {
 }
 
 function jumpDualTutorial(idx) {
-  const list = DUAL_TUTORIAL[tutMode];
+  const list = getTutorialSteps(tutMode);
   if (idx < 0 || idx >= list.length) return;
   tutIdx = idx;
   haptic('light');
@@ -9771,7 +9812,7 @@ function jumpDualTutorial(idx) {
 }
 
 function stepDualTutorial(delta) {
-  const list = DUAL_TUTORIAL[tutMode];
+  const list = getTutorialSteps(tutMode);
   const next = tutIdx + delta;
   if (next < 0) return;
   if (next >= list.length) {
@@ -9794,7 +9835,8 @@ function runTutorialAction(tab) {
 }
 
 function renderDualTutorial() {
-  const list = DUAL_TUTORIAL[tutMode];
+  const list = getTutorialSteps(tutMode);
+  if (tutIdx >= list.length) tutIdx = 0;
   const s = list[tutIdx];
   document.getElementById('tutStepLabel').textContent = `${tutMode === 'doctor' ? '🩺 Médico' : '👤 Paciente'} · Paso ${tutIdx + 1} de ${list.length}`;
   const pct = Math.round(((tutIdx + 1) / list.length) * 100);
