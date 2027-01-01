@@ -3143,7 +3143,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '6.1.1';
+const APP_VERSION  = '6.1.2';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -3904,7 +3904,11 @@ async function runSync(isManual) {
   await flushQueue();
   await pullCloud(isManual);
 }
-function manualSyncNow() { haptic('light'); runSync(true); }
+function manualSyncNow() {
+  haptic('light');
+  runSync(true);
+  if (isDoctorUnlocked()) loadDoctorPatients();
+}
 
 // ============================================================
 // 4. ADHERENCE ACTIONS (SINGLE MED, FULL BLOCK, SKIP)
@@ -9335,7 +9339,24 @@ function renderGiTriageGuide(c) {
 // --- MULTI-PATIENT CONTROL TOWER (PHYSICIAN PRIORITIZATION VIEW) ---
 
 async function loadControlTower(isManual) {
-  if (!isDoctorUnlocked() || typeof fetch !== 'function' || !doctorPatients.length) {
+  if (!isDoctorUnlocked() || typeof fetch !== 'function') {
+    renderControlTower();
+    return;
+  }
+  if (isManual) {
+    try {
+      await refreshDoctorTokenIfNeeded();
+      const rp = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?select=patient_key,patient_username,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json,next_control_date,next_control_note&active=eq.true&order=updated_at.desc`, {
+        headers: doctorHeaders()
+      });
+      if (rp.ok) {
+        doctorPatients = await rp.json();
+        renderDoctorPatientChips();
+        renderDoctorContextBar();
+      }
+    } catch (e) {}
+  }
+  if (!doctorPatients.length) {
     renderControlTower();
     return;
   }
@@ -11488,7 +11509,13 @@ async function checkForOtaUpdate() {
   } catch (e) {}
 }
 
-window.onAppResume = function() { renderAll(); syncNativeAlarms(); runSync(false); checkForOtaUpdate(); };
+window.onAppResume = function() {
+  renderAll();
+  syncNativeAlarms();
+  runSync(false);
+  if (isDoctorUnlocked()) loadDoctorPatients();
+  checkForOtaUpdate();
+};
 
 // Automatic keyboard elevation: ensures bottom inputs (Check-in Biometría, Notes, Modals) always lift cleanly above soft keyboard
 (function setupKeyboardAutoLift() {
