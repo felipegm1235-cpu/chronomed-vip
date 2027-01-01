@@ -36,6 +36,9 @@
     --danger: #BE123C;
     --danger-bg: #FFE4E6;
     --danger-border: #FDA4AF;
+    --calm-blue: #0369A1;
+    --calm-blue-bg: #F0F9FF;
+    --calm-blue-border: #7DD3FC;
     --shadow: 0 2px 12px rgba(13, 21, 28, 0.06);
     --shadow-lg: 0 10px 28px rgba(13, 21, 28, 0.12);
     --radius: 18px;
@@ -62,6 +65,9 @@
     --danger: #FB7185;
     --danger-bg: #32121B;
     --danger-border: #682132;
+    --calm-blue: #38BDF8;
+    --calm-blue-bg: rgba(14, 48, 84, 0.25);
+    --calm-blue-border: rgba(56, 189, 248, 0.55);
     --shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
     --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.55);
   }
@@ -207,17 +213,25 @@
 
   /* Executive Daily Adherence Hero */
   .hero-adherence {
-    background: linear-gradient(135deg, #0D151C 0%, #172A3A 100%);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F7F9FB 100%);
+    color: var(--text);
     border-radius: 22px;
-    padding: 18px;
-    margin-bottom: 16px;
-    border: 1px solid rgba(212, 175, 106, 0.35);
-    box-shadow: var(--shadow-lg);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    border: 1.5px solid var(--gold-border);
+    box-shadow: var(--shadow);
     display: flex;
     align-items: center;
     gap: 16px;
   }
+  html.dark .hero-adherence {
+    background: linear-gradient(135deg, #0D151C 0%, #172A3A 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    box-shadow: var(--shadow-lg);
+  }
+  .hero-ring-track { stroke: rgba(15, 25, 35, 0.10); }
+  html.dark .hero-ring-track { stroke: rgba(255, 255, 255, 0.14); }
 
   .ring-wrap {
     position: relative;
@@ -244,11 +258,12 @@
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--gold-bright);
+    color: var(--gold);
     font-weight: 800;
   }
+  html.dark .hero-greeting { color: var(--gold-bright); }
   .hero-headline {
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     font-weight: 800;
     margin: 3px 0 6px;
     line-height: 1.25;
@@ -263,12 +278,22 @@
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  html.dark .hero-chip {
     background: rgba(255,255,255,0.12);
     color: #F1F5F9;
   }
   .hero-chip.gold {
+    background: var(--gold-bg);
+    color: var(--gold);
+    border: 1px solid var(--gold-border);
+  }
+  html.dark .hero-chip.gold {
     background: rgba(212, 175, 106, 0.2);
     color: var(--gold-bright);
+    border-color: transparent;
   }
 
   /* Chronotherapy Block Card */
@@ -922,18 +947,24 @@
 
   /* Live Doctor Alert Banner on Patient Home */
   .doc-alert-banner {
-    background: linear-gradient(135deg, #0D151C 0%, #193142 100%);
-    color: #FFFFFF;
-    border: 2px solid var(--gold-bright);
+    background: linear-gradient(135deg, #FFFDF7 0%, #FBF5E8 100%);
+    color: var(--text);
+    border: 2px solid var(--gold);
     border-radius: 20px;
     padding: 15px 16px;
     margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  html.dark .doc-alert-banner {
+    background: linear-gradient(135deg, #0D151C 0%, #193142 100%);
+    color: #FFFFFF;
+    border: 2px solid var(--gold-bright);
     box-shadow: var(--shadow-lg);
   }
   .doc-alert-badge {
     display: inline-block;
-    background: rgba(212, 175, 106, 0.22);
-    color: var(--gold-bright);
+    background: rgba(185, 146, 66, 0.16);
+    color: #9A7428;
     font-size: 0.7rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -942,16 +973,26 @@
     border-radius: 999px;
     margin-bottom: 6px;
   }
+  html.dark .doc-alert-badge {
+    background: rgba(212, 175, 106, 0.22);
+    color: var(--gold-bright);
+  }
   .study-reminder-banner {
     position: relative;
-    background: linear-gradient(135deg, #2F1906 0%, #522808 100%);
-    color: #FFFBEB;
-    border: 2.5px solid #F59E0B;
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    color: #451A03;
+    border: 2px solid #F59E0B;
     border-radius: 20px;
     padding: 15px 16px;
     margin-bottom: 14px;
-    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.18);
     animation: studyAttentionPop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) both, studyGlowPulse 2.6s ease-in-out 0.6s infinite;
+  }
+  html.dark .study-reminder-banner {
+    background: linear-gradient(135deg, #2F1906 0%, #522808 100%);
+    color: #FFFBEB;
+    border: 2.5px solid #F59E0B;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28);
   }
   .study-banner-close {
     position: absolute;
@@ -960,15 +1001,20 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 251, 235, 0.28);
-    background: rgba(0, 0, 0, 0.28);
-    color: #FFFBEB;
+    border: 1px solid rgba(120, 53, 15, 0.24);
+    background: rgba(120, 53, 15, 0.08);
+    color: #78350F;
     font-size: 0.9rem;
     font-weight: 900;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  html.dark .study-banner-close {
+    border: 1px solid rgba(255, 251, 235, 0.28);
+    background: rgba(0, 0, 0, 0.28);
+    color: #FFFBEB;
   }
   .btn-ver-pedido-hot {
     display: inline-flex;
@@ -1007,16 +1053,23 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: linear-gradient(135deg, rgba(13, 21, 28, 0.96), rgba(24, 43, 58, 0.96));
-    color: #FFFFFF;
-    border: 1.5px solid var(--gold);
+    background: linear-gradient(135deg, #FFFFFF 0%, #FBF5E8 100%);
+    color: var(--text);
+    border: 1.5px solid var(--gold-border);
     border-radius: 16px;
     padding: 12px 14px;
     margin-bottom: 14px;
     cursor: pointer;
     text-align: left;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow);
   }
+  .pillbox-shortcut-kicker { color: var(--gold); }
+  html.dark .pillbox-shortcut-btn {
+    background: linear-gradient(135deg, rgba(13, 21, 28, 0.96), rgba(24, 43, 58, 0.96));
+    color: #FFFFFF;
+    border: 1.5px solid var(--gold);
+  }
+  html.dark .pillbox-shortcut-kicker { color: var(--gold-bright); }
   .pillbox-turn {
     border: 1.5px solid var(--border);
     border-radius: 14px;
@@ -1082,8 +1135,9 @@
   }
   .study-reminder-badge {
     display: inline-block;
-    background: rgba(245, 158, 11, 0.24);
-    color: #FDE68A;
+    background: rgba(245, 158, 11, 0.22);
+    color: #92400E;
+    border: 1px solid rgba(217, 119, 6, 0.35);
     font-size: 0.69rem;
     font-weight: 800;
     letter-spacing: 0.07em;
@@ -1091,6 +1145,11 @@
     padding: 3px 9px;
     border-radius: 999px;
     margin-bottom: 6px;
+  }
+  html.dark .study-reminder-badge {
+    background: rgba(245, 158, 11, 0.24);
+    color: #FDE68A;
+    border-color: transparent;
   }
   .study-uploads-wrap {
     margin-top: 9px;
@@ -1223,18 +1282,41 @@
   }
   .next-control-banner {
     position: relative;
-    background: linear-gradient(135deg, #091B33 0%, #103258 56%, #154572 100%);
-    color: #F0F9FF;
-    border: 2px solid rgba(96, 165, 250, 0.72);
+    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 58%, #DBEAFE 100%);
+    color: #0C4A6E;
+    border: 2px solid #38BDF8;
     border-radius: 20px;
     padding: 15px 16px;
     margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(14, 165, 233, 0.14);
+  }
+  .next-control-banner .consult-title { color: #0C4A6E; }
+  .next-control-banner .consult-note { color: #075985; }
+  .next-control-banner .consult-hint { color: #0369A1; }
+  .next-control-banner .consult-sub-btn {
+    background: rgba(3, 105, 161, 0.08);
+    color: #0369A1;
+    border-color: rgba(3, 105, 161, 0.28);
+  }
+  html.dark .next-control-banner {
+    background: linear-gradient(135deg, #091B33 0%, #103258 56%, #154572 100%);
+    color: #F0F9FF;
+    border: 2px solid rgba(96, 165, 250, 0.72);
     box-shadow: 0 6px 22px rgba(14, 65, 120, 0.28);
   }
+  html.dark .next-control-banner .consult-title { color: #F8FAFC; }
+  html.dark .next-control-banner .consult-note { color: #E0F2FE; }
+  html.dark .next-control-banner .consult-hint { color: #BAE6FD; }
+  html.dark .next-control-banner .consult-sub-btn {
+    background: rgba(255, 255, 255, 0.12);
+    color: #E0F2FE;
+    border-color: rgba(147, 197, 253, 0.4);
+  }
   .next-control-banner.calm-active {
-    border-color: #60A5FA;
+    border-color: #0284C7;
     animation: calmBlueGlow 3.2s ease-in-out infinite;
   }
+  html.dark .next-control-banner.calm-active { border-color: #60A5FA; }
   .consult-banner-close {
     position: absolute;
     top: 10px;
@@ -1242,9 +1324,9 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    border: 1px solid rgba(186, 230, 253, 0.38);
-    background: rgba(15, 23, 42, 0.36);
-    color: #E0F2FE;
+    border: 1px solid rgba(3, 105, 161, 0.24);
+    background: rgba(3, 105, 161, 0.08);
+    color: #0369A1;
     font-size: 0.85rem;
     font-weight: 900;
     cursor: pointer;
@@ -1253,13 +1335,18 @@
     justify-content: center;
     line-height: 1;
   }
+  html.dark .consult-banner-close {
+    border: 1px solid rgba(186, 230, 253, 0.38);
+    background: rgba(15, 23, 42, 0.36);
+    color: #E0F2FE;
+  }
   .consult-calm-badge {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: rgba(56, 189, 248, 0.20);
-    color: #BAE6FD;
-    border: 1px solid rgba(125, 211, 252, 0.45);
+    background: rgba(2, 132, 199, 0.13);
+    color: #0369A1;
+    border: 1px solid rgba(2, 132, 199, 0.32);
     padding: 3px 10px;
     border-radius: 999px;
     font-size: 0.69rem;
@@ -1267,6 +1354,11 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     margin-bottom: 7px;
+  }
+  html.dark .consult-calm-badge {
+    background: rgba(56, 189, 248, 0.20);
+    color: #BAE6FD;
+    border: 1px solid rgba(125, 211, 252, 0.45);
   }
   .btn-consult-quest {
     display: inline-flex;
@@ -1317,59 +1409,20 @@
     text-align: left;
   }
   .pq-opt-chip.active {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(14, 165, 233, 0.22));
-    border-color: #38BDF8;
-    color: #38BDF8;
+    background: var(--calm-blue-bg);
+    border-color: var(--calm-blue);
+    color: var(--calm-blue);
     font-weight: 900;
   }
   .radar-consult-card {
-    background: linear-gradient(135deg, rgba(14, 48, 84, 0.22), rgba(2, 132, 199, 0.12));
-    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    background: var(--calm-blue-bg);
+    border: 1.5px solid var(--calm-blue-border);
     border-radius: 14px;
     padding: 11px 12px;
     margin-bottom: 8px;
     color: var(--text);
   }
-  /* v6.0.0: Day-at-a-Glance, Smart Accordion, Mini Adverse, Celebration & Weight Chart */
-  .day-glance-bar {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 2px 1px 8px;
-    margin-bottom: 8px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .day-glance-bar::-webkit-scrollbar { display: none; }
-  .glance-chip {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    border: 1.5px solid var(--border);
-    background: var(--surface);
-    color: var(--text-2);
-    font-size: 0.74rem;
-    font-weight: 800;
-    cursor: pointer;
-    font-family: inherit;
-    white-space: nowrap;
-    transition: transform 0.12s ease, border-color 0.15s ease;
-  }
-  .glance-chip:active { transform: scale(0.96); }
-  .glance-chip.active {
-    border-color: var(--gold);
-    background: var(--gold-bg, rgba(212, 175, 106, 0.14));
-    color: var(--gold);
-    box-shadow: 0 2px 10px rgba(212, 175, 106, 0.18);
-  }
-  .glance-chip.done {
-    border-color: var(--emerald-border);
-    background: var(--emerald-bg);
-    color: var(--emerald);
-  }
+  /* v6.0.0: Smart Accordion, Mini Adverse, Celebration & Weight Chart */
   .block-card.is-collapsed .block-guidance,
   .block-card.is-collapsed .block-body {
     display: none;
@@ -1463,15 +1516,25 @@
     overflow: hidden;
     width: 100%;
     max-width: 390px;
-    background: linear-gradient(155deg, #0D1E2E 0%, #102B3F 55%, #0D2927 100%);
-    color: #F8FAFC;
-    border: 2px solid rgba(46, 196, 152, 0.72);
+    background: linear-gradient(155deg, #FFFFFF 0%, #ECFDF5 58%, #F0F9FF 100%);
+    color: #0F1923;
+    border: 2px solid var(--emerald);
     border-radius: 24px;
     padding: 22px 18px 18px;
     text-align: center;
-    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), 0 0 36px rgba(46, 196, 152, 0.25);
+    box-shadow: 0 20px 55px rgba(13, 21, 28, 0.26), 0 0 30px rgba(20, 134, 101, 0.20);
     animation: popBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .celebrate-card .cel-title { color: #0F1923; }
+  .celebrate-card .cel-quote { color: #4A5A6A; }
+  html.dark .celebrate-card {
+    background: linear-gradient(155deg, #0D1E2E 0%, #102B3F 55%, #0D2927 100%);
+    color: #F8FAFC;
+    border: 2px solid rgba(46, 196, 152, 0.72);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), 0 0 36px rgba(46, 196, 152, 0.25);
+  }
+  html.dark .celebrate-card .cel-title { color: #FFFFFF; }
+  html.dark .celebrate-card .cel-quote { color: #CBD5E1; }
   .confetti-dot {
     position: absolute;
     top: -8px;
@@ -1485,13 +1548,18 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: rgba(46, 196, 152, 0.16);
-    border: 1px solid rgba(46, 196, 152, 0.45);
-    color: #A7F3D0;
+    background: var(--emerald-bg);
+    border: 1px solid var(--emerald-border);
+    color: var(--emerald);
     border-radius: 999px;
     padding: 5px 10px;
     font-size: 0.75rem;
     font-weight: 800;
+  }
+  html.dark .win-chip {
+    background: rgba(46, 196, 152, 0.16);
+    border: 1px solid rgba(46, 196, 152, 0.45);
+    color: #A7F3D0;
   }
   .wt-kpi-grid {
     display: grid;
@@ -1508,6 +1576,53 @@
   }
   .wt-kpi-val { font-size: 0.9rem; font-weight: 900; }
   .wt-kpi-lbl { font-size: 0.65rem; color: var(--text-3); font-weight: 700; margin-top: 1px; }
+  body.kbd-open .container { padding-bottom: 320px !important; }
+  body.kbd-open .bottom-nav { display: none !important; }
+  /* Intuitive 4-Tile VIP Estudios Hub */
+  .est-hub-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 13px;
+  }
+  .est-hub-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 11px 12px;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    box-shadow: var(--shadow);
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .est-hub-tile:active { transform: scale(0.97); }
+  .est-hub-tile.active {
+    border-color: var(--gold);
+    background: var(--gold-bg);
+    box-shadow: 0 4px 14px rgba(185, 146, 66, 0.18);
+  }
+  .est-hub-tile.active-blue {
+    border-color: var(--calm-blue);
+    background: var(--calm-blue-bg);
+    box-shadow: 0 4px 14px rgba(3, 105, 161, 0.16);
+  }
+  .est-hub-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .est-hub-title { font-size: 0.84rem; font-weight: 900; line-height: 1.2; }
+  .est-hub-sub { font-size: 0.7rem; color: var(--text-3); font-weight: 700; }
+  .est-subpanel { display: none; }
+  .est-subpanel.active { display: block; }
   .low-stock-banner {
     background: var(--warn-bg);
     color: var(--text);
@@ -2243,7 +2358,6 @@
       <div id="studyRemindersBannerContainer"></div>
       <div id="nextControlBannerContainer"></div>
       <div id="heroContainer"></div>
-      <div id="dayGlanceBar" class="day-glance-bar"></div>
 
       <!-- COMPACT HYDRATION 2.5L DAILY GOAL (TIRZEPATIDA + ANTI-HIPOTENSIÓN) -->
       <div class="water-card compact" id="waterCard">
@@ -2251,7 +2365,7 @@
           <div>
             <div style="font-weight:800;font-size:0.88rem">💧 Hidratación · Meta 2,5 L</div>
           </div>
-          <div style="font-weight:900;font-size:0.98rem;color:#38BDF8" id="waterValLabel">0.0 / 2.5 L</div>
+          <div style="font-weight:900;font-size:0.98rem;color:var(--calm-blue);white-space:nowrap" id="waterValLabel">0.0 / 2.5 L</div>
         </div>
         <div class="bar-track" style="margin:6px 0">
           <div class="bar-fill" id="waterBarFill" style="width:0%;background:linear-gradient(90deg,#2563EB,#38BDF8)"></div>
@@ -2267,10 +2381,10 @@
       <!-- DAILY PILLBOX ORGANIZER SHORTCUT -->
       <button type="button" class="pillbox-shortcut-btn" style="padding:9px 13px;margin-bottom:11px" onclick="openPillboxModal()">
         <div>
-          <div style="font-size:0.66rem;font-weight:800;color:var(--gold-bright);letter-spacing:0.06em;text-transform:uppercase">Atajo rápido · Pastillero Diario</div>
+          <div class="pillbox-shortcut-kicker" style="font-size:0.66rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase">Atajo rápido · Pastillero Diario</div>
           <div style="font-size:0.86rem;font-weight:900;margin-top:1px">💊 Lista simple por turnos para armar mi pastillero</div>
         </div>
-        <span style="font-size:1.1rem;color:var(--gold-bright);font-weight:900">→</span>
+        <span class="pillbox-shortcut-kicker" style="font-size:1.1rem;font-weight:900">→</span>
       </button>
 
       <!-- OPTIONAL DAILY PROTEIN GOAL (LEAN-MASS PRESERVATION ON GLP-1) -->
@@ -2390,11 +2504,11 @@
         <div id="apapMetricsRow" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
           <div>
             <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">IAH del APAP (meta &lt; 5/h)</label>
-            <input type="number" step="0.1" id="chkApapIah" placeholder="ej. 4.2" style="width:100%" />
+            <input type="number" step="0.1" id="chkApapIah" placeholder="ej. 4.2" style="width:100%" oninput="setCheckinDraftField('apapIah', this.value)" />
           </div>
           <div>
             <label style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px">Fuga L/min (meta &lt; 24)</label>
-            <input type="number" step="1" id="chkApapLeak" placeholder="ej. 18 L/m" style="width:100%" />
+            <input type="number" step="1" id="chkApapLeak" placeholder="ej. 18 L/m" style="width:100%" oninput="setCheckinDraftField('apapLeak', this.value)" />
           </div>
         </div>
         <div class="habit-pill" id="pillRbd" onclick="toggleCheckinBool('rbdEpisode')" style="margin-bottom:10px">
@@ -2436,9 +2550,10 @@
         <div style="display:flex;align-items:center;gap:8px;margin:6px 0 10px">
           <div style="flex:1">
             <label style="font-size:0.76rem;font-weight:800;color:var(--text-2);display:block;margin-bottom:4px">⏱️ Horas dormidas anoche (opcional):</label>
-            <div style="display:flex;gap:6px;align-items:center">
-              <div class="scale-row" id="sleepHoursQuickRow" style="margin:0;flex:1"></div>
-              <input type="number" step="0.5" min="0" max="16" id="chkSleepHours" placeholder="ej. 7" style="width:74px;text-align:center" oninput="setSleepHoursInput(this.value)" />
+            <div class="scale-row" id="sleepHoursQuickRow" style="margin:0 0 6px"></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="button" class="scale-chip" id="btnSleepFragmented" style="flex:1;height:36px;font-size:0.78rem" onclick="toggleSleepFragmented()">🔀 Sueño entrecortado</button>
+              <input type="number" step="0.5" min="0" max="16" id="chkSleepHours" placeholder="Otra h" style="width:82px;text-align:center" oninput="setSleepHoursInput(this.value)" />
             </div>
           </div>
         </div>
@@ -2464,17 +2579,12 @@
               </div>
             </div>
           </div>
-          <div>
-            <div class="habit-pill" id="pillExercise" onclick="toggleCheckinBool('exerciseDone')">
-              <span>🏋️ Actividad física / ejercicio hoy</span>
-              <strong id="lblExercise">Pendiente</strong>
+          <div class="habit-pill" id="pillExercise" onclick="toggleCheckinBool('exerciseDone')">
+            <div style="flex:1;min-width:0;padding-right:8px">
+              <div>🏋️ Actividad física / ejercicio hoy</div>
+              <div id="lblExerciseSub" style="font-size:0.72rem;color:var(--text-3);font-weight:600;margin-top:2px;display:none"></div>
             </div>
-            <div class="sub-panel" id="exerciseDetailPanel">
-              <div style="font-size:0.78rem;font-weight:800;color:var(--emerald);margin-bottom:5px">
-                🏃 ¿Qué tipo de ejercicio hiciste hoy?
-              </div>
-              <div class="scale-row" id="exerciseTypeRow"></div>
-            </div>
+            <strong id="lblExercise">Pendiente</strong>
           </div>
           <div class="habit-pill" id="pillLightDinner" onclick="toggleCheckinBool('lightDinner')">
             <span>🥗 Cena liviana ~3 h antes de dormir</span>
@@ -2488,18 +2598,18 @@
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
           <div>
             <label style="font-size:0.72rem;font-weight:800;display:block;margin-bottom:3px">Peso (kg)</label>
-            <input type="number" step="0.1" id="chkWeight" placeholder="kg" style="width:100%" />
+            <input type="number" step="0.1" id="chkWeight" placeholder="kg" style="width:100%" oninput="setCheckinDraftField('weightKg', this.value)" />
           </div>
           <div>
             <label style="font-size:0.72rem;font-weight:800;display:block;margin-bottom:3px">Glucemia</label>
-            <input type="number" id="chkGlucose" placeholder="mg/dL" style="width:100%" />
+            <input type="number" id="chkGlucose" placeholder="mg/dL" style="width:100%" oninput="setCheckinDraftField('glucose', this.value)" />
           </div>
           <div>
             <label style="font-size:0.72rem;font-weight:800;display:block;margin-bottom:3px">PA (mmHg)</label>
-            <input type="text" id="chkBp" placeholder="120/80" style="width:100%" />
+            <input type="text" id="chkBp" placeholder="120/80" style="width:100%" oninput="setCheckinDraftField('bp', this.value)" />
           </div>
         </div>
-        <input type="text" id="chkNote" placeholder="Comentario para el Dr. Melgarejo..." style="width:100%;margin-bottom:12px" />
+        <input type="text" id="chkNote" placeholder="Comentario para el Dr. Melgarejo..." style="width:100%;margin-bottom:12px" oninput="setCheckinDraftField('notes', this.value)" />
         <button class="btn-primary" onclick="saveDailyCheckin()">✓ Guardar Check-in de Hoy</button>
       </div>
 
@@ -2513,81 +2623,118 @@
       </div>
     </section>
 
-    <!-- TAB 3B: ESTUDIOS Y METAS (VISTA PACIENTE VIP) -->
+    <!-- TAB 3B: ESTUDIOS Y METAS (INTUITIVE 4-TILE VIP HUB) -->
     <section id="tab-estudios" class="tab-panel">
-      <div class="card" style="background:linear-gradient(135deg,#0D151C,#182B3A);color:#FFF;border-color:rgba(212,175,106,0.4)">
-        <div class="vip-kicker">Plan de Seguimiento VIP · Dr. Felipe Melgarejo</div>
-        <div style="font-size:1.12rem;font-weight:900;margin:4px 0">Estudios y Metas Terapéuticas</div>
-        <div style="font-size:0.8rem;opacity:0.88">
-          Podés tocar el estado de cada estudio cuando lo agendes o realices; se sincroniza automáticamente con tu médico tratante.
-        </div>
-      </div>
-
-      <div id="patientPreConsultCard"></div>
-
-      <div class="card" style="border-color:var(--gold-border)">
-        <h3 class="card-title">💊 Receta Médica Oficial (RX)</h3>
-        <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">
-          Emití tu receta firmada en formato oficial. Una vez emitida, podés solicitar autorización de reimpresión a tu médico con un toque.
-        </div>
-        <div id="patientRxContainer"></div>
-      </div>
-
-      <div class="card">
-        <h3 class="card-title">📄 Pedidos Oficiales del Médico (PDF / Imprimir)</h3>
-        <div id="patientPendingOrdersSummary"></div>
-        <div id="patientOfficialOrdersList"></div>
-      </div>
-
-      <!-- PERSONALIZED NUTRITION & DIET RECOMMENDATIONS -->
-      <div class="card diet-card" id="patientNutritionCard" style="display:none">
-        <h3 class="card-title" style="color:var(--emerald)">🥗 Plan Nutricional y Dieta Recomendada</h3>
-        <div id="patientNutritionBody" style="font-size:0.84rem;color:var(--text);line-height:1.55;white-space:pre-wrap"></div>
-      </div>
-
-      <!-- PATIENT PERSONAL MEDICAL HISTORY (DIAGNOSES, PAST LABS & SHARED STUDIES) -->
-      <div class="card" id="patientMedicalHistoryCard" style="border-color:var(--gold-border)">
-        <h3 class="card-title">🗂️ Mi Historia Clínica (Diagnósticos y Estudios Anteriores)</h3>
-        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
-          Tu resumen clínico siempre a mano desde el teléfono: diagnósticos, laboratorios históricos e informes compartidos por tu médico.
-        </div>
-        <div id="patientDiagnosesBox" style="background:var(--surface-2);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;line-height:1.5"></div>
-        <div id="patientSharedEvolutionsCard" style="display:none;margin-bottom:10px">
-          <div style="font-size:0.76rem;font-weight:900;color:var(--gold);text-transform:uppercase;margin-bottom:6px">📁 Estudios e Informes Anteriores</div>
-          <div id="patientSharedEvolutionsList"></div>
-        </div>
-        <div style="font-size:0.76rem;font-weight:900;color:var(--gold);text-transform:uppercase;margin-bottom:6px">📈 Evolución e Historial de Laboratorios</div>
-        <div id="patientLabTrendsBox"></div>
-        <div id="patientLabHistoryList" style="margin-top:8px"></div>
-      </div>
-
-      <div class="card">
-        <h3 class="card-title">📋 Checklist de Seguimiento (Estado)</h3>
-        <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
-          Tocá cada ítem para actualizar su estado (Pendiente → Agendado → Realizado).
-        </div>
-        <div id="patientStudiesList"></div>
-      </div>
-
-      <div class="card" id="patientGoalsCard" style="display:none">
-        <h3 class="card-title">🎯 Tus Metas Clínicas</h3>
-        <div id="patientGoalsBody" style="font-size:0.84rem;color:var(--text-2);line-height:1.65"></div>
-      </div>
-
-      <div class="card">
-        <h3 class="card-title">🔔 Recordatorios en tu teléfono</h3>
-        <div class="setting-row">
-          <div>
-            <div style="font-weight:800;font-size:0.9rem">Alarmas por franja horaria</div>
-            <div style="font-size:0.76rem;color:var(--text-3)">08:00 · 13:00 · 18:00 · 20:00 · 22:15 + semanal</div>
+      <div class="est-hub-grid" id="estudiosHubGrid">
+        <button type="button" class="est-hub-tile active" id="estTile_pedidos" onclick="switchEstudiosSection('pedidos')">
+          <div class="est-hub-top">
+            <span style="font-size:1.25rem">🧪</span>
+            <span class="goal-pill off" id="estBadgePedidos" style="font-size:0.65rem;padding:2px 7px">Al día</span>
           </div>
-          <label class="switch"><input type="checkbox" id="chkPatientAlarms" onchange="toggleAlarms(this.checked)" /><span class="slider"></span></label>
+          <div class="est-hub-title">Pedidos y Recetas</div>
+          <div class="est-hub-sub">Ver PDF y subir resultados</div>
+        </button>
+        <button type="button" class="est-hub-tile" id="estTile_consulta" onclick="switchEstudiosSection('consulta')">
+          <div class="est-hub-top">
+            <span style="font-size:1.25rem">🩺</span>
+            <span class="goal-pill off" id="estBadgeConsulta" style="font-size:0.65rem;padding:2px 7px">Sin turno</span>
+          </div>
+          <div class="est-hub-title">Mi Consulta</div>
+          <div class="est-hub-sub">Fecha y cuestionario</div>
+        </button>
+        <button type="button" class="est-hub-tile" id="estTile_historia" onclick="switchEstudiosSection('historia')">
+          <div class="est-hub-top">
+            <span style="font-size:1.25rem">🗂️</span>
+            <span class="goal-pill off" id="estBadgeHistoria" style="font-size:0.65rem;padding:2px 7px">Ficha</span>
+          </div>
+          <div class="est-hub-title">Historia y Dieta</div>
+          <div class="est-hub-sub">Dieta, metas y curvas</div>
+        </button>
+        <button type="button" class="est-hub-tile" id="estTile_ajustes" onclick="switchEstudiosSection('ajustes')">
+          <div class="est-hub-top">
+            <span style="font-size:1.25rem">⚙️</span>
+            <span style="font-size:0.75rem;color:var(--text-3);font-weight:800">→</span>
+          </div>
+          <div class="est-hub-title">Ajustes y Ayuda</div>
+          <div class="est-hub-sub">Alarmas y tutorial</div>
+        </button>
+      </div>
+
+      <!-- SUB-PANEL 1: PEDIDOS Y RECETAS (DEFAULT) -->
+      <div class="est-subpanel active" id="estPanel_pedidos">
+        <div class="card">
+          <h3 class="card-title">🧪 Pedidos de Estudios del Médico</h3>
+          <div id="patientPendingOrdersSummary"></div>
+          <div id="patientOfficialOrdersList"></div>
         </div>
-        <button class="btn-secondary" style="width:100%;margin-top:8px" id="btnPatientWebPush" onclick="enableWebPushNotifications()">📲 Activar Notificaciones Push (iPhone / Web)</button>
-        <div id="patientPushStatus" style="font-size:0.74rem;color:var(--text-3);margin-top:4px;text-align:center"></div>
-        <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="testNotification()">🔔 Probar recordatorio</button>
-        <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="openDualTutorial('patient', 0)">📖 Ver tutorial completo para el paciente</button>
-        <button class="btn-secondary" style="width:100%;margin-top:8px;color:var(--danger)" onclick="confirmSignOut()">🚪 Cerrar sesión en este teléfono</button>
+
+        <div class="card" style="border-color:var(--gold-border)">
+          <h3 class="card-title">💊 Receta Médica Oficial (RX)</h3>
+          <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px">
+            Tocá el botón para ver o guardar tu receta firmada en PDF (y compartirla por WhatsApp si la necesitás en farmacia).
+          </div>
+          <div id="patientRxContainer"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">📋 Lista de Seguimiento</h3>
+          <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
+            Tocá el botón de estado si querés marcar cuándo agendaste o realizaste cada estudio:
+          </div>
+          <div id="patientStudiesList"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 2: MI CONSULTA Y CUESTIONARIO -->
+      <div class="est-subpanel" id="estPanel_consulta">
+        <div id="patientPreConsultCard"></div>
+      </div>
+
+      <!-- SUB-PANEL 3: MI HISTORIA CLÍNICA, DIETA Y CURVAS -->
+      <div class="est-subpanel" id="estPanel_historia">
+        <div class="card diet-card" id="patientNutritionCard" style="display:none">
+          <h3 class="card-title" style="color:var(--emerald)">🥗 Plan Nutricional y Dieta Recomendada</h3>
+          <div id="patientNutritionBody" style="font-size:0.84rem;color:var(--text);line-height:1.55;white-space:pre-wrap"></div>
+        </div>
+
+        <div class="card" id="patientGoalsCard" style="display:none">
+          <h3 class="card-title">🎯 Tus Metas Clínicas</h3>
+          <div id="patientGoalsBody" style="font-size:0.84rem;color:var(--text-2);line-height:1.65"></div>
+        </div>
+
+        <div class="card" id="patientMedicalHistoryCard" style="border-color:var(--gold-border)">
+          <h3 class="card-title">🗂️ Mi Historia Clínica</h3>
+          <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:8px">
+            Tus diagnósticos, informes compartidos y evolución de laboratorios siempre a mano:
+          </div>
+          <div id="patientDiagnosesBox" style="background:var(--surface-2);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;line-height:1.5"></div>
+          <div id="patientSharedEvolutionsCard" style="display:none;margin-bottom:10px">
+            <div style="font-size:0.76rem;font-weight:900;color:var(--gold);text-transform:uppercase;margin-bottom:6px">📁 Estudios e Informes Anteriores</div>
+            <div id="patientSharedEvolutionsList"></div>
+          </div>
+          <div style="font-size:0.76rem;font-weight:900;color:var(--gold);text-transform:uppercase;margin-bottom:6px">📈 Evolución e Historial de Laboratorios</div>
+          <div id="patientLabTrendsBox"></div>
+          <div id="patientLabHistoryList" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 4: AJUSTES, ALARMAS Y TUTORIAL -->
+      <div class="est-subpanel" id="estPanel_ajustes">
+        <div class="card">
+          <h3 class="card-title">🔔 Recordatorios y Ayuda</h3>
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800;font-size:0.9rem">Alarmas por franja horaria</div>
+              <div style="font-size:0.76rem;color:var(--text-3)">08:00 · 13:00 · 18:30 · 20:00 · 22:15 + semanal</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="chkPatientAlarms" onchange="toggleAlarms(this.checked)" /><span class="slider"></span></label>
+          </div>
+          <button class="btn-secondary" style="width:100%;margin-top:8px" id="btnPatientWebPush" onclick="enableWebPushNotifications()">📲 Activar Notificaciones Push (iPhone / Web)</button>
+          <div id="patientPushStatus" style="font-size:0.74rem;color:var(--text-3);margin-top:4px;text-align:center"></div>
+          <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="testNotification()">🔔 Probar recordatorio</button>
+          <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="openDualTutorial('patient', 0)">📖 Ver tutorial paso a paso</button>
+          <button class="btn-secondary" style="width:100%;margin-top:8px;color:var(--danger)" onclick="confirmSignOut()">🚪 Cerrar sesión en este teléfono</button>
+        </div>
       </div>
     </section>
 
@@ -2654,10 +2801,10 @@
       </div>
 
       <!-- SCHEDULED CONSULTATION & PRE-CONSULTATION QUESTIONNAIRE -->
-      <div class="card" style="border-color:rgba(56,189,248,0.55)">
+      <div class="card" style="border-color:var(--calm-blue-border)">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-          <h3 class="card-title" style="margin:0;color:#38BDF8">🩺 Consulta Agendada y Cuestionario Pre-Consulta</h3>
-          <button class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;border-color:rgba(56,189,248,0.55);color:#38BDF8;font-weight:800" onclick="openNextControlModal()">📅 Agendar / Editar</button>
+          <h3 class="card-title" style="margin:0;color:var(--calm-blue)">🩺 Consulta Agendada y Cuestionario Pre-Consulta</h3>
+          <button class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;border-color:var(--calm-blue-border);color:var(--calm-blue);font-weight:800" onclick="openNextControlModal()">📅 Agendar / Editar</button>
         </div>
         <div id="doctorConsultCardBody"></div>
       </div>
@@ -2720,6 +2867,11 @@
           Solo visibles para tu usuario médico (bloqueadas por seguridad en servidor para el paciente).
         </div>
         <div id="doctorPrivateNotesList"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🏋️ Actividad Física del Paciente (7–14 días)</h3>
+        <div id="doctorExerciseSummaryBox"></div>
       </div>
 
       <div class="card">
@@ -2991,7 +3143,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v4.0
 // ============================================================
 
-const APP_VERSION  = '6.0.0';
+const APP_VERSION  = '6.1.1';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -3317,8 +3469,9 @@ const DEFAULT_STATE = {
     largeText: false,
     alarmsEnabled: true,
     weeklyDay: 1, // 1 = Domingo
-    doctorTrusted: false,
-    doctorPin: '2349',
+    exerciseTime: '18:30',
+    exerciseAlarm: true,
+    weeklyDayChanges: [],
     iosBannerDismissed: false,
     tutorialSeen: false
   },
@@ -3334,6 +3487,16 @@ const DEFAULT_STATE = {
     vitD: '',
     hba1c: '4.94',
     testo: '620'
+  },
+  preConsult: {
+    consultDate: '',
+    consultTime: '',
+    questionnaireEnabled: false,
+    questions: [],
+    answers: {},
+    completedAt: null,
+    updatedAt: null,
+    doctorReviewedAt: null
   },
   // studies[id] = 'pendiente' | 'agendado' | 'realizado'
   studies: {},
@@ -3383,6 +3546,7 @@ function loadState() {
         settings: { ...DEFAULT_STATE.settings, ...(p.settings || {}) },
         protocolFlags: { ...DEFAULT_STATE.protocolFlags, ...(p.protocolFlags || {}) },
         labs: { ...DEFAULT_STATE.labs, ...(p.labs || {}) },
+        preConsult: p.preConsult ? JSON.parse(JSON.stringify(p.preConsult)) : JSON.parse(JSON.stringify(DEFAULT_STATE.preConsult)),
         studies: p.studies || {},
         logs: p.logs || {},
         checkins: p.checkins || {},
@@ -3633,6 +3797,7 @@ async function pullCloud(isManual) {
 
     for (const c of chks) {
       if (pendingKeys.has(`vip_daily_checkins|${c.day_key}`)) continue;
+      if (checkinDirtyToday && c.day_key === getTodayKey()) continue;
       state.checkins[c.day_key] = {
         spiScore: c.spi_score,
         spiAfterMelatonin: !!c.spi_after_melatonin,
@@ -3644,6 +3809,7 @@ async function pullCloud(isManual) {
         giSymptoms: c.gi_symptoms || '',
         sleepScore: c.sleep_score,
         sleepHours: c.sleep_hours ?? '',
+        sleepFragmented: !!c.sleep_fragmented,
         energyScore: c.energy_score,
         noAlcohol: c.no_alcohol !== false,
         alcoholType: c.alcohol_type || '',
@@ -3750,6 +3916,7 @@ function toggleMed(medId) {
   if (!med) return;
   if (!state.logs[today]) state.logs[today] = {};
   const existing = state.logs[today][medId];
+  let justTaken = false;
 
   if (existing && existing.status === 'taken') {
     delete state.logs[today][medId];
@@ -3765,9 +3932,19 @@ function toggleMed(medId) {
       day_key: today, med_id: medId, block_id: med.block, status: 'taken', time_str: rec.timeStr, taken_at: rec.takenAt, reason: null
     });
     haptic('success');
+    justTaken = true;
   }
+
+  const bMeds = getActiveMeds().filter(m => m.block === med.block);
+  const bAllDone = bMeds.length > 0 && bMeds.every(m => state.logs[today][m.id] && state.logs[today][m.id].status === 'taken');
+  if (justTaken && bAllDone) {
+    cronoBlockExpandOverrides[med.block] = false;
+  } else {
+    cronoBlockExpandOverrides[med.block] = true;
+  }
+
   saveState();
-  renderAll();
+  preserveBlockScrollPosition(med.block, () => renderAll(), (justTaken && bAllDone) ? 'collapse' : 'anchor');
 }
 
 function completeBlock(blockId) {
@@ -3789,9 +3966,11 @@ function completeBlock(blockId) {
   });
 
   if (count > 0) {
+    // Always collapse this completed block (even if previously re-opened manually)
+    cronoBlockExpandOverrides[blockId] = false;
     haptic('success');
     saveState();
-    renderAll();
+    preserveBlockScrollPosition(blockId, () => renderAll(), 'collapse');
     showToast(`✓ Bloque completado a las ${ts} (${count} moléculas)`);
   }
 }
@@ -4273,6 +4452,7 @@ function syncCheckinObj(k, c) {
     gi_symptoms: c.giTolerance && c.giTolerance !== 'ninguno' ? (c.giSymptoms || '') : '',
     sleep_score: c.sleepScore,
     sleep_hours: (c.sleepHours === '' || c.sleepHours == null) ? null : Number(c.sleepHours),
+    sleep_fragmented: !!c.sleepFragmented,
     energy_score: c.energyScore,
     no_alcohol: !!c.noAlcohol,
     alcohol_type: c.noAlcohol ? '' : (c.alcoholType || ''),
@@ -4665,17 +4845,46 @@ function toggleGiSymptom(sym) {
   renderCheckin();
 }
 
+let checkinDirtyToday = false;
+
+function setCheckinDraftField(field, rawVal) {
+  const c = getTodayCheckin();
+  checkinDirtyToday = true;
+  if (field === 'apapIah' || field === 'apapLeak' || field === 'weightKg' || field === 'glucose') {
+    const trimmed = String(rawVal == null ? '' : rawVal).trim();
+    c[field] = trimmed === '' ? '' : trimmed;
+  } else {
+    c[field] = String(rawVal == null ? '' : rawVal);
+  }
+  saveState();
+}
+
 function setSleepHours(hrs) {
   const c = getTodayCheckin();
-  c.sleepHours = hrs;
+  checkinDirtyToday = true;
+  c.sleepHours = (Number(c.sleepHours) === hrs) ? '' : hrs;
   haptic('light');
+  saveState();
   renderCheckin();
 }
 
 function setSleepHoursInput(val) {
   const c = getTodayCheckin();
-  const n = parseFloat(val);
+  checkinDirtyToday = true;
+  const trimmed = String(val == null ? '' : val).trim();
+  if (trimmed === '') { c.sleepHours = ''; saveState(); return; }
+  const n = parseFloat(trimmed);
   c.sleepHours = isNaN(n) ? '' : Math.max(0, Math.min(16, n));
+  saveState();
+}
+
+function toggleSleepFragmented() {
+  const c = getTodayCheckin();
+  checkinDirtyToday = true;
+  c.sleepFragmented = !c.sleepFragmented;
+  haptic('light');
+  saveState();
+  renderCheckin();
 }
 
 function setCheckinVal(field, val) {
@@ -4785,11 +4994,11 @@ function openCheckinCelebration(c) {
   card.innerHTML = `
     ${confettiHtml}
     <div style="font-size:2.8rem;line-height:1;margin-bottom:6px">${wins.length >= 4 ? '🏆' : '🔥'}</div>
-    <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:#34D399;margin-bottom:4px">
+    <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:var(--emerald);margin-bottom:4px">
       Check-in clínico completado · Racha ${streak} ${streak === 1 ? 'día' : 'días'}
     </div>
-    <h3 style="margin:0 0 6px;font-size:1.22rem;font-weight:900;color:#FFF">¡Excelente jornada, ${escapeHtml(firstName)}!</h3>
-    <div style="font-size:0.84rem;color:#CBD5E1;line-height:1.45;margin-bottom:13px">${escapeHtml(quote)}</div>
+    <h3 class="cel-title" style="margin:0 0 6px;font-size:1.22rem;font-weight:900">¡Excelente jornada, ${escapeHtml(firstName)}!</h3>
+    <div class="cel-quote" style="font-size:0.84rem;line-height:1.45;margin-bottom:13px">${escapeHtml(quote)}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px">
       ${wins.map(w => `<span class="win-chip">${escapeHtml(w)}</span>`).join('')}
     </div>
@@ -4941,7 +5150,7 @@ function renderWeightGoalChart() {
   box.innerHTML = `
     <div class="wt-kpi-grid">
       <div class="wt-kpi"><div class="wt-kpi-val">${startW.toFixed(1)}</div><div class="wt-kpi-lbl">Inicio (kg)</div></div>
-      <div class="wt-kpi"><div class="wt-kpi-val" style="color:#38BDF8">${curW.toFixed(1)}</div><div class="wt-kpi-lbl">Actual (kg)</div></div>
+      <div class="wt-kpi"><div class="wt-kpi-val" style="color:var(--calm-blue)">${curW.toFixed(1)}</div><div class="wt-kpi-lbl">Actual (kg)</div></div>
       <div class="wt-kpi"><div class="wt-kpi-val" style="color:${deltaColor}">${deltaStr}</div><div class="wt-kpi-lbl">Cambio</div></div>
       <div class="wt-kpi"><div class="wt-kpi-val" style="color:var(--emerald)">${goalW ? goalW.toFixed(1) : '—'}</div><div class="wt-kpi-lbl">Meta (kg)</div></div>
     </div>
@@ -4978,6 +5187,7 @@ function saveDailyCheckin() {
   c.bp = (document.getElementById('chkBp').value || '').trim();
   c.notes = (document.getElementById('chkNote').value || '').trim();
   c.savedAt = new Date().toISOString();
+  checkinDirtyToday = false;
 
   syncCheckinObj(k, c);
   haptic('success');
@@ -5020,7 +5230,63 @@ function renderStudiesHtml() {
   }).join('');
 }
 
+let activeEstudiosSection = 'pedidos';
+
+function switchEstudiosSection(sec, silent) {
+  activeEstudiosSection = ['pedidos', 'consulta', 'historia', 'ajustes'].includes(sec) ? sec : 'pedidos';
+  ['pedidos', 'consulta', 'historia', 'ajustes'].forEach(k => {
+    const tile = document.getElementById(`estTile_${k}`);
+    const panel = document.getElementById(`estPanel_${k}`);
+    if (tile) {
+      tile.classList.toggle('active', k === activeEstudiosSection && k !== 'consulta');
+      tile.classList.toggle('active-blue', k === activeEstudiosSection && k === 'consulta');
+    }
+    if (panel) panel.classList.toggle('active', k === activeEstudiosSection);
+  });
+  if (!silent) haptic('light');
+}
+
+function updateEstudiosHubBadges() {
+  const pendCount = clinicalOrders.filter(o => o.order_type !== 'rx' && !o.doctor_verified && !o.patient_done_at && !o.deleted).length;
+  const bPed = document.getElementById('estBadgePedidos');
+  if (bPed) {
+    if (pendCount > 0) {
+      bPed.className = 'goal-pill';
+      bPed.style.cssText = 'font-size:0.65rem;padding:2px 7px;background:var(--warn-bg);color:var(--warn)';
+      bPed.textContent = `${pendCount} pendiente${pendCount === 1 ? '' : 's'}`;
+    } else {
+      bPed.className = 'goal-pill met';
+      bPed.style.cssText = 'font-size:0.65rem;padding:2px 7px';
+      bPed.textContent = 'Al día ✓';
+    }
+  }
+  const bCon = document.getElementById('estBadgeConsulta');
+  if (bCon) {
+    const days = getDaysUntilNextControl();
+    const qActive = isQuestionnaireActiveForPatient();
+    const prog = getPreConsultProgress();
+    if (days !== null && days >= 0) {
+      bCon.className = (qActive && prog.complete) ? 'goal-pill met' : 'goal-pill';
+      bCon.style.cssText = (qActive && prog.complete)
+        ? 'font-size:0.65rem;padding:2px 7px'
+        : 'font-size:0.65rem;padding:2px 7px;background:var(--calm-blue-bg);color:var(--calm-blue)';
+      bCon.textContent = (qActive && prog.complete) ? '✓ Listo' : (days === 0 ? 'HOY' : `En ${days}d`);
+    } else {
+      bCon.className = 'goal-pill off';
+      bCon.style.cssText = 'font-size:0.65rem;padding:2px 7px';
+      bCon.textContent = 'Sin turno';
+    }
+  }
+  const bHis = document.getElementById('estBadgeHistoria');
+  if (bHis) {
+    const labCnt = labHistory.filter(r => !r.deleted).length + clinicalEvolutions.filter(e => !e.deleted && e.visible_to_patient).length;
+    bHis.textContent = labCnt > 0 ? `${labCnt} reg.` : 'Ficha';
+  }
+}
+
 function renderEstudios() {
+  updateEstudiosHubBadges();
+  switchEstudiosSection(activeEstudiosSection, true);
   renderPatientPreConsultCard();
   renderPatientOrders();
   renderPatientSharedEvolutions();
@@ -6771,11 +7037,29 @@ function confirmSignOut() {
   `);
 }
 
+function resetTransientUiState() {
+  checkinDirtyToday = false;
+  cronoBlockExpandOverrides = {};
+  cronoExpandAllMode = false;
+  dismissedConsultBannerKey = '';
+  if (typeof dismissedStudyBannerIds !== 'undefined' && dismissedStudyBannerIds.clear) dismissedStudyBannerIds.clear();
+  activeEstudiosSection = 'pedidos';
+  preConsultDraftAnswers = {};
+  doctorEditQuestionsDraft = [];
+  if (typeof resetPendingStudyUpload === 'function') resetPendingStudyUpload('');
+  if (typeof closeCheckinCelebration === 'function') closeCheckinCelebration();
+  ['injWeightInput','chkApapIah','chkApapLeak','chkWeight','chkGlucose','chkBp','chkNote','chkSleepHours','labLdl','labProlactin','labVitD','labHba1c','labFerritin','labTesto','labPcr','labTsh','labNoteInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
 function signOutNow() {
   try { closeModal(); } catch (e) {}
   try { closeDualTutorial(); } catch (e) {}
   try { closeOfficialDoc(); } catch (e) {}
   try { closeLightbox(); } catch (e) {}
+  resetTransientUiState();
   authSession = null;
   doctorPatients = [];
   clinicalOrders = [];
@@ -7260,10 +7544,7 @@ function switchActivePatient(newKey) {
   signedUrlCache = {};
   doctorAlerts = [];
   adverseReports = [];
-  ['injWeightInput','labLdl','labProlactin','labVitD','labHba1c','labFerritin','labTesto','labPcr','labTsh','labNoteInput'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = '';
-  });
+  resetTransientUiState();
   applyProfileToDom();
   renderAll();
   runSync(true);
@@ -8506,7 +8787,7 @@ function exportClinicalReport() {
     if (chk.rbdEpisode) lines.push(`• 🌙 Episodio REM/RBD: pesadillas o movimientos bruscos registrados`);
     lines.push(`• SPI nocturno: ${chk.spiScore}/10 ${chk.spiAfterMelatonin ? '(⚠️ empeoró tras medicación nocturna)' : ''}`);
     lines.push(`• Tolerancia GI: ${chk.giTolerance}${chk.dizziness ? ' · ⚠️ Mareos/hipotensión' : ''}`);
-    lines.push(`• Hidratación: ${((Number(chk.waterMl)||0)/1000).toFixed(2)} / 2.5 L · Alcohol: ${chk.noAlcohol ? '0% ✓' : `⚠️ ${chk.alcoholUnits||1}× ${chk.alcoholType||'Alcohol'}`} · Ejercicio: ${chk.exerciseDone ? 'Sí ✓' : 'No'}`);
+    lines.push(`• Hidratación: ${((Number(chk.waterMl)||0)/1000).toFixed(2)} / 2.5 L · Alcohol: ${chk.noAlcohol ? '0% ✓' : `⚠️ ${chk.alcoholUnits||1}× ${chk.alcoholType||'Alcohol'}`} · Ejercicio: ${chk.exerciseDone ? ('Sí ✓' + (chk.exerciseType ? ' (' + chk.exerciseType + ')' : '')) : 'No'}`);
     lines.push(`• Sueño: ${chk.sleepScore}/5 · Energía: ${chk.energyScore}/5`);
     if (chk.weightKg) lines.push(`• Peso: ${chk.weightKg} kg`);
     if (chk.glucose) lines.push(`• Glucemia: ${chk.glucose} mg/dL`);
@@ -8534,12 +8815,37 @@ function exportClinicalReport() {
 let cronoBlockExpandOverrides = {};
 let cronoExpandAllMode = false;
 
+function preserveBlockScrollPosition(blockId, renderFn, mode) {
+  const beforeEl = document.getElementById(`blockCard_${blockId}`);
+  const beforeTop = (beforeEl && typeof beforeEl.getBoundingClientRect === 'function')
+    ? beforeEl.getBoundingClientRect().top
+    : null;
+  renderFn();
+  const afterEl = document.getElementById(`blockCard_${blockId}`);
+  if (!afterEl || typeof afterEl.getBoundingClientRect !== 'function' || typeof window.scrollBy !== 'function') return;
+  const afterTop = afterEl.getBoundingClientRect().top;
+  if (beforeTop !== null) {
+    const delta = afterTop - beforeTop;
+    if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+  }
+  const settledTop = afterEl.getBoundingClientRect().top;
+  const safeTop = 128;
+  const safeBottom = Math.max(240, (window.innerHeight || 760) - 130);
+  if (mode === 'collapse') {
+    if (settledTop < safeTop || settledTop > safeBottom) {
+      window.scrollBy({ top: settledTop - safeTop, behavior: 'smooth' });
+    }
+  } else if (settledTop < 92) {
+    window.scrollBy({ top: settledTop - safeTop, behavior: 'smooth' });
+  }
+}
+
 function toggleCronoBlock(blockId) {
   const card = document.getElementById(`blockCard_${blockId}`);
   const isCurrentlyCollapsed = card ? card.classList.contains('is-collapsed') : true;
   cronoBlockExpandOverrides[blockId] = isCurrentlyCollapsed;
   haptic('light');
-  renderCrono();
+  preserveBlockScrollPosition(blockId, () => renderCrono(), 'anchor');
 }
 
 function jumpToCronoBlock(blockId) {
@@ -8597,7 +8903,7 @@ function renderCrono() {
     <div class="hero-adherence">
       <div class="ring-wrap">
         <svg viewBox="0 0 82 82">
-          <circle cx="41" cy="41" r="34" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7"></circle>
+          <circle class="hero-ring-track" cx="41" cy="41" r="34" fill="none" stroke-width="7"></circle>
           <circle cx="41" cy="41" r="34" fill="none" stroke="#2EC498" stroke-width="7" stroke-linecap="round"
             stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
         </svg>
@@ -8613,31 +8919,6 @@ function renderCrono() {
       </div>
     </div>
   `;
-
-  // Day-at-a-Glance Interactive Timeline Bar (1-glance view of EVERYTHING remaining today!)
-  const glanceEl = document.getElementById('dayGlanceBar');
-  if (glanceEl) {
-    const shortNames = { manana: 'Mañana', almuerzo: 'Almuerzo', tarde: exSched.timeStr, cena: 'Cena', presueno: 'Pre-Sueño' };
-    const chips = [];
-    BLOCKS.forEach(b => {
-      const bMeds = meds.filter(m => m.block === b.id);
-      const done = bMeds.filter(m => logs[m.id] && logs[m.id].status === 'taken').length;
-      const isTarde = b.id === 'tarde';
-      const isDone = bMeds.length > 0 ? (done === bMeds.length && (!isTarde || todayExDone)) : (isTarde && todayExDone);
-      const isNext = nextBlock && nextBlock.id === b.id;
-      const stat = isTarde && !bMeds.length
-        ? (todayExDone ? (todayExMins ? `✓ ${todayExMins}m` : '✓') : exSched.timeStr)
-        : (isDone ? '✓' : `${done}/${bMeds.length}`);
-      const lbl = isTarde && !bMeds.length ? `${b.icon} ${stat}` : `${b.icon} ${shortNames[b.id] || b.id} ${stat}`;
-      chips.push(`<button type="button" class="glance-chip ${isDone ? 'done' : (isNext ? 'active' : '')}" onclick="jumpToCronoBlock('${b.id}')">${lbl}</button>`);
-      if (b.id === 'almuerzo') {
-        const wDone = todayWaterMl >= 2500;
-        chips.push(`<button type="button" class="glance-chip ${wDone ? 'done' : ''}" onclick="document.getElementById('waterCard')?.scrollIntoView({behavior:'smooth',block:'center'})">💧 ${(todayWaterMl / 1000).toFixed(1)}L${wDone ? ' ✓' : ''}</button>`);
-      }
-    });
-    chips.push(`<button type="button" class="glance-chip ${todayCheckinSaved ? 'done' : ''}" onclick="switchTab('checkin')">🧬 Check-in${todayCheckinSaved ? ' ✓' : ''}</button>`);
-    glanceEl.innerHTML = chips.join('');
-  }
 
   const toggleAllBtn = document.getElementById('btnToggleAllBlocks');
   if (toggleAllBtn) toggleAllBtn.textContent = cronoExpandAllMode ? 'Vista compacta ▴' : 'Expandir todo ▾';
@@ -8882,8 +9163,10 @@ function renderCheckin() {
     if (rTxt && document.activeElement !== rTxt) rTxt.value = c.apapNoReason || '';
   }
   if (metRow) metRow.style.display = c.apapUsed === false ? 'none' : 'grid';
-  document.getElementById('chkApapIah').value = c.apapIah ?? '';
-  document.getElementById('chkApapLeak').value = c.apapLeak ?? '';
+  const iahEl = document.getElementById('chkApapIah');
+  if (iahEl && document.activeElement !== iahEl) iahEl.value = c.apapIah ?? '';
+  const leakEl = document.getElementById('chkApapLeak');
+  if (leakEl && document.activeElement !== leakEl) leakEl.value = c.apapLeak ?? '';
 
   const pRbd = document.getElementById('pillRbd');
   pRbd.style.borderColor = c.rbdEpisode ? 'var(--warn-border)' : 'var(--border)';
@@ -8953,9 +9236,14 @@ function renderCheckin() {
   ).join('');
   const shRow = document.getElementById('sleepHoursQuickRow');
   if (shRow) {
-    shRow.innerHTML = [5, 6, 7, 8].map(h =>
-      `<button type="button" class="scale-chip ${Number(c.sleepHours)===h?'active':''}" style="height:34px;padding:0 8px;font-size:0.76rem" onclick="setSleepHours(${h})">${h} h</button>`
+    shRow.innerHTML = [3, 4, 5, 6, 7, 8].map(h =>
+      `<button type="button" class="scale-chip ${Number(c.sleepHours)===h?'active':''}" style="height:34px;padding:0 9px;font-size:0.76rem" onclick="setSleepHours(${h})">${h} h</button>`
     ).join('');
+  }
+  const fragBtn = document.getElementById('btnSleepFragmented');
+  if (fragBtn) {
+    fragBtn.classList.toggle('active-warn', !!c.sleepFragmented);
+    fragBtn.textContent = c.sleepFragmented ? '🔀 Entrecortado ✓' : '🔀 Sueño entrecortado';
   }
   const shIn = document.getElementById('chkSleepHours');
   if (shIn && document.activeElement !== shIn) shIn.value = c.sleepHours ?? '';
@@ -8983,30 +9271,31 @@ function renderCheckin() {
     if (uVal) uVal.textContent = `${alcUnits || 1} ${(alcUnits || 1) === 1 ? 'trago' : 'tragos'}`;
   }
 
-  // Interactive exercise panel (synced with Home Activity card)
-  const dEx = ensureExerciseDetails(c);
+  // Simple status pill in Check-in (detailed workout logging lives cleanly in Crono 18:30!)
   document.getElementById('pillExercise').classList.toggle('on', !!c.exerciseDone);
-  document.getElementById('lblExercise').textContent = c.exerciseDone
-    ? (c.exerciseType ? `${c.exerciseType} ✓` : 'Hecho ✓')
-    : 'Pendiente';
-  const exPanel = document.getElementById('exerciseDetailPanel');
-  if (exPanel) {
-    exPanel.classList.toggle('open', !!c.exerciseDone);
-    const exRow = document.getElementById('exerciseTypeRow');
-    if (exRow) {
-      exRow.innerHTML = EXERCISE_TYPES.map(t =>
-        `<button type="button" class="scale-chip ${dEx.types.includes(t) ? 'active-ok' : ''}" style="height:auto;padding:6px 9px;font-size:0.75rem" onclick="toggleHomeActivityType('${t.replace(/'/g, "\\'")}')">${t}</button>`
-      ).join('') + `<div style="width:100%;margin-top:6px"><button type="button" class="btn-secondary" style="width:100%;padding:6px;font-size:0.74rem" onclick="switchTab('crono')">⚙️ Ajustar minutos, grupo muscular e intensidad en Inicio →</button></div>`;
+  document.getElementById('lblExercise').textContent = c.exerciseDone ? 'Hecho ✓' : 'Pendiente';
+  const exSub = document.getElementById('lblExerciseSub');
+  if (exSub) {
+    if (c.exerciseDone && c.exerciseType) {
+      exSub.style.display = 'block';
+      exSub.textContent = c.exerciseType;
+    } else {
+      exSub.style.display = 'none';
+      exSub.textContent = '';
     }
   }
 
   document.getElementById('pillLightDinner').classList.toggle('on', !!c.lightDinner);
   document.getElementById('lblLightDinner').textContent = c.lightDinner ? 'Cumplida ✓' : 'Pendiente';
 
-  document.getElementById('chkWeight').value = c.weightKg ?? '';
-  document.getElementById('chkGlucose').value = c.glucose ?? '';
-  document.getElementById('chkBp').value = c.bp || '';
-  document.getElementById('chkNote').value = c.notes || '';
+  const wEl = document.getElementById('chkWeight');
+  if (wEl && document.activeElement !== wEl) wEl.value = c.weightKg ?? '';
+  const gEl = document.getElementById('chkGlucose');
+  if (gEl && document.activeElement !== gEl) gEl.value = c.glucose ?? '';
+  const bpEl = document.getElementById('chkBp');
+  if (bpEl && document.activeElement !== bpEl) bpEl.value = c.bp || '';
+  const nEl = document.getElementById('chkNote');
+  if (nEl && document.activeElement !== nEl) nEl.value = c.notes || '';
   renderGiTriageGuide(c);
   renderWeightGoalChart();
 }
@@ -9156,6 +9445,82 @@ function renderControlTower() {
   }).join('');
 }
 
+function renderDoctorExerciseSummary() {
+  const box = document.getElementById('doctorExerciseSummaryBox');
+  if (!box) return;
+  const entries = Object.entries(state.checkins || {})
+    .sort((a, b) => b[0].localeCompare(a[0]));
+  const nowMs = Date.now();
+  const daysAgo = (dk) => Math.floor((nowMs - new Date(dk + 'T12:00:00').getTime()) / 86400000);
+  const last7 = entries.filter(([dk, c]) => c && c.exerciseDone && daysAgo(dk) <= 7);
+  const last14 = entries.filter(([dk, c]) => c && c.exerciseDone && daysAgo(dk) <= 14);
+
+  let mins7 = 0;
+  let strength7 = 0;
+  last7.forEach(([, c]) => {
+    const d = (c && c.exerciseDetails && typeof c.exerciseDetails === 'object') ? c.exerciseDetails : {};
+    const m = Number(d.totalMinutes) || ((Number(d.cardioMinutes) || 0) + (Number(d.strengthMinutes) || 0));
+    mins7 += m;
+    const types = Array.isArray(d.types) ? d.types : [];
+    if (types.includes('🏋️ Musculación') || Number(d.strengthMinutes) > 0 || /musculación/i.test(c.exerciseType || '')) {
+      strength7++;
+    }
+  });
+
+  const mgCounts = {};
+  last14.forEach(([, c]) => {
+    const d = (c && c.exerciseDetails && typeof c.exerciseDetails === 'object') ? c.exerciseDetails : {};
+    (d.muscleGroups || []).forEach(mg => {
+      mgCounts[mg] = (mgCounts[mg] || 0) + 1;
+    });
+  });
+  const mgEntries = Object.entries(mgCounts).sort((a, b) => b[1] - a[1]);
+
+  if (!last14.length) {
+    box.innerHTML = `<div style="font-size:0.81rem;color:var(--text-3)">Sin sesiones de actividad física registradas en los últimos 14 días.</div>`;
+    return;
+  }
+
+  const minsColor = mins7 >= 150 ? 'var(--emerald)' : (mins7 >= 90 ? 'var(--gold)' : 'var(--text)');
+  box.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px">
+      <div class="wt-kpi">
+        <div class="wt-kpi-val" style="color:var(--emerald)">${last7.length}</div>
+        <div class="wt-kpi-lbl">Sesiones (7d)</div>
+      </div>
+      <div class="wt-kpi">
+        <div class="wt-kpi-val" style="color:${minsColor}">${mins7} min</div>
+        <div class="wt-kpi-lbl">Volumen 7d (≥150)</div>
+      </div>
+      <div class="wt-kpi">
+        <div class="wt-kpi-val" style="color:var(--calm-blue)">${strength7}</div>
+        <div class="wt-kpi-lbl">Musculación (7d)</div>
+      </div>
+    </div>
+    ${mgEntries.length ? `
+      <div style="font-size:0.72rem;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px">💪 Grupos musculares (14 días)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px">
+        ${mgEntries.map(([mg, cnt]) => `<span class="goal-pill met" style="font-size:0.71rem">${escapeHtml(mg)} · ${cnt}×</span>`).join('')}
+      </div>
+    ` : ''}
+    <div style="font-size:0.72rem;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px">📅 Registro reciente</div>
+    ${last14.slice(0, 7).map(([dk, c]) => {
+      const d = (c && c.exerciseDetails && typeof c.exerciseDetails === 'object') ? c.exerciseDetails : {};
+      const intLbl = d.intensity === 'intenso' ? '🔴 Intenso' : (d.intensity === 'leve' ? '🟢 Leve' : (d.intensity === 'moderado' ? '🟡 Moderado' : ''));
+      const summary = c.exerciseType || buildExerciseSummary(d) || 'Actividad física cumplida';
+      return `
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:7px 10px;margin-bottom:6px;font-size:0.79rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <strong style="color:var(--gold)">${formatHumanDate(dk)}</strong>
+            ${intLbl ? `<span style="font-size:0.7rem;font-weight:800">${intLbl}</span>` : ''}
+          </div>
+          <div style="color:var(--text-2);margin-top:2px">${escapeHtml(summary)}</div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
 function renderMedico() {
   const unlocked = isDoctorUnlocked();
   const lockEl = document.getElementById('medicoLockView');
@@ -9234,12 +9599,12 @@ function renderMedico() {
     alerts.push(`<div class="alert-banner danger">🚨 <strong>${unreviewedAdv} reporte(s) de efectos adversos sin revisar</strong> (ver abajo con foto/detalle).</div>`);
   }
   const pcRadar = ensurePreConsultData();
-  if (pcRadar.completedAt && !pcRadar.doctorReviewedAt) {
+  if (isQuestionnaireActiveForPatient() && pcRadar.completedAt && !pcRadar.doctorReviewedAt) {
     const doneDatePy = new Date(pcRadar.completedAt).toLocaleDateString('es-PY');
     const cDatePy = patientProfile.nextControlDate ? formatIsoDatePy(patientProfile.nextControlDate) : '';
     alerts.push(`
       <div class="radar-consult-card">
-        <div style="font-size:0.73rem;font-weight:900;color:#38BDF8;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px">📋 Cuestionario pre-consulta completado · Nuevo</div>
+        <div style="font-size:0.73rem;font-weight:900;color:var(--calm-blue);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px">📋 Cuestionario pre-consulta completado · Nuevo</div>
         <div style="font-weight:900;font-size:0.94rem">${escapeHtml(patientProfile.name)} completó todas las preguntas (${pcRadar.questions.length}/${pcRadar.questions.length})${cDatePy ? ' para su consulta del ' + cDatePy : ''}</div>
         <div style="font-size:0.76rem;color:var(--text-2);margin-top:2px">Respondido el ${doneDatePy}. Podés revisar todas sus respuestas antes de la consulta.</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:9px">
@@ -9284,6 +9649,10 @@ function renderMedico() {
   if (rbdCount > 0) {
     alerts.push(`<div class="alert-banner warn">🌙 <strong>Episodios REM / RBD (${rbdCount} noche/s):</strong> pesadillas o movimientos bruscos registrados. Evaluar Polisomnografía.</div>`);
   }
+  const fragSleepCount = recentChks.filter(([,c]) => !!c.sleepFragmented).length;
+  if (fragSleepCount >= 2) {
+    alerts.push(`<div class="alert-banner warn">🔀 <strong>Sueño entrecortado (${fragSleepCount} noche/s):</strong> fragmentación recurrente del descanso. Correlacionar con APAP, SPI y melatonina.</div>`);
+  }
   const giDetails = recentChks.filter(([,c]) => c.giTolerance && c.giTolerance !== 'ninguno');
   if (giBadCount > 0 || giDetails.some(([,c]) => c.giNausea || c.giDiarrhea)) {
     const detTxt = giDetails.slice(0, 3).map(([dk, c]) => {
@@ -9303,10 +9672,15 @@ function renderMedico() {
   if (alcBreach > 0) {
     alerts.push(`<div class="alert-banner warn">🍷 <strong>Alcohol registrado (${alcBreach}d):</strong> ${alcSummary} — correlacionar con síntomas nocturnos de SPI y sueño.</div>`);
   }
+  const ex7dCount = recentChks.filter(([,c]) => !!c.exerciseDone).length;
+  if (recentChks.length >= 3 && ex7dCount === 0) {
+    alerts.push(`<div class="alert-banner warn">🏋️ <strong>Sedentarismo reciente (0 sesiones de ejercicio en últimos días):</strong> reforzar entrenamiento de fuerza para proteger masa muscular.</div>`);
+  }
   if (alerts.length === 0) {
     alerts.push(`<div class="alert-banner ok">✓ Sin banderas rojas clínicas en los últimos 7 días. Buena tolerancia al protocolo y metas bajo control.</div>`);
   }
   document.getElementById('clinicalRadarBox').innerHTML = alerts.join('');
+  renderDoctorExerciseSummary();
 
   // Pending Studies Checklist
   document.getElementById('pendingStudiesList').innerHTML = renderStudiesHtml();
@@ -9375,8 +9749,6 @@ function renderMedico() {
   document.getElementById('chkEzetimibe').checked = !!state.protocolFlags.ezetimibe;
   document.getElementById('chkLowMelatonin').checked = !!state.protocolFlags.lowMelatonin;
   document.getElementById('chkAlarms').checked = !!state.settings.alarmsEnabled;
-  const dt = document.getElementById('chkDoctorTrusted');
-  if (dt) dt.checked = !!state.settings.doctorTrusted;
 }
 
 // ============================================================
@@ -9424,19 +9796,22 @@ function syncNativeAlarms() {
   const ctrlDays = getDaysUntilNextControl();
   if (ctrlDays !== null && ctrlDays >= 0 && ctrlDays <= 2 && !isDoctorUnlocked()) {
     const pcAlarm = ensurePreConsultData();
+    const qActiveAlarm = isQuestionnaireActiveForPatient();
     const progAlarm = getPreConsultProgress();
     const datePyAlarm = formatIsoDatePy(patientProfile.nextControlDate);
     const timeSuffix = pcAlarm.consultTime ? ` (${pcAlarm.consultTime} hs)` : '';
-    const todayWeekday = new Date().getDay() + 1; // 1=Sun..7=Sat (matches Java Calendar)
+    const todayWeekday = new Date().getDay() + 1;
     if (ctrlDays === 2) {
       arr.push({
         hour: 20, minute: 30, weekday: todayWeekday,
         title: '🩺 Consulta en 2 días · Dr. Felipe Melgarejo',
-        body: progAlarm.complete
-          ? `Tu consulta es el ${datePyAlarm}${timeSuffix}. Tu cuestionario ya está listo (podés editarlo en Estudios).`
-          : `Tu consulta es el ${datePyAlarm}${timeSuffix}. Completá tu cuestionario pre-consulta esta noche con tranquilidad.`
+        body: qActiveAlarm
+          ? (progAlarm.complete
+              ? `Tu consulta es el ${datePyAlarm}${timeSuffix}. Tu cuestionario ya está listo (podés editarlo en Estudios).`
+              : `Tu consulta es el ${datePyAlarm}${timeSuffix}. Completá tu cuestionario pre-consulta esta noche con tranquilidad.`)
+          : `Tu consulta con el Dr. Felipe Melgarejo es el ${datePyAlarm}${timeSuffix}. Revisá si tenés estudios por subir.`
       });
-    } else if (ctrlDays === 1 && !progAlarm.complete) {
+    } else if (ctrlDays === 1 && qActiveAlarm && !progAlarm.complete) {
       arr.push({
         hour: 20, minute: 30, weekday: todayWeekday,
         title: '🩺 Mañana es tu consulta · Dr. Felipe Melgarejo',
@@ -9446,9 +9821,9 @@ function syncNativeAlarms() {
       arr.push({
         hour: 8, minute: 0, weekday: todayWeekday,
         title: `🩺 Hoy es tu consulta${timeSuffix} · Dr. Felipe Melgarejo`,
-        body: progAlarm.complete
-          ? 'Buen día. Revisá tus respuestas o estudios en la app antes de tu consulta.'
-          : 'Buen día. Recordá completar tu cuestionario pre-consulta antes de asistir a tu turno.'
+        body: qActiveAlarm && !progAlarm.complete
+          ? 'Buen día. Recordá completar tu cuestionario pre-consulta antes de asistir a tu turno.'
+          : 'Buen día. Tu consulta con el Dr. Felipe Melgarejo es hoy.'
       });
     }
   }
@@ -9528,12 +9903,120 @@ let doctorEditQuestionsDraft = [];
 function ensurePreConsultData() {
   if (!state.preConsult || typeof state.preConsult !== 'object') state.preConsult = {};
   const pc = state.preConsult;
-  if (!Array.isArray(pc.questions) || !pc.questions.length) {
-    pc.questions = DEFAULT_PRE_CONSULT_QUESTIONS.map(q => ({ id: q.id, text: q.text, options: [...q.options] }));
-  }
+  // Strictly empty/disabled until the doctor explicitly creates & sends the questionnaire!
+  if (!Array.isArray(pc.questions)) pc.questions = [];
+  if (typeof pc.questionnaireEnabled !== 'boolean') pc.questionnaireEnabled = false;
   if (!pc.answers || typeof pc.answers !== 'object') pc.answers = {};
   if (typeof pc.consultTime !== 'string') pc.consultTime = '';
   return pc;
+}
+
+function isQuestionnaireActiveForPatient() {
+  const pc = ensurePreConsultData();
+  return !!(pc.questionnaireEnabled && Array.isArray(pc.questions) && pc.questions.length > 0);
+}
+
+function buildConsultDateWindowMs() {
+  const iso = String(patientProfile.nextControlDate || '').slice(0, 10);
+  const parts = iso.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  const pc = ensurePreConsultData();
+  let h = 9, m = 0;
+  if (pc.consultTime && /^\d{2}:\d{2}$/.test(pc.consultTime)) {
+    const tp = pc.consultTime.split(':').map(Number);
+    h = tp[0]; m = tp[1];
+  }
+  const start = new Date(parts[0], parts[1] - 1, parts[2], h, m, 0);
+  const end = new Date(start.getTime() + 45 * 60000);
+  return { start, end, startMs: start.getTime(), endMs: end.getTime() };
+}
+
+function formatCalUtc(d) {
+  return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+}
+
+function addConsultationToRealCalendar() {
+  const win = buildConsultDateWindowMs();
+  if (!win) { showToast('Primero debe haber una fecha de consulta agendada'); return; }
+  const isDoc = isDoctorUnlocked();
+  const title = isDoc
+    ? `Consulta VIP · ${patientProfile.name || 'Paciente'}`
+    : 'Consulta Médica · Dr. Felipe Melgarejo González';
+  const descParts = [
+    isDoc ? `Paciente VIP: ${patientProfile.name}` : 'Médico Tratante: Dr. Felipe Melgarejo González (Reg. Prof. 23.499)',
+    patientProfile.nextControlNote ? `Indicaciones: ${patientProfile.nextControlNote}` : '',
+    'Agendado desde ChronoMed VIP.'
+  ].filter(Boolean);
+  const description = descParts.join('\n');
+  const location = 'Consultorio Dr. Felipe Melgarejo · Asunción';
+
+  // 1. Native Android Pixel: opens real Google Calendar app directly via CalendarContract!
+  if (isNative() && typeof window.AndroidBridge.addCalendarEvent === 'function') {
+    window.AndroidBridge.addCalendarEvent(title, description, location, win.startMs, win.endMs);
+    haptic('success');
+    showToast('📅 Abriendo tu Calendario...');
+    return;
+  }
+
+  // 2. iPhone / Web: offer instant Google Calendar link OR Apple Calendar (.ics) file!
+  const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${formatCalUtc(win.start)}/${formatCalUtc(win.end)}&details=${encodeURIComponent(description)}&location=${encodeURIComponent(location)}`;
+  openModal(`
+    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">📅 Guardar en tu Calendario Real</h3>
+    <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:12px">
+      <strong>${escapeHtml(title)}</strong><br/>
+      Fecha: <strong>${formatIsoDatePy(patientProfile.nextControlDate)}</strong>${ensurePreConsultData().consultTime ? ' · ' + escapeHtml(ensurePreConsultData().consultTime) + ' hs' : ''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <a class="btn-consult-quest" style="text-decoration:none;width:100%" href="${gcalUrl}" target="_blank" rel="noopener" onclick="closeModal()">📅 Abrir en Google Calendar</a>
+      <button type="button" class="btn-secondary" style="width:100%" onclick="downloadConsultIcsFile(); closeModal()">🍎 Descargar evento (.ics · iPhone / Outlook)</button>
+      <button type="button" class="btn-secondary" style="width:100%" onclick="closeModal()">Cerrar</button>
+    </div>
+  `);
+}
+
+function downloadConsultIcsFile() {
+  const win = buildConsultDateWindowMs();
+  if (!win) return;
+  const isDoc = isDoctorUnlocked();
+  const title = isDoc
+    ? `Consulta VIP - ${patientProfile.name || 'Paciente'}`
+    : 'Consulta Medica - Dr. Felipe Melgarejo';
+  const desc = (patientProfile.nextControlNote || 'Control medico VIP ChronoMed').replace(/\n/g, '\\n');
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//ChronoMed VIP//ES',
+    'BEGIN:VEVENT',
+    `UID:chronomed-${Date.now()}@chronomed.vip`,
+    `DTSTAMP:${formatCalUtc(new Date())}`,
+    `DTSTART:${formatCalUtc(win.start)}`,
+    `DTEND:${formatCalUtc(win.end)}`,
+    `SUMMARY:${title}`,
+    `DESCRIPTION:${desc}`,
+    'LOCATION:Consultorio Dr. Felipe Melgarejo - Asuncion',
+    'BEGIN:VALARM',
+    'TRIGGER:-P2D',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Consulta medica en 2 dias',
+    'END:VALARM',
+    'BEGIN:VALARM',
+    'TRIGGER:-PT2H',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Consulta medica hoy',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Consulta_Dr_Melgarejo_${String(patientProfile.nextControlDate || '').slice(0, 10)}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast('📅 Archivo de calendario (.ics) listo');
 }
 
 function isPreConsultQuestionAnswered(q, ans) {
@@ -9581,6 +10064,7 @@ function renderNextControlBanner() {
     return;
   }
   const pc = ensurePreConsultData();
+  const qActive = isQuestionnaireActiveForPatient();
   const prog = getPreConsultProgress();
   const datePy = formatIsoDatePy(patientProfile.nextControlDate);
   const timeTxt = pc.consultTime ? ` · ${escapeHtml(pc.consultTime)} hs` : '';
@@ -9590,29 +10074,32 @@ function renderNextControlBanner() {
   const windowHint = days === 0
     ? '🌅 Buen día — tu consulta con el Dr. Melgarejo es hoy.'
     : (days === 2
-        ? '🌙 Faltan 2 días — momento ideal para completar tu cuestionario con tranquilidad.'
+        ? (qActive ? '🌙 Faltan 2 días — momento ideal para completar tu cuestionario con tranquilidad.' : '🌙 Faltan 2 días para tu consulta médica.')
         : '🔔 Avisos automáticos: 2 días antes (de noche · 20:30 hs) y el día de la consulta (de mañana · 08:00 hs).');
 
   cont.innerHTML = `
     <div class="next-control-banner ${activeWindow ? 'calm-active' : ''}">
       <button type="button" class="consult-banner-close" title="Ocultar hasta la próxima vez" onclick="dismissConsultBannerSession()">✕</button>
       <div class="consult-calm-badge">🩺 Consulta Médica Agendada · ${countdownText}</div>
-      <div style="font-size:1.06rem;font-weight:900;padding-right:32px;color:#F8FAFC">
+      <div class="consult-title" style="font-size:1.06rem;font-weight:900;padding-right:32px">
         Dr. Felipe Melgarejo · ${datePy}${timeTxt}
       </div>
-      ${patientProfile.nextControlNote ? `<div style="font-size:0.83rem;color:#E0F2FE;margin-top:4px;line-height:1.4">${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
-      <div style="font-size:0.75rem;color:#BAE6FD;margin-top:6px;line-height:1.4">${windowHint}</div>
+      ${patientProfile.nextControlNote ? `<div class="consult-note" style="font-size:0.83rem;margin-top:4px;line-height:1.4">${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
+      <div class="consult-hint" style="font-size:0.75rem;margin-top:6px;line-height:1.4">${windowHint}</div>
       <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-        <button type="button" class="btn-consult-quest" onclick="openPreConsultQuestionnaireModal()">
-          ${prog.complete
-            ? `✅ Cuestionario completo (${prog.total}/${prog.total}) · Ver / Editar`
-            : `📋 Completar cuestionario (${prog.answered}/${prog.total})`}
-        </button>
+        ${qActive ? `
+          <button type="button" class="btn-consult-quest" onclick="openPreConsultQuestionnaireModal()">
+            ${prog.complete
+              ? `✅ Cuestionario completo (${prog.total}/${prog.total}) · Ver / Editar`
+              : `📋 Completar cuestionario (${prog.answered}/${prog.total})`}
+          </button>
+        ` : ''}
+        <button type="button" class="btn-secondary consult-sub-btn" style="padding:7px 11px;font-size:0.76rem;font-weight:800" onclick="addConsultationToRealCalendar()">📅 Guardar en mi calendario</button>
         ${unverified.length > 0 ? `
-          <button type="button" class="btn-secondary" style="background:rgba(255,255,255,0.12);color:#E0F2FE;border-color:rgba(147,197,253,0.4);padding:7px 11px;font-size:0.76rem" onclick="switchTab('estudios')">📎 Ver estudios (${unverified.length})</button>
+          <button type="button" class="btn-secondary consult-sub-btn" style="padding:7px 11px;font-size:0.76rem" onclick="switchTab('estudios'); switchEstudiosSection('pedidos')">📎 Ver estudios (${unverified.length})</button>
         ` : ''}
       </div>
-      ${prog.complete ? `<div style="font-size:0.72rem;color:#7DD3FC;margin-top:7px;font-weight:700">✓ Enviado al Dr. Melgarejo · Podés revisar o editar tus respuestas cuando quieras en "Estudios".</div>` : ''}
+      ${(qActive && prog.complete) ? `<div class="consult-hint" style="font-size:0.72rem;margin-top:7px;font-weight:700">✓ Enviado al Dr. Melgarejo · Podés revisar o editar tus respuestas cuando quieras en "Estudios → Mi Consulta".</div>` : ''}
     </div>
   `;
 }
@@ -9621,10 +10108,19 @@ function renderPatientPreConsultCard() {
   const el = document.getElementById('patientPreConsultCard');
   if (!el) return;
   const pc = ensurePreConsultData();
+  const qActive = isQuestionnaireActiveForPatient();
   const prog = getPreConsultProgress();
   const hasDate = !!patientProfile.nextControlDate;
-  if (!hasDate && !pc.completedAt) {
-    el.innerHTML = '';
+  if (!hasDate && !qActive) {
+    el.innerHTML = `
+      <div class="card" style="border:1.5px solid var(--calm-blue-border);background:var(--calm-blue-bg);text-align:center;padding:18px 14px">
+        <div style="font-size:2rem;margin-bottom:6px">🩺</div>
+        <div style="font-weight:900;font-size:0.98rem;color:var(--calm-blue);margin-bottom:4px">Tu Próxima Consulta VIP</div>
+        <div style="font-size:0.82rem;color:var(--text-2);line-height:1.45">
+          Todavía no tenés una fecha agendada. Cuando el <strong>Dr. Felipe Melgarejo</strong> agende tu próxima consulta, aparecerá acá para guardarla en tu calendario.
+        </div>
+      </div>
+    `;
     return;
   }
   const datePy = hasDate ? formatIsoDatePy(patientProfile.nextControlDate) : 'Sin fecha fijada';
@@ -9632,31 +10128,39 @@ function renderPatientPreConsultCard() {
   const days = getDaysUntilNextControl();
   const badgeTxt = days === null ? '' : (days === 0 ? 'HOY' : (days === 1 ? 'mañana' : (days > 1 ? `en ${days} días` : `hace ${Math.abs(days)}d`)));
   el.innerHTML = `
-    <div class="card" style="border:1.5px solid rgba(96,165,250,0.62);background:linear-gradient(135deg, rgba(11,30,54,0.12), rgba(14,165,233,0.06))">
+    <div class="card" style="border:1.5px solid var(--calm-blue-border);background:var(--calm-blue-bg)">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px">
         <div>
-          <div style="font-size:0.72rem;font-weight:900;color:#38BDF8;text-transform:uppercase;letter-spacing:0.05em">🩺 Próxima Consulta y Cuestionario</div>
-          <div style="font-size:0.98rem;font-weight:900;margin-top:2px">${datePy}${timeTxt}${badgeTxt ? ` <span style="font-size:0.76rem;color:#38BDF8;font-weight:800">(${badgeTxt})</span>` : ''}</div>
+          <div style="font-size:0.72rem;font-weight:900;color:var(--calm-blue);text-transform:uppercase;letter-spacing:0.05em">🩺 Próxima Consulta${qActive ? ' y Cuestionario' : ''}</div>
+          <div style="font-size:0.98rem;font-weight:900;margin-top:2px">${datePy}${timeTxt}${badgeTxt ? ` <span style="font-size:0.76rem;color:var(--calm-blue);font-weight:800">(${badgeTxt})</span>` : ''}</div>
         </div>
-        <span class="goal-pill ${prog.complete ? 'met' : 'off'}">${prog.complete ? `✅ Completo (${prog.total}/${prog.total})` : `Pendiente ${prog.answered}/${prog.total}`}</span>
+        ${qActive ? `<span class="goal-pill ${prog.complete ? 'met' : 'off'}">${prog.complete ? `✅ Completo (${prog.total}/${prog.total})` : `Pendiente ${prog.answered}/${prog.total}`}</span>` : ''}
       </div>
       ${patientProfile.nextControlNote ? `<div style="font-size:0.8rem;color:var(--text-2);margin-bottom:8px">📝 ${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
-      ${prog.complete ? `
+      ${hasDate ? `
+        <button type="button" class="btn-secondary" style="width:100%;margin-bottom:${qActive ? '10px' : '0'};border-color:var(--calm-blue-border);color:var(--calm-blue);font-weight:800" onclick="addConsultationToRealCalendar()">
+          📅 Agregar consulta al calendario de mi teléfono
+        </button>
+      ` : ''}
+      ${qActive ? (prog.complete ? `
         <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:0.77rem">
           ${pc.questions.map((q, idx) => {
             const a = pc.answers[q.id] || {};
             const txt = [a.selected, a.note].filter(Boolean).join(' — ');
-            return `<div style="margin-bottom:4px"><strong>${idx + 1}.</strong> <span style="color:var(--text-2)">${escapeHtml(q.text)}</span><br/><span style="color:#38BDF8;font-weight:800">→ ${escapeHtml(txt)}</span></div>`;
+            return `<div style="margin-bottom:4px"><strong>${idx + 1}.</strong> <span style="color:var(--text-2)">${escapeHtml(q.text)}</span><br/><span style="color:var(--calm-blue);font-weight:800">→ ${escapeHtml(txt)}</span></div>`;
           }).join('')}
         </div>
+        <button type="button" class="btn-consult-quest" style="width:100%" onclick="openPreConsultQuestionnaireModal()">✏️ Editar o revisar mis respuestas</button>
       ` : `
         <div style="font-size:0.79rem;color:var(--text-2);margin-bottom:10px">
-          Completá todas las preguntas del cuestionario pre-consulta para que el Dr. Melgarejo llegue preparado con todo tu resumen. Podés editar tus respuestas cuantas veces quieras.
+          El Dr. Melgarejo preparó un cuestionario breve para tu consulta. Completalo con tranquilidad y podés editarlo cuando quieras.
+        </div>
+        <button type="button" class="btn-consult-quest" style="width:100%" onclick="openPreConsultQuestionnaireModal()">📋 Completar cuestionario (${prog.answered}/${prog.total})</button>
+      `) : `
+        <div style="font-size:0.76rem;color:var(--text-3);margin-top:8px">
+          Cuando tu médico habilite el cuestionario pre-consulta, aparecerá acá automáticamente.
         </div>
       `}
-      <button type="button" class="btn-consult-quest" style="width:100%" onclick="openPreConsultQuestionnaireModal()">
-        ${prog.complete ? '✏️ Editar o revisar mis respuestas' : `📋 Completar cuestionario (${prog.answered}/${prog.total})`}
-      </button>
     </div>
   `;
 }
@@ -9676,12 +10180,12 @@ function openPreConsultQuestionnaireModal() {
   const prog = getPreConsultProgress(preConsultDraftAnswers);
   openModal(`
     <div style="border-bottom:1px solid var(--border);padding-bottom:9px;margin-bottom:10px">
-      <div style="font-size:0.72rem;font-weight:900;color:#38BDF8;text-transform:uppercase;letter-spacing:0.05em">🩺 Cuestionario Pre-Consulta VIP</div>
+      <div style="font-size:0.72rem;font-weight:900;color:var(--calm-blue);text-transform:uppercase;letter-spacing:0.05em">🩺 Cuestionario Pre-Consulta VIP</div>
       <h3 style="margin:3px 0 4px;font-size:1.06rem;font-weight:900">Consulta: ${datePy}${timeTxt}</h3>
       <div style="font-size:0.79rem;color:var(--text-2)">
         Respondé <strong>todas las preguntas</strong> con tranquilidad (podés tocar una respuesta rápida o escribir tu detalle). Al finalizar, se enviará automáticamente al Dr. Melgarejo y podrás editarlo cuando quieras en <strong>Estudios</strong>.
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.78rem;font-weight:900;color:#38BDF8">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.78rem;font-weight:900;color:var(--calm-blue)">
         <span id="pqProgressLabel">Completadas: ${prog.answered} de ${prog.total}</span>
         <span id="pqProgressPct">${Math.round((prog.answered / Math.max(1, prog.total)) * 100)}%</span>
       </div>
@@ -9817,26 +10321,37 @@ function renderDoctorConsultCard() {
   const el = document.getElementById('doctorConsultCardBody');
   if (!el) return;
   const pc = ensurePreConsultData();
+  const qActive = isQuestionnaireActiveForPatient();
   const prog = getPreConsultProgress();
   const hasDate = !!patientProfile.nextControlDate;
   const datePy = hasDate ? formatIsoDatePy(patientProfile.nextControlDate) : 'Sin consulta agendada';
   const timeTxt = pc.consultTime ? ` · ${escapeHtml(pc.consultTime)} hs` : '';
   const days = getDaysUntilNextControl();
   const badge = days === null ? '' : (days === 0 ? 'HOY' : (days > 0 ? `en ${days}d` : `hace ${Math.abs(days)}d`));
+  const statusPill = !qActive
+    ? `<span class="goal-pill off">🔒 Cuestionario sin activar</span>`
+    : (prog.complete
+        ? `<span class="goal-pill met">✅ Completo (${prog.total}/${prog.total})</span>`
+        : `<span class="goal-pill" style="background:var(--calm-blue-bg);color:var(--calm-blue)">⏳ Enviado (${prog.answered}/${prog.total})</span>`);
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
       <div style="font-size:0.9rem;font-weight:900">
-        📅 ${datePy}${timeTxt}${badge ? ` <span style="color:#38BDF8;font-size:0.78rem">(${badge})</span>` : ''}
+        📅 ${datePy}${timeTxt}${badge ? ` <span style="color:var(--calm-blue);font-size:0.78rem">(${badge})</span>` : ''}
       </div>
-      <span class="goal-pill ${prog.complete ? 'met' : 'off'}">${prog.complete ? `✅ Cuestionario completo (${prog.total}/${prog.total})` : `Cuestionario: ${prog.answered}/${prog.total}`}</span>
+      ${statusPill}
     </div>
     ${patientProfile.nextControlNote ? `<div style="font-size:0.79rem;color:var(--text-2);margin-bottom:6px">📝 ${escapeHtml(patientProfile.nextControlNote)}</div>` : ''}
     <div style="font-size:0.74rem;color:var(--text-3);margin-bottom:9px">
-      El paciente ve una notificación azul serena (avisos automáticos 2 días antes de noche y el día de la consulta de mañana) y puede editar sus respuestas en <strong>Estudios</strong>.
+      ${qActive
+        ? `Cuestionario activo para el paciente (${pc.questions.length} preguntas). Podés editarlo u ocultarlo cuando quieras.`
+        : 'El paciente NO ve ningún cuestionario hasta que vos lo armes y actives desde acá.'}
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:7px">
-      ${prog.complete ? `<button type="button" class="btn-consult-quest" style="min-height:36px;padding:6px 12px;font-size:0.76rem" onclick="openDoctorViewPreConsultModal()">👁️ Ver respuestas (${prog.total})</button>` : ''}
-      <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem" onclick="openDoctorQuestionnaireEditorModal()">✏️ Preguntas y respuestas pre-hechas (${pc.questions.length})</button>
+      ${hasDate ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;border-color:var(--calm-blue-border);color:var(--calm-blue);font-weight:800" onclick="addConsultationToRealCalendar()">📅 Agregar a mi calendario</button>` : ''}
+      ${(qActive && prog.complete) ? `<button type="button" class="btn-consult-quest" style="min-height:36px;padding:6px 12px;font-size:0.76rem" onclick="openDoctorViewPreConsultModal()">👁️ Ver respuestas (${prog.total})</button>` : ''}
+      <button type="button" class="${qActive ? 'btn-secondary' : 'btn-consult-quest'}" style="${qActive ? 'padding:6px 10px;font-size:0.75rem' : 'min-height:36px;padding:6px 12px;font-size:0.76rem'}" onclick="openDoctorQuestionnaireEditorModal()">
+        ${qActive ? `✏️ Editar cuestionario (${pc.questions.length})` : '📋 Crear y enviar cuestionario'}
+      </button>
     </div>
   `;
 }
@@ -9847,7 +10362,7 @@ function openDoctorViewPreConsultModal() {
   const timeTxt = pc.consultTime ? ` · ${escapeHtml(pc.consultTime)} hs` : '';
   const updStr = pc.updatedAt ? new Date(pc.updatedAt).toLocaleString('es-PY') : '';
   openModal(`
-    <div style="font-size:0.72rem;font-weight:900;color:#38BDF8;text-transform:uppercase;letter-spacing:0.05em">📋 Respuestas del Paciente</div>
+    <div style="font-size:0.72rem;font-weight:900;color:var(--calm-blue);text-transform:uppercase;letter-spacing:0.05em">📋 Respuestas del Paciente</div>
     <h3 style="margin:3px 0 4px;font-size:1.06rem;font-weight:900">${escapeHtml(patientProfile.name)} · Consulta ${datePy}${timeTxt}</h3>
     ${updStr ? `<div style="font-size:0.74rem;color:var(--text-3);margin-bottom:10px">Última actualización: ${escapeHtml(updStr)}</div>` : ''}
     ${pc.questions.map((q, idx) => {
@@ -9857,7 +10372,7 @@ function openDoctorViewPreConsultModal() {
       return `
         <div class="pq-item ${sel || note ? 'answered' : ''}">
           <div style="font-size:0.8rem;font-weight:800;color:var(--text-2);margin-bottom:4px">${idx + 1}. ${escapeHtml(q.text)}</div>
-          ${sel ? `<div style="font-size:0.88rem;font-weight:900;color:#38BDF8">✓ ${escapeHtml(sel)}</div>` : ''}
+          ${sel ? `<div style="font-size:0.88rem;font-weight:900;color:var(--calm-blue)">✓ ${escapeHtml(sel)}</div>` : ''}
           ${note ? `<div style="font-size:0.83rem;color:var(--text);margin-top:3px">📝 ${escapeHtml(note)}</div>` : ''}
           ${(!sel && !note) ? `<div style="font-size:0.78rem;color:var(--text-3);font-style:italic">Sin responder todavía</div>` : ''}
         </div>
@@ -9885,42 +10400,62 @@ function markPreConsultDoctorReviewed() {
 
 function openDoctorQuestionnaireEditorModal() {
   const pc = ensurePreConsultData();
-  doctorEditQuestionsDraft = pc.questions.map(q => ({
-    id: q.id,
-    text: q.text,
-    options: Array.isArray(q.options) ? [...q.options] : []
-  }));
+  doctorEditQuestionsDraft = (pc.questions && pc.questions.length)
+    ? pc.questions.map(q => ({
+        id: q.id,
+        text: q.text,
+        options: Array.isArray(q.options) ? [...q.options] : []
+      }))
+    : [{ id: `q_custom_${Date.now()}`, text: '', options: [] }];
   renderDoctorQuestionnaireEditorModal();
 }
 
 function renderDoctorQuestionnaireEditorModal() {
+  const pc = ensurePreConsultData();
   openModal(`
-    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">✏️ Personalizar Cuestionario Pre-Consulta</h3>
+    <h3 style="margin:0 0 6px;font-size:1.06rem;font-weight:900">📋 Armar Cuestionario Pre-Consulta</h3>
     <div style="font-size:0.79rem;color:var(--text-2);margin-bottom:10px">
-      Editá las preguntas o las <strong>respuestas pre-hechas</strong> (separadas por coma). Si dejás las respuestas pre-hechas vacías, la pregunta queda de texto libre.
+      El paciente <strong>recién verá este cuestionario cuando toques "Guardar y activar"</strong>. Podés redactar tus propias preguntas o cargar la plantilla clínica sugerida y editar sus respuestas rápidas.
     </div>
     <div id="docQuestEditList">
       ${doctorEditQuestionsDraft.map((q, idx) => `
         <div class="pq-item" style="margin-bottom:9px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-            <span style="font-size:0.74rem;font-weight:900;color:#38BDF8">Pregunta ${idx + 1}</span>
+            <span style="font-size:0.74rem;font-weight:900;color:var(--calm-blue)">Pregunta ${idx + 1}</span>
             ${doctorEditQuestionsDraft.length > 1 ? `<button type="button" class="btn-secondary" style="padding:3px 8px;font-size:0.7rem;color:var(--danger)" onclick="removeDoctorDraftQuestion(${idx})">✕ Quitar</button>` : ''}
           </div>
-          <input type="text" id="dqText_${idx}" value="${escapeHtml(q.text)}" placeholder="Escribí la pregunta..." oninput="doctorEditQuestionsDraft[${idx}].text=this.value" style="width:100%;margin-bottom:6px;font-weight:700" />
+          <input type="text" id="dqText_${idx}" value="${escapeHtml(q.text)}" placeholder="Escribí la pregunta para tu paciente..." oninput="doctorEditQuestionsDraft[${idx}].text=this.value" style="width:100%;margin-bottom:6px;font-weight:700" />
           <label style="font-size:0.71rem;font-weight:800;color:var(--text-3);display:block;margin-bottom:3px">Respuestas pre-hechas (separadas por coma, opcional):</label>
           <input type="text" id="dqOpts_${idx}" value="${escapeHtml((q.options || []).join(', '))}" placeholder="Ej: Excelente, Bien, Regular, Mal" oninput="doctorEditQuestionsDraft[${idx}].options=this.value.split(',').map(s=>s.trim()).filter(Boolean)" style="width:100%;font-size:0.79rem" />
         </div>
       `).join('')}
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:12px">
-      <button type="button" class="btn-secondary" style="flex:1;font-size:0.78rem" onclick="addDoctorDraftQuestion()">+ Agregar pregunta</button>
-      <button type="button" class="btn-secondary" style="flex:1;font-size:0.78rem" onclick="resetDoctorDraftQuestions()">↺ Restaurar sugeridas</button>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button type="button" class="btn-secondary" style="flex:1;font-size:0.76rem" onclick="addDoctorDraftQuestion()">+ Agregar pregunta</button>
+      <button type="button" class="btn-secondary" style="flex:1;font-size:0.76rem;color:var(--calm-blue);border-color:var(--calm-blue-border);font-weight:800" onclick="resetDoctorDraftQuestions()">⚡ Cargar 7 sugeridas</button>
     </div>
+    ${pc.questionnaireEnabled ? `
+      <button type="button" class="btn-secondary" style="width:100%;margin-bottom:10px;color:var(--danger);font-size:0.77rem" onclick="disableDoctorQuestionnaire()">🔒 Ocultar cuestionario al paciente</button>
+    ` : ''}
     <div style="display:flex;gap:9px">
-      <button type="button" class="btn-secondary" style="flex:0.85" onclick="closeModal()">Cancelar</button>
-      <button type="button" class="btn-primary" style="flex:1.3" onclick="saveDoctorQuestionnaireTemplate()">✓ Guardar cuestionario</button>
+      <button type="button" class="btn-secondary" style="flex:0.8" onclick="closeModal()">Cancelar</button>
+      <button type="button" class="btn-consult-quest" style="flex:1.4" onclick="saveDoctorQuestionnaireTemplate()">✓ Guardar y activar al paciente</button>
     </div>
   `);
+}
+
+function disableDoctorQuestionnaire() {
+  const pc = ensurePreConsultData();
+  pc.questionnaireEnabled = false;
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'pre_consult_questionnaire', {
+    note_key: 'pre_consult_questionnaire',
+    payload: pc
+  });
+  saveState();
+  closeModal();
+  haptic('light');
+  renderAll();
+  showToast('🔒 Cuestionario ocultado para el paciente');
 }
 
 function addDoctorDraftQuestion() {
@@ -9947,12 +10482,13 @@ function saveDoctorQuestionnaireTemplate() {
     }))
     .filter(q => q.text.length > 0);
   if (!cleaned.length) {
-    showToast('Dejá al menos 1 pregunta en el cuestionario');
+    showToast('Escribí al menos 1 pregunta (o tocá "⚡ Cargar 7 sugeridas")');
     return;
   }
   const pc = ensurePreConsultData();
+  const wasDisabled = !pc.questionnaireEnabled;
   pc.questions = cleaned;
-  // Re-evaluate completion against updated question list
+  pc.questionnaireEnabled = true;
   const prog = getPreConsultProgress();
   if (!prog.complete) pc.completedAt = null;
   enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'pre_consult_questionnaire', {
@@ -9960,10 +10496,18 @@ function saveDoctorQuestionnaireTemplate() {
     payload: pc
   });
   saveState();
+  syncNativeAlarms();
   closeModal();
   haptic('success');
   renderAll();
-  showToast(`✓ Cuestionario actualizado (${cleaned.length} preguntas)`);
+  if (wasDisabled) {
+    fireWebPush(
+      'patient',
+      '📋 Cuestionario pre-consulta disponible',
+      `El Dr. Felipe Melgarejo habilitó tu cuestionario pre-consulta (${cleaned.length} preguntas). Podés completarlo tranquilo en Estudios → Mi Consulta.`
+    );
+  }
+  showToast(`✅ Cuestionario activado para el paciente (${cleaned.length} preguntas)`);
 }
 
 function renderDocNextControlBar() {
@@ -9981,28 +10525,64 @@ function renderDocNextControlBar() {
   el.innerHTML = `<div style="font-size:0.76rem;color:#7DD3FC;font-weight:800">🩺 Próxima consulta: ${datePy}${timeTxt} (${badge})${patientProfile.nextControlNote ? ' · ' + escapeHtml(patientProfile.nextControlNote) : ''}</div>`;
 }
 
+function setSmartConsultDateOffset(daysAhead) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  // Intelligent weekday adjustment: if +1 month falls on Sat/Sun, shift cleanly to Monday!
+  if (d.getDay() === 6) d.setDate(d.getDate() + 2);
+  else if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  const iso = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const inp = document.getElementById('ncDateInput');
+  if (inp) inp.value = iso;
+  updateSmartConsultDatePreview(iso);
+  haptic('light');
+}
+
+function updateSmartConsultDatePreview(iso) {
+  const el = document.getElementById('ncDatePreviewBox');
+  if (!el) return;
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) { el.innerHTML = ''; return; }
+  const parts = iso.split('-').map(Number);
+  const target = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+  const today = new Date();
+  const todayNoon = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0, 0);
+  const diff = Math.round((target.getTime() - todayNoon.getTime()) / 86400000);
+  const dayLabel = target.toLocaleDateString('es-PY', { weekday: 'long', day: 'numeric', month: 'long' });
+  const wkWarn = (target.getDay() === 0 || target.getDay() === 6) ? ' · ⚠️ Cae fin de semana' : '';
+  el.innerHTML = `<div style="font-size:0.76rem;color:var(--calm-blue);font-weight:800;margin-bottom:8px">📅 ${escapeHtml(dayLabel)} (${diff === 0 ? 'HOY' : (diff > 0 ? 'en ' + diff + ' días' : 'hace ' + Math.abs(diff) + 'd')})${wkWarn}</div>`;
+}
+
 function openNextControlModal() {
   const pc = ensurePreConsultData();
+  const curIso = (patientProfile.nextControlDate || '').slice(0, 10);
   openModal(`
     <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">🩺 Agendar Consulta VIP</h3>
-    <div style="font-size:0.81rem;color:var(--text-2);margin-bottom:10px">
-      Al agendar la consulta, el paciente verá una <strong>tarjeta azul serena</strong> con su <strong>cuestionario pre-consulta</strong> y recibirá avisos automáticos <strong>2 días antes (de noche, 20:30 hs)</strong> y <strong>el día de la consulta (de mañana, 08:00 hs)</strong>.
+    <div style="font-size:0.81rem;color:var(--text-2);margin-bottom:9px">
+      Podés agendar con semanas o <strong>1 mes o más de anticipación</strong> y conectarlo directo al <strong>Calendario real</strong> de tu teléfono y del paciente. El cuestionario recién aparecerá cuando vos lo crees y actives.
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:10px">
+    <div style="font-size:0.73rem;font-weight:800;color:var(--text-3);margin-bottom:5px">Atajos inteligentes (evitan fin de semana):</div>
+    <div class="scale-row" style="margin-bottom:9px">
+      <button type="button" class="scale-chip" style="height:32px;padding:0 9px;font-size:0.75rem" onclick="setSmartConsultDateOffset(14)">+2 sem</button>
+      <button type="button" class="scale-chip" style="height:32px;padding:0 9px;font-size:0.75rem" onclick="setSmartConsultDateOffset(30)">+1 mes</button>
+      <button type="button" class="scale-chip" style="height:32px;padding:0 9px;font-size:0.75rem" onclick="setSmartConsultDateOffset(60)">+2 meses</button>
+      <button type="button" class="scale-chip" style="height:32px;padding:0 9px;font-size:0.75rem" onclick="setSmartConsultDateOffset(90)">+3 meses</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:6px">
       <div style="flex:1.25">
         <label style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:4px">Fecha de la consulta</label>
-        <input type="date" id="ncDateInput" value="${escapeHtml((patientProfile.nextControlDate || '').slice(0, 10))}" style="width:100%" />
+        <input type="date" id="ncDateInput" value="${escapeHtml(curIso)}" oninput="updateSmartConsultDatePreview(this.value)" style="width:100%" />
       </div>
       <div style="flex:0.85">
         <label style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:4px">Horario (opcional)</label>
         <input type="time" id="ncTimeInput" value="${escapeHtml(pc.consultTime || '')}" style="width:100%" />
       </div>
     </div>
+    <div id="ncDatePreviewBox"></div>
     <label style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:4px">Indicaciones previas (opcional)</label>
     <input type="text" id="ncNoteInput" value="${escapeHtml(patientProfile.nextControlNote || '')}" placeholder="Ej: Traer laboratorio en ayunas y reporte APAP" style="width:100%;margin-bottom:10px" />
     <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;font-weight:700;margin-bottom:12px;cursor:pointer">
-      <input type="checkbox" id="chkResetPreConsult" ${pc.completedAt && pc.consultDate && pc.consultDate !== (patientProfile.nextControlDate || '').slice(0, 10) ? 'checked' : ''} style="width:17px;height:17px" />
-      <span>Iniciar cuestionario nuevo en blanco para esta consulta</span>
+      <input type="checkbox" id="chkAddToMyCal" checked style="width:17px;height:17px" />
+      <span>📅 Abrir mi Calendario real al guardar</span>
     </label>
     <div style="display:flex;gap:8px">
       <button class="btn-secondary" style="flex:0.8" onclick="closeModal()">Cancelar</button>
@@ -10010,13 +10590,14 @@ function openNextControlModal() {
       <button class="btn-primary" style="flex:1.25" onclick="saveNextControlDate(false)">✓ Guardar consulta</button>
     </div>
   `);
+  if (curIso) updateSmartConsultDatePreview(curIso);
 }
 
 async function saveNextControlDate(clearIt) {
   const dateVal = clearIt ? null : ((document.getElementById('ncDateInput')?.value || '').trim() || null);
   const timeVal = clearIt ? '' : ((document.getElementById('ncTimeInput')?.value || '').trim());
   const noteVal = clearIt ? '' : (document.getElementById('ncNoteInput')?.value || '').trim();
-  const resetQuest = !clearIt && !!(document.getElementById('chkResetPreConsult')?.checked);
+  const openRealCal = !clearIt && !!(document.getElementById('chkAddToMyCal')?.checked);
   try {
     await refreshDoctorTokenIfNeeded();
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}`, {
@@ -10025,6 +10606,7 @@ async function saveNextControlDate(clearIt) {
       body: JSON.stringify({ next_control_date: dateVal, next_control_note: noteVal })
     });
     if (!resp.ok) throw new Error('Update control failed');
+    const prevDate = (patientProfile.nextControlDate || '').slice(0, 10);
     patientProfile.nextControlDate = dateVal || '';
     patientProfile.nextControlNote = noteVal;
     const dp = doctorPatients.find(p => p.patient_key === PATIENT_KEY);
@@ -10032,11 +10614,13 @@ async function saveNextControlDate(clearIt) {
     const pc = ensurePreConsultData();
     pc.consultDate = dateVal || '';
     pc.consultTime = timeVal;
-    if (resetQuest) {
+    if (clearIt || (dateVal && prevDate && prevDate !== dateVal)) {
+      // New consultation date -> reset prior answers & keep questionnaire disabled until doctor creates/activates it!
       pc.answers = {};
       pc.completedAt = null;
       pc.updatedAt = null;
       pc.doctorReviewedAt = null;
+      if (clearIt) pc.questionnaireEnabled = false;
     }
     dismissedConsultBannerKey = '';
     enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'pre_consult_questionnaire', {
@@ -10053,9 +10637,10 @@ async function saveNextControlDate(clearIt) {
       fireWebPush(
         'patient',
         `🩺 Consulta agendada: ${formatIsoDatePy(dateVal)}${timePart}`,
-        noteVal || `Tu consulta con el Dr. Felipe Melgarejo quedó agendada. Ya podés completar tu cuestionario pre-consulta en la app.`
+        noteVal || `Tu consulta con el Dr. Felipe Melgarejo quedó agendada para el ${formatIsoDatePy(dateVal)}${timePart}. Podés guardarla en tu calendario desde la app.`
       );
-      showToast('🩺 Consulta agendada y notificada al paciente');
+      showToast('🩺 Consulta agendada y notificada');
+      if (openRealCal) setTimeout(() => addConsultationToRealCalendar(), 250);
     } else {
       showToast('Consulta quitada');
     }
@@ -10904,6 +11489,42 @@ async function checkForOtaUpdate() {
 }
 
 window.onAppResume = function() { renderAll(); syncNativeAlarms(); runSync(false); checkForOtaUpdate(); };
+
+// Automatic keyboard elevation: ensures bottom inputs (Check-in Biometría, Notes, Modals) always lift cleanly above soft keyboard
+(function setupKeyboardAutoLift() {
+  let blurTimer = null;
+  const isTextField = (el) => el && (
+    (el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'file'].includes((el.type || '').toLowerCase())) ||
+    el.tagName === 'TEXTAREA' ||
+    el.tagName === 'SELECT'
+  );
+  const centerActiveField = (el) => {
+    if (!isTextField(el)) return;
+    setTimeout(() => {
+      if (document.activeElement === el && typeof el.scrollIntoView === 'function') {
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      }
+    }, 180);
+  };
+  document.addEventListener('focusin', (ev) => {
+    if (!isTextField(ev.target)) return;
+    if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
+    document.body.classList.add('kbd-open');
+    centerActiveField(ev.target);
+  });
+  document.addEventListener('focusout', () => {
+    blurTimer = setTimeout(() => {
+      if (!isTextField(document.activeElement)) {
+        document.body.classList.remove('kbd-open');
+      }
+    }, 160);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (isTextField(document.activeElement)) centerActiveField(document.activeElement);
+    });
+  }
+})();
 window.onAndroidBack = function() {
   const docOv = document.getElementById('officialDocOverlay');
   if (docOv && docOv.classList.contains('open')) { closeOfficialDoc(); return true; }
