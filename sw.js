@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chronomed-vip-v660';
+const CACHE_NAME = 'chronomed-vip-v700';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -32,8 +32,12 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('push', (event) => {
-  let data = { title: 'ChronoMed VIP', body: 'Tenés una actualización del Dr. Felipe Melgarejo.', url: './' };
+  let data = { title: 'ChronoMed VIP', body: 'Tenés una actualización del Dr. Felipe Melgarejo.', url: './', category: '', event_id: '' };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch (e) {
@@ -44,9 +48,13 @@ self.addEventListener('push', (event) => {
       body: data.body || '',
       icon: './icon-192.png',
       badge: './icon-192.png',
-      tag: data.tag || 'chronomed-vip',
+      tag: data.tag || data.event_id || 'chronomed-vip',
       renotify: true,
-      data: { url: data.url || './' }
+      data: {
+        url: data.url || './',
+        category: data.category || '',
+        event_id: data.event_id || ''
+      }
     })
   );
 });
