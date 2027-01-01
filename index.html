@@ -2830,11 +2830,11 @@
   <main class="container">
     <!-- TAB 1: CRONOTERAPIA DIARIA -->
     <section id="tab-crono" class="tab-panel active">
-      <div class="ios-install-banner" id="iosInstallBanner">
-        <div>📲 <strong>Instalar en iPhone:</strong> agregá ChronoMed a tu Pantalla de Inicio para activar avisos Push.</div>
+      <div class="ios-install-banner" id="pushGuideBanner">
+        <div id="pushGuideBannerText"></div>
         <div style="display:flex;gap:6px;flex-shrink:0">
-          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;border-color:var(--gold);color:var(--gold);font-weight:800" onclick="openIosInstallGuideModal()">Ver pasos</button>
-          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" onclick="dismissIosBanner()">✕</button>
+          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;border-color:var(--gold);color:var(--gold);font-weight:800" onclick="openPushGuideModal()">Ver pasos</button>
+          <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" aria-label="Recordármelo en una semana" onclick="snoozePushGuide()">✕</button>
         </div>
       </div>
       <div id="doctorAlertsBannerContainer"></div>
@@ -3227,7 +3227,7 @@
         <div class="card">
           <h3 class="card-title">🔔 Centro de Notificaciones y Ayuda</h3>
           <div id="patientNotifCenter"></div>
-          <button class="btn-secondary" style="width:100%;margin-top:8px" id="btnPatientWebPush" onclick="enableWebPushNotifications()">📲 Activar Notificaciones Push (iPhone / Web)</button>
+          <button class="btn-secondary" style="width:100%;margin-top:8px" id="btnPatientWebPush" onclick="openPushGuideModal()">📲 Activar avisos en este teléfono</button>
           <div id="patientPushStatus" style="font-size:0.74rem;color:var(--text-3);margin-top:4px;text-align:center"></div>
           <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="testPushOrNotif()">🔔 Probar recordatorio</button>
           <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="openDualTutorial('patient', 0)">📖 Ver tutorial paso a paso</button>
@@ -3563,10 +3563,10 @@
           </div>
           <div class="setting-row">
             <div>
-              <div style="font-weight:800;font-size:0.9rem">Notificaciones Push (iPhone / Web)</div>
+              <div style="font-weight:800;font-size:0.9rem">Avisos en este teléfono</div>
               <div style="font-size:0.76rem;color:var(--text-3)" id="doctorPushStatus">Recibí avisos cuando un paciente reporte molestias o suba estudios</div>
             </div>
-            <button class="btn-secondary" id="btnDoctorWebPush" onclick="enableWebPushNotifications()">📲 Activar Push</button>
+            <button class="btn-secondary" id="btnDoctorWebPush" onclick="openPushGuideModal()">📲 Activar avisos</button>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
             <button class="btn-primary" style="flex:1.4" onclick="openClinicalSummaryPdf()">📄 Resumen Clínico PDF</button>
@@ -3711,7 +3711,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v7.1
 // ============================================================
 
-const APP_VERSION  = '7.3.0';
+const APP_VERSION  = '7.4.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -4352,7 +4352,6 @@ const DEFAULT_STATE = {
     exerciseTime: '18:30',
     exerciseAlarm: true,
     weeklyDayChanges: [],
-    iosBannerDismissed: false,
     tutorialSeen: false
   },
   protocolFlags: {
@@ -9001,7 +9000,7 @@ async function refreshDoctorTokenIfNeeded() {
           }
         } catch (e) {}
       }
-      signOutNow();
+      signOutNow(true);
     }
   } catch (e) {}
 }
@@ -9179,7 +9178,7 @@ async function submitAccessLinkPassword() {
     }
     const username = access.email.replace(/@chronomed\.app$/, '');
     closeAccessLinkGate();
-    if (isLoggedIn()) signOutNow();
+    if (isLoggedIn()) signOutNow(true);
     document.getElementById('gateUserInput').value = access.email;
     document.getElementById('gatePassInput').value = p1;
     await submitUnifiedLogin();
@@ -9247,7 +9246,8 @@ function resetTransientUiState() {
   });
 }
 
-function signOutNow() {
+// keepPush: the session ended by itself, so the same person must not silently lose their reminders.
+function signOutNow(keepPush) {
   try { closeModal(); } catch (e) {}
   try { closeDualTutorial(); } catch (e) {}
   try { closeOfficialDoc(); } catch (e) {}
@@ -9255,6 +9255,7 @@ function signOutNow() {
   syncGeneration++;
   syncInFlight = false;
   resetTransientUiState();
+  if (keepPush !== true) pushRelease = releasePushSubscription(sbHeaders());
   authSession = null;
   resetDoctorIdentity();
   PATIENT_KEY = '';
@@ -9426,40 +9427,13 @@ async function saveNewDoctorPassword() {
   }
 }
 
-function dismissIosBanner() {
-  state.settings.iosBannerDismissed = true;
-  saveState();
-  const b = document.getElementById('iosInstallBanner');
-  if (b) b.classList.remove('show');
-}
-
 function isIosDevice() {
-  return /iPhone|iPad|iPod/i.test((navigator && navigator.userAgent) || '');
+  const ua = (navigator && navigator.userAgent) || '';
+  return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1); // iPadOS reports itself as a Mac
 }
 
 function isStandalonePwa() {
   return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-}
-
-function openIosInstallGuideModal() {
-  openModal(`
-    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">📲 Instalar ChronoMed en iPhone</h3>
-    <div style="font-size:0.84rem;color:var(--text-2);line-height:1.5;margin-bottom:12px">
-      En iPhone, Apple exige abrir la app desde la <strong>Pantalla de Inicio</strong> para recibir notificaciones Push en pantalla bloqueada y mantener tus datos offline seguros:
-    </div>
-    <div class="tut-mock" style="margin-bottom:12px">
-      <div style="margin-bottom:6px"><strong>1.</strong> Tocá el botón <strong>Compartir (↑)</strong> en la barra inferior de Safari.</div>
-      <div style="margin-bottom:6px"><strong>2.</strong> Deslizá y tocá <strong>«Agregar a pantalla de inicio»</strong> (＋).</div>
-      <div><strong>3.</strong> Abrí el ícono nuevo de <strong>ChronoMed VIP</strong> y tocá <strong>📲 Activar Push</strong> en Estudios.</div>
-    </div>
-    <button class="btn-primary" onclick="closeModal()">✓ Entendido</button>
-  `);
-}
-
-function checkIosInstallHint() {
-  const b = document.getElementById('iosInstallBanner');
-  if (!b || isNative() || state.settings.iosBannerDismissed) return;
-  if (isIosDevice() && !isStandalonePwa()) b.classList.add('show');
 }
 
 // ============================================================
@@ -12654,6 +12628,19 @@ function parseBpValues(bpStr) {
 
 // --- MULTI-PATIENT CONTROL TOWER (PHYSICIAN PRIORITIZATION VIEW) ---
 
+// Can this patient be reached with the app closed? Returns null when it could not be checked.
+function describeAlertStatus(pk, pushSubs, droidNotes) {
+  if (!Array.isArray(pushSubs) || !Array.isArray(droidNotes)) return null;
+  if (pushSubs.some(x => x.patient_key === pk)) return { cls: 'ok', text: '🔔 Avisos web activos' };
+  const note = droidNotes.find(x => x.patient_key === pk);
+  const d = note && note.payload;
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.seenOn || '')) return { cls: 'warn', text: '🔕 Sin avisos confirmados' };
+  const days = Math.round((new Date(`${getTodayKey()}T12:00:00`) - new Date(`${d.seenOn}T12:00:00`)) / 86400000);
+  if (days > 14) return { cls: 'warn', text: `📱 Android sin abrir hace ${days}d` };
+  if (!d.notifications || !d.exactAlarms) return { cls: 'warn', text: '🔕 Android: falta permiso de avisos' };
+  return { cls: 'ok', text: '📱 Avisos por app Android' };
+}
+
 async function loadControlTower(isManual) {
   if (!isDoctorUnlocked() || typeof fetch !== 'function') {
     renderControlTower();
@@ -12685,21 +12672,25 @@ async function loadControlTower(isManual) {
     d3.setDate(d3.getDate() - 3);
     const since3 = formatDateKey(d3);
 
-    const [rAdv, rOrd, rLog, rInj, rChk, rQuest] = await Promise.all([
+    const [rAdv, rOrd, rLog, rInj, rChk, rQuest, rPush, rDroid] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?doctor_reviewed=eq.false&deleted=eq.false&select=patient_key,category,severity`, { headers: doctorHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?deleted=eq.false&select=patient_key,order_type,reprint_requested,patient_done_at,doctor_verified`, { headers: doctorHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?day_key=gte.${since7}&select=patient_key,day_key,med_id,status`, { headers: doctorHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_weekly_injections?deleted=eq.false&order=taken_at.desc&limit=100&select=patient_key,day_key,taken_at`, { headers: doctorHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_daily_checkins?day_key=gte.${since3}&select=patient_key,day_key,bp_text,glucose_mgdl,gi_tolerance,apap_used,apap_iah,apap_leak`, { headers: doctorHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?note_key=eq.pre_consult_questionnaire&select=patient_key,payload`, { headers: doctorHeaders() })
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?note_key=eq.pre_consult_questionnaire&select=patient_key,payload`, { headers: doctorHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_push_subscriptions?user_role=eq.patient&select=patient_key`, { headers: doctorHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?note_key=eq.android_alert_status&select=patient_key,payload`, { headers: doctorHeaders() })
     ]);
-    const [advs, ords, logs, injs, chks, questNotes] = await Promise.all([
+    const [advs, ords, logs, injs, chks, questNotes, pushSubs, droidNotes] = await Promise.all([
       rAdv.ok ? rAdv.json() : [],
       rOrd.ok ? rOrd.json() : [],
       rLog.ok ? rLog.json() : [],
       rInj.ok ? rInj.json() : [],
       rChk.ok ? rChk.json() : [],
-      rQuest.ok ? rQuest.json() : []
+      rQuest.ok ? rQuest.json() : [],
+      rPush.ok ? rPush.json() : null,
+      rDroid.ok ? rDroid.json() : null
     ]);
 
     const today = new Date();
@@ -12811,6 +12802,7 @@ async function loadControlTower(isManual) {
         giSevere,
         apapFail,
         questUnreviewed,
+        alertStatus: describeAlertStatus(pk, pushSubs, droidNotes),
         priority
       };
     }).sort((a, b) => b.priority - a.priority || a.full_name.localeCompare(b.full_name));
@@ -12878,6 +12870,7 @@ function renderControlTower() {
       pills.push(`<span class="tower-pill ${aCls}">📊 7d: ${r.adhPct}%</span>`);
     }
     if (!pills.length) pills.push(`<span class="tower-pill ok">✓ Sin alertas activas</span>`);
+    if (r.alertStatus) pills.push(`<span class="tower-pill ${r.alertStatus.cls}">${escapeHtml(r.alertStatus.text)}</span>`);
     return `
       <div class="tower-row ${cls} ${r.patient_key === PATIENT_KEY ? 'selected' : ''}" onclick="switchActivePatient('${escapeHtml(r.patient_key)}')">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -15234,86 +15227,201 @@ function urlBase64ToUint8Array(base64String) {
   return out;
 }
 
-async function updatePushUiStatus() {
-  const pSt = document.getElementById('patientPushStatus');
-  const dSt = document.getElementById('doctorPushStatus');
-  const pBtn = document.getElementById('btnPatientWebPush');
-  const dBtn = document.getElementById('btnDoctorWebPush');
+const PUSH_SAVED_KEY = 'vip_push_saved';
+const PUSH_SNOOZE_KEY = 'vip_push_guide_snooze';
+let pushAutoSaveTried = '';
+let pushRelease = Promise.resolve();
+
+function getNativePermissions() {
+  try { return JSON.parse(window.AndroidBridge.getPermissionStatus()); } catch (e) { return null; }
+}
+
+async function getPushSubscription() {
+  const reg = await navigator.serviceWorker.getRegistration();
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+
+// native_ok | native_blocked | ios_install | unsupported | denied | active | off
+async function getPushState() {
   if (isNative()) {
-    if (pSt) pSt.textContent = '✅ App Android nativa: alarmas exactas + avisos del médico en pantalla bloqueada activos';
-    if (pBtn) pBtn.style.display = 'none';
-    if (dSt) dSt.textContent = '✅ App Android nativa: avisos en vivo de pacientes activos incluso con app cerrada';
-    if (dBtn) dBtn.style.display = 'none';
-    return;
+    const perms = getNativePermissions();
+    return perms && (!perms.notifications || !perms.exactAlarms) ? 'native_blocked' : 'native_ok';
   }
-  const supported = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
-  if (!supported) {
-    const msg = 'En iPhone: primero agregá la app a Pantalla de Inicio desde Safari (↑)';
-    if (pSt) pSt.textContent = msg;
-    if (dSt) dSt.textContent = msg;
-    return;
-  }
+  if (isIosDevice() && !isStandalonePwa()) return 'ios_install';
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  if (Notification.permission !== 'granted') return 'off';
   try {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
-    if (sub && Notification.permission === 'granted') {
-      if (pSt) pSt.textContent = '✅ Avisos activos en este dispositivo: recibís indicaciones del médico y recordatorios automáticos en pantalla bloqueada';
-      if (pBtn) pBtn.textContent = '✅ Avisos activos (revincular)';
-      if (dSt) dSt.textContent = '✅ Avisos médicos activos en pantalla bloqueada';
-      if (dBtn) dBtn.textContent = '✅ Avisos activos';
+    const sub = await getPushSubscription();
+    if (!sub) return 'off';
+    // Only "active" once the server confirmed it for this account.
+    const mark = `${currentUserId()}|${sub.endpoint}`;
+    const savedMark = localStorage.getItem(PUSH_SAVED_KEY) || '';
+    if (savedMark === mark) return 'active';
+    if (savedMark && !savedMark.startsWith(`${currentUserId()}|`)) {
+      // Someone else's subscription on this device: stop it and let this person opt in.
+      await sub.unsubscribe();
+      localStorage.removeItem(PUSH_SAVED_KEY);
+      return 'off';
     }
+    if (pushAutoSaveTried !== mark) {
+      pushAutoSaveTried = mark;
+      if (await savePushSubscription(sub)) return 'active';
+    }
+  } catch (e) {}
+  return 'off';
+}
+
+async function savePushSubscription(sub) {
+  const owner = currentUserId();
+  const j = sub.toJSON();
+  await refreshDoctorTokenIfNeeded();
+  if (!owner || owner !== currentUserId()) return false;
+  const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_push_subscriptions?on_conflict=endpoint`, {
+    method: 'POST',
+    headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+    body: JSON.stringify({
+      patient_key: PATIENT_KEY || 'doctor_global',
+      user_role: isDoctorUnlocked() ? 'doctor' : 'patient',
+      endpoint: j.endpoint,
+      p256dh: j.keys?.p256dh || '',
+      auth: j.keys?.auth || '',
+      user_agent: (navigator.userAgent || '').slice(0, 180),
+      updated_at: new Date().toISOString()
+    })
+  });
+  if (!resp.ok) return false;
+  localStorage.setItem(PUSH_SAVED_KEY, `${owner}|${sub.endpoint}`);
+  return true;
+}
+
+// On sign-out this device must stop receiving the previous account's alerts.
+async function releasePushSubscription(headers) {
+  try { localStorage.removeItem(PUSH_SAVED_KEY); } catch (e) {}
+  pushAutoSaveTried = '';
+  if (isNative() || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  try {
+    const sub = await getPushSubscription();
+    if (!sub) return;
+    const endpoint = sub.endpoint;
+    await sub.unsubscribe();
+    await fetch(`${SUPABASE_URL}/rest/v1/vip_push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`, { method: 'DELETE', headers });
   } catch (e) {}
 }
 
+async function updatePushUiStatus() {
+  if (!isLoggedIn()) return;
+  const owner = currentUserId();
+  const st = await getPushState();
+  if (!isLoggedIn() || owner !== currentUserId()) return;
+  const isDoc = isDoctorUnlocked();
+  const text = {
+    native_ok: '✅ App Android: avisos y alarmas activos, incluso con la app cerrada',
+    native_blocked: '⚠️ Faltan permisos en este teléfono para que suenen los avisos',
+    ios_install: 'En iPhone primero hay que agregar la app a la pantalla de inicio',
+    unsupported: 'Este navegador no permite avisos. Abrí la app en Chrome o Safari',
+    denied: '🔕 Los avisos están bloqueados en los ajustes de este teléfono',
+    active: '✅ Avisos activos en este teléfono',
+    off: '🔕 Todavía no recibís avisos con la app cerrada'
+  }[st];
+  const done = st === 'native_ok' || st === 'active';
+  ['patient', 'doctor'].forEach(who => {
+    const el = document.getElementById(`${who}PushStatus`);
+    const btn = document.getElementById(who === 'patient' ? 'btnPatientWebPush' : 'btnDoctorWebPush');
+    if (el) el.textContent = text;
+    if (btn) {
+      btn.style.display = st === 'native_ok' ? 'none' : '';
+      btn.textContent = done ? '✅ Avisos activos' : '📲 Activar avisos';
+    }
+  });
+  const banner = document.getElementById('pushGuideBanner');
+  if (banner) {
+    const snoozed = Number(localStorage.getItem(PUSH_SNOOZE_KEY) || 0) > Date.now();
+    banner.classList.toggle('show', !isDoc && !done && !snoozed);
+    const bt = document.getElementById('pushGuideBannerText');
+    if (bt) bt.innerHTML = '🔔 <strong>Activá tus avisos:</strong> así te llegan los recordatorios aunque tengas la app cerrada.';
+  }
+  if (!isDoc && isNative()) reportNativeAlertStatus();
+}
+
+// The Android app has no web subscription, so it tells the doctor's panel once a day that its own alarms work.
+function reportNativeAlertStatus() {
+  const perms = getNativePermissions();
+  if (!perms || !PATIENT_KEY) return;
+  const payload = { notifications: !!perms.notifications, exactAlarms: !!perms.exactAlarms, seenOn: getTodayKey() };
+  const mark = `${PATIENT_KEY}|${JSON.stringify(payload)}`;
+  if (localStorage.getItem('vip_native_alert_report') === mark) return;
+  localStorage.setItem('vip_native_alert_report', mark);
+  enqueueSync('vip_clinical_notes', 'patient_key,note_key', 'android_alert_status', { note_key: 'android_alert_status', payload });
+}
+
+function snoozePushGuide() {
+  try { localStorage.setItem(PUSH_SNOOZE_KEY, String(Date.now() + 7 * 86400000)); } catch (e) {}
+  const b = document.getElementById('pushGuideBanner');
+  if (b) b.classList.remove('show');
+}
+
+async function openPushGuideModal() {
+  const st = await getPushState();
+  const activate = '<button class="btn-primary" style="flex:1.4" onclick="enableWebPushNotifications()">🔔 Activar avisos</button>';
+  const settingsSteps = isIosDevice()
+    ? ['Abrí <strong>Ajustes</strong> del iPhone y entrá a <strong>Notificaciones</strong>.', 'Buscá <strong>ChronoMed VIP</strong> y activá <strong>Permitir notificaciones</strong>.', 'Volvé a la app y tocá <strong>Activar avisos</strong>.']
+    : ['Abrí los ajustes del sitio en tu navegador (el ícono junto a la dirección) o los ajustes de la app.', 'En <strong>Notificaciones</strong>, elegí <strong>Permitir</strong>.', 'Volvé a la app y tocá <strong>Activar avisos</strong>.'];
+  const guide = {
+    native_ok: ['✅ Tus avisos están activos', 'La app Android te avisa aunque esté cerrada. No tenés que hacer nada más.', [], ''],
+    native_blocked: ['🔔 Falta un permiso', 'Para que suenen tus recordatorios, el teléfono tiene que permitir avisos y alarmas.', ['Tocá <strong>Dar permiso</strong>.', 'Aceptá los avisos. Si se abre la pantalla de <strong>Alarmas</strong>, activá ChronoMed VIP.', 'Si no aparece nada, abrí Ajustes → Aplicaciones → ChronoMed VIP → Notificaciones y activalas.'], '<button class="btn-primary" style="flex:1.4" onclick="requestNativeAlertPermissions()">🔔 Dar permiso</button>'],
+    ios_install: ['📲 Activar avisos en tu iPhone', 'Apple solo permite avisos si la app está en tu pantalla de inicio. Se hace una sola vez:', ['Abrí esta página en <strong>Safari</strong> y tocá <strong>Compartir</strong> (el cuadrado con la flecha ↑). Si no lo ves, tocá primero <strong>•••</strong>.', 'Deslizá y tocá <strong>Agregar a inicio</strong> (＋). Si te da la opción <strong>Abrir como app web</strong>, dejala activada.', 'Abrí <strong>ChronoMed VIP</strong> desde el ícono nuevo e ingresá otra vez con tu usuario y contraseña.', 'Tocá <strong>Activar avisos</strong> y después <strong>Permitir</strong>.'], ''],
+    unsupported: ['🔔 Este navegador no permite avisos', 'Probá así:', isIosDevice() ? ['Actualizá tu iPhone: hace falta iOS 16.4 o más nuevo.', 'Abrí la app desde el ícono de la pantalla de inicio.'] : ['Copiá la dirección de esta página.', 'Abrila en <strong>Chrome</strong> e ingresá con tu usuario.', 'Tocá <strong>Activar avisos</strong>.'], ''],
+    denied: ['🔕 Los avisos están bloqueados', 'En algún momento se eligió no permitirlos. Se cambia en los ajustes:', settingsSteps, ''],
+    active: ['✅ Tus avisos están activos', 'Este teléfono recibe avisos aunque la app esté cerrada. Podés enviarte uno de prueba.', [], '<button class="btn-primary" style="flex:1.4" onclick="testPushOrNotif()">🔔 Enviar prueba</button>'],
+    off: ['🔔 Activá tus avisos', isDoctorUnlocked() ? 'Te avisamos aunque tengas la app cerrada cuando un paciente reporte una molestia o suba un estudio.' : 'Te llegan los recordatorios y las indicaciones de tu médico aunque tengas la app cerrada.', ['Tocá <strong>Activar avisos</strong>.', 'Cuando el teléfono pregunte, tocá <strong>Permitir</strong>.'], activate]
+  }[st];
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.08rem;font-weight:900">${guide[0]}</h3>
+    <div style="font-size:0.86rem;color:var(--text-2);line-height:1.5;margin-bottom:12px">${guide[1]}</div>
+    ${guide[2].length ? `<ol style="font-size:0.88rem;line-height:1.55;margin:0 0 14px;padding-left:22px">${guide[2].map(x => `<li style="margin-bottom:8px">${x}</li>`).join('')}</ol>` : ''}
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cerrar</button>
+      ${guide[3]}
+    </div>
+  `);
+}
+
+function requestNativeAlertPermissions() {
+  closeModal();
+  try { window.AndroidBridge.requestPermissions(); } catch (e) { showToast('Abrí Ajustes → Aplicaciones → ChronoMed VIP → Notificaciones'); }
+}
+
 async function enableWebPushNotifications() {
-  if (isNative()) {
-    testNotification();
-    return;
-  }
-  if (isIosDevice() && !isStandalonePwa()) {
-    openIosInstallGuideModal();
-    return;
-  }
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    openIosInstallGuideModal();
+  if (isNative() || (isIosDevice() && !isStandalonePwa()) || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    openPushGuideModal();
     return;
   }
   try {
-    const perm = await Notification.requestPermission();
+    const perm = await Notification.requestPermission(); // must stay the first await: iOS requires the tap
     if (perm !== 'granted') {
-      showToast('Permiso de notificaciones denegado en el navegador');
+      openPushGuideModal();
       return;
     }
+    await pushRelease;
     const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) {
-      sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-      });
-    }
-    const j = sub.toJSON();
-    const role = isDoctorUnlocked() ? 'doctor' : 'patient';
-    await refreshDoctorTokenIfNeeded();
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/vip_push_subscriptions?on_conflict=endpoint`, {
-      method: 'POST',
-      headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-      body: JSON.stringify({
-        patient_key: PATIENT_KEY || 'doctor_global',
-        user_role: role,
-        endpoint: j.endpoint,
-        p256dh: j.keys?.p256dh || '',
-        auth: j.keys?.auth || '',
-        user_agent: (navigator.userAgent || '').slice(0, 180),
-        updated_at: new Date().toISOString()
-      })
+    const subscribe = () => reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
     });
-    if (!resp.ok) throw new Error('Push save failed');
+    const existing = await reg.pushManager.getSubscription();
+    let saved = await savePushSubscription(existing || await subscribe());
+    if (!saved && existing) {
+      // The old address may belong to another account used on this device: get a new one.
+      await existing.unsubscribe();
+      saved = await savePushSubscription(await subscribe());
+    }
+    if (!saved) throw new Error('Push save failed');
     haptic('success');
-    updatePushUiStatus();
-    showToast('✅ Notificaciones Push activadas en este dispositivo');
+    await updatePushUiStatus();
+    openPushGuideModal();
   } catch (e) {
-    showToast('No se pudo activar Push. Verificá que la app esté instalada en Pantalla de Inicio.');
+    showToast('No se pudieron activar los avisos. Revisá tu conexión e intentá de nuevo.');
   }
 }
 
@@ -15329,11 +15437,12 @@ async function fireWebPush(targetRole, title, message, category, eventId) {
     };
     if (category) body.category = category;
     if (eventId) body.event_id = eventId;
-    await fetch(`${SUPABASE_URL}/functions/v1/send-vip-push`, {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/send-vip-push`, {
       method: 'POST',
       headers: sbHeaders(),
       body: JSON.stringify(body)
     });
+    return r.ok ? await r.json() : null;
   } catch (e) {}
 }
 
@@ -15342,14 +15451,16 @@ async function testPushOrNotif() {
     testNotification();
     return;
   }
-  await fireWebPush(
+  const res = await fireWebPush(
     isDoctorUnlocked() ? 'doctor' : 'patient',
-    'ChronoMed VIP · Prueba Push',
-    'Las notificaciones Push funcionan correctamente en este dispositivo.',
+    'ChronoMed VIP · Prueba',
+    'Los avisos funcionan en este teléfono.',
     'test',
     `test_${Date.now()}`
   );
-  showToast('🔔 Push de prueba enviado');
+  if (res && res.sent > 0) showToast('🔔 Prueba enviada: tiene que llegarte en unos segundos');
+  else if (res) { showToast('Todavía no hay avisos activos en este teléfono'); openPushGuideModal(); }
+  else showToast('No se pudo enviar la prueba. Revisá tu conexión.');
 }
 
 function toggleAlarms(val) {
@@ -15381,6 +15492,7 @@ function toggleDarkMode() { state.settings.darkMode = !state.settings.darkMode; 
 function toggleLargeText() { state.settings.largeText = !state.settings.largeText; saveState(); applyTheme(); showToast(state.settings.largeText ? 'Texto grande activado' : 'Texto normal'); }
 
 function switchTab(tab) {
+  updatePushUiStatus();
   currentTab = tab;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
@@ -15583,7 +15695,7 @@ if (isLoggedIn()) {
   syncNativeAuthToAndroid();
   syncNotificationPrefsToAndroid();
   syncNativeAlarms();
-  checkIosInstallHint();
+  updatePushUiStatus();
   runSync(false, true).then(loadDoctorIdentity); // after runSync: it refreshes the token first
   if (isDoctorUnlocked()) loadDoctorPatients();
   if (!state.settings.tutorialSeen) {
@@ -15601,6 +15713,7 @@ setInterval(() => {
 
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isLoggedIn()) updatePushUiStatus(); // back from the phone's settings
     if (!document.hidden && isLoggedIn() && navigator.onLine !== false) {
       runSync(false);
       checkForOtaUpdate();
