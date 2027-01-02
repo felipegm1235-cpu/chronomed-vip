@@ -1,8 +1,8 @@
 {
-  "versionCode": 53,
-  "versionName": "7.8.0",
+  "versionCode": 54,
+  "versionName": "7.9.0",
   "audience": "doctor",
-  "url": "https://github.com/felipegm1235-cpu/chronomed-vip/releases/download/v7.8.0/VIPChronoMed.apk",
-  "sha256": "c62ce0bc16326905b95ad44c0cc9b4d8b85f994883512a133d9b602f56016ef4",
-  "size": 345802
+  "url": "https://github.com/felipegm1235-cpu/chronomed-vip/releases/download/v7.9.0/VIPChronoMed.apk",
+  "sha256": "30c8ba73fef4cdb64d5544944d207a2a115d4da3b1e0fccc46c2d162a9cf93ab",
+  "size": 353994
 }

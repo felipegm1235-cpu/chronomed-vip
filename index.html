@@ -2629,6 +2629,7 @@
     justify-content: space-between;
   }
   .doc-ctx-bar.show { display: flex; }
+  body.no-patient .needs-patient { display: none !important; }
   .doc-ctx-select {
     flex: 1;
     min-width: 0;
@@ -2851,7 +2852,7 @@
   <div id="doctorContextBar" class="doc-ctx-bar">
     <span style="font-size:0.72rem;font-weight:900;color:var(--gold-bright);white-space:nowrap" id="docCtxLabel">🩺 Paciente:</span>
     <select id="globalPatientSelect" class="doc-ctx-select" onchange="switchActivePatient(this.value)"></select>
-    <button type="button" class="sync-pill" style="padding:5px 9px;font-size:0.72rem;white-space:nowrap" id="docCtxToggleBtn" onclick="toggleDoctorPreviewTab()">👁️ Vista paciente</button>
+    <button type="button" class="sync-pill needs-patient" style="padding:5px 9px;font-size:0.72rem;white-space:nowrap" id="docCtxToggleBtn" onclick="toggleDoctorPreviewTab()">👁️ Vista paciente</button>
   </div>
 
   <main class="container">
@@ -2863,6 +2864,10 @@
           <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem;border-color:var(--gold);color:var(--gold-text);font-weight:800" onclick="openPushGuideModal()">Ver pasos</button>
           <button class="btn-secondary" style="padding:5px 9px;font-size:0.74rem" aria-label="Recordármelo en una semana" onclick="snoozePushGuide()">✕</button>
         </div>
+      </div>
+      <div id="closedAccountBanner" role="status" class="alert-banner warn" style="display:none;margin-bottom:10px">
+        <div style="font-weight:900;margin-bottom:3px">Tu médico ya no sigue esta cuenta</div>
+        <div style="font-size:0.86rem;line-height:1.45">Nadie revisa lo que registrás acá y podés dejar de recibir algunos avisos. No cambies ni suspendas tu medicación por este mensaje: consultá con tu médico.</div>
       </div>
       <div id="doctorAlertsBannerContainer"></div>
       <div id="studyRemindersBannerContainer"></div>
@@ -3267,6 +3272,8 @@
           <div style="font-size:0.88rem;color:var(--text-2);line-height:1.45">Podés llevarte una copia de lo que está guardado en la app, o pedir que se corrija o se dé de baja.</div>
           <button class="btn-secondary" style="width:100%;margin-top:10px" id="btnMyData" onclick="exportMyData()">📄 Guardar mi copia</button>
           <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="openDataRequestModal()">✏️ Pedir corrección o baja</button>
+          <div id="consentStatus" style="font-size:0.84rem;color:var(--text-2);margin-top:10px"></div>
+          <button class="btn-secondary" style="width:100%;margin-top:8px;display:none" id="btnConsent" onclick="openConsentFromSettings()">📜 Ver mi permiso</button>
         </div>
       </div>
     </section>
@@ -3307,17 +3314,19 @@
         <div class="patient-chip-row" id="doctorPatientChips"></div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
           <button class="sync-pill" style="flex:1;justify-content:center;background:rgba(212,175,106,0.2);color:var(--gold-bright);border-color:var(--gold-bright)" onclick="openNewPatientModal()">➕ Nuevo VIP</button>
-          <button class="sync-pill" style="flex:1;justify-content:center" onclick="openEditPatientModal()">✏️ Editar VIP</button>
-          <button class="sync-pill" style="flex:1;justify-content:center" onclick="openNextControlModal()">📅 Próximo control</button>
-          <button class="sync-pill" style="flex:1;justify-content:center" onclick="openClinicalSummaryPdf()">📄 Informe PDF</button>
-          <button class="sync-pill" style="flex:1;justify-content:center" onclick="openPatientAccessModal()">🔗 Acceso</button>
+          <button class="sync-pill needs-patient" style="flex:1;justify-content:center" onclick="openEditPatientModal()">✏️ Editar VIP</button>
+          <button class="sync-pill needs-patient" style="flex:1;justify-content:center" onclick="openNextControlModal()">📅 Próximo control</button>
+          <button class="sync-pill needs-patient" style="flex:1;justify-content:center" onclick="openClinicalSummaryPdf()">📄 Informe PDF</button>
+          <button class="sync-pill needs-patient" style="flex:1;justify-content:center" onclick="openPatientAccessModal()">🔗 Acceso</button>
+          <button class="sync-pill needs-patient" style="flex:1;justify-content:center" onclick="openRecordHistory()">🕘 Historial</button>
+          <button class="sync-pill" style="flex:1;justify-content:center" onclick="openArchivedPatients()">📦 Archivados</button>
         </div>
-        <div id="docNextControlBar" style="margin-bottom:8px"></div>
-        <div style="font-size:1.12rem;font-weight:900;margin:3px 0" id="docPatientTitle">Paciente VIP</div>
-        <div style="font-size:0.78rem;opacity:0.88;line-height:1.45" id="docPatientDiag">
+        <div id="docNextControlBar" class="needs-patient" style="margin-bottom:8px"></div>
+        <div style="font-size:1.12rem;font-weight:900;margin:3px 0" class="needs-patient" id="docPatientTitle">Paciente VIP</div>
+        <div class="needs-patient" style="font-size:0.78rem;opacity:0.88;line-height:1.45" id="docPatientDiag">
           Cargando perfil clínico privado...
         </div>
-        <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.14);font-size:0.74rem;color:var(--gold-bright);font-weight:700" id="docPatientGoals">
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.14);font-size:0.74rem;color:var(--gold-bright);font-weight:700" class="needs-patient" id="docPatientGoals">
           🎯 Metas terapéuticas personalizadas
         </div>
       </div>
@@ -3325,8 +3334,8 @@
       <!-- 4 DOCTOR SUB-TABS -->
       <div class="doc-subtabs" id="doctorSubTabsBar">
         <button type="button" class="doc-subtab-btn active" id="docSubTab_torre" onclick="switchDoctorSubTab('torre')">🏥<br/>Torre</button>
-        <button type="button" class="doc-subtab-btn" id="docSubTab_protocolo" onclick="switchDoctorSubTab('protocolo')">💊<br/>Protocolo/RX</button>
-        <button type="button" class="doc-subtab-btn" id="docSubTab_historia" onclick="switchDoctorSubTab('historia')">🗂️<br/>Historia/Labs</button>
+        <button type="button" class="doc-subtab-btn needs-patient" id="docSubTab_protocolo" onclick="switchDoctorSubTab('protocolo')">💊<br/>Protocolo/RX</button>
+        <button type="button" class="doc-subtab-btn needs-patient" id="docSubTab_historia" onclick="switchDoctorSubTab('historia')">🗂️<br/>Historia/Labs</button>
         <button type="button" class="doc-subtab-btn" id="docSubTab_ajustes" onclick="switchDoctorSubTab('ajustes')">⚙️<br/>Alertas/Ajustes</button>
       </div>
 
@@ -3352,7 +3361,7 @@
         </div>
 
         <!-- SCHEDULED CONSULTATION & PRE-CONSULTATION QUESTIONNAIRE -->
-        <div class="card" style="border-color:var(--calm-blue-border)">
+        <div class="card needs-patient" style="border-color:var(--calm-blue-border)">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
             <h3 class="card-title" style="margin:0;color:var(--calm-blue)">🩺 Consulta Agendada y Cuestionario Pre-Consulta</h3>
             <button class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;border-color:var(--calm-blue-border);color:var(--calm-blue);font-weight:800" onclick="openNextControlModal()">📅 Agendar / Editar</button>
@@ -3587,6 +3596,13 @@
             </div>
             <button class="btn-secondary" onclick="openDoctorProfileModal()">✏️ Editar</button>
           </div>
+          <div class="setting-row" id="rowInviteDoctor" style="display:none">
+            <div>
+              <div style="font-weight:800;font-size:0.9rem">Otros médicos</div>
+              <div style="font-size:0.76rem;color:var(--text-3)">Cada médico ve solo a sus propios pacientes</div>
+            </div>
+            <button class="btn-secondary" onclick="openInviteDoctorModal()">➕ Invitar</button>
+          </div>
           <div class="setting-row">
             <div>
               <div style="font-weight:800;font-size:0.9rem">Seguridad de cuenta médica</div>
@@ -3755,7 +3771,7 @@
 // 1. VIP CHRONOTHERAPY PLATFORM ENGINE v7.1
 // ============================================================
 
-const APP_VERSION  = '7.8.0';
+const APP_VERSION  = '7.9.0';
 const SUPABASE_URL = 'https://kdxpkckymaurdjwrclqu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_j3L-hmpq4-77nVOykJDG-w_uh3DqXr5';
 const PWA_BASE_URL = 'https://felipegm1235-cpu.github.io/chronomed-vip/';
@@ -3890,12 +3906,12 @@ function cleanIdentityText(v) {
   return String(v || '').replace(/'/g, '\u2019').replace(/[^\p{L}\p{M}\p{N} .,·°ºª/()\u2019\u2013\u2014-]/gu, ' ').replace(/ {2,}/g, ' ').trim().slice(0, 120);
 }
 
-function currentUserId() {
-  try {
-    const part = authSession.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return String(JSON.parse(atob(part)).sub || '');
-  } catch (e) { return ''; }
+function sessionClaims() {
+  try { return JSON.parse(atob(authSession.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) || {}; } catch (e) { return {}; }
 }
+function currentUserId() { return String(sessionClaims().sub || ''); }
+// Only decides whether the button is shown; the server checks it again.
+function isPracticeOwner() { return isDoctorUnlocked() && (sessionClaims().app_metadata || {}).owner === true; }
 
 // dr('del') -> "del Dr. X" / "de la Dra. X" / "de tu médico" when the identity is unknown.
 function dr(prep, form) {
@@ -3961,16 +3977,28 @@ function resetDoctorIdentity() {
   try { localStorage.removeItem(DOCTOR_IDENTITY_STORAGE); } catch (e) {}
 }
 
-// RLS returns only the caller's own row (doctor) or their treating doctor's (patient).
+async function fetchBrandingRows(fields) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_branding?select=${fields.join(',')}&limit=1`, { headers: sbHeaders() });
+  return r.ok ? r.json() : null;
+}
+
+// A patient gets the name, credentials and letterhead, never the signature image: that one only goes inside official PDFs.
+async function fetchMyDoctorRows() {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/vip_my_doctor`, { method: 'POST', headers: sbHeaders(), body: '{}' });
+  return r.ok ? r.json() : null;
+}
+
+// The doctor's own row, or the patient's treating doctor.
 async function loadDoctorIdentity() {
   const owner = doctorIdentityOwner();
   if (!owner || typeof fetch !== 'function') return 'error';
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_branding?select=${DOCTOR_IDENTITY_FIELDS.join(',')}&limit=1`, { headers: sbHeaders() });
-    if (!r.ok) return 'error';
-    const rows = await r.json();
-    if (doctorIdentityOwner() !== owner) return 'error'; // account changed meanwhile
-    const row = (Array.isArray(rows) && rows[0]) || null;
+    const rows = isDoctorUnlocked()
+      ? await fetchBrandingRows(DOCTOR_IDENTITY_FIELDS)
+      : await fetchMyDoctorRows();
+    if (!rows || doctorIdentityOwner() !== owner) return 'error'; // failed, or the account changed meanwhile
+    const row = rows[0] || null;
+    if (!isDoctorUnlocked()) doctorBranding = { letterhead_b64: row && isSafeBrandImage(row.letterhead_b64) ? row.letterhead_b64 : '', signature_b64: '' };
     const changed = setDoctorIdentity(row);
     try { localStorage.setItem(DOCTOR_IDENTITY_STORAGE, JSON.stringify({ owner, row: doctorIdentity })); } catch (e) {}
     if (changed && isLoggedIn()) { renderAll(); syncNativeAlarms(); }
@@ -5075,8 +5103,9 @@ function updateSyncBadge(online, text) {
 
 let _syncJobSeq = 0;
 function enqueueSync(table, conflictCols, localKey, row) {
+  if (!PATIENT_KEY) return; // a doctor without patients yet
   if (!state.syncQueue) state.syncQueue = [];
-  const idx = state.syncQueue.findIndex(q => q.table === table && q.localKey === localKey);
+  const idx = state.syncQueue.findIndex(q => q.table === table && q.localKey === localKey && !q.rpc);
   const job = {
     _qid: `${Date.now()}_${++_syncJobSeq}`,
     table,
@@ -5086,6 +5115,21 @@ function enqueueSync(table, conflictCols, localKey, row) {
   };
   if (idx >= 0) state.syncQueue[idx] = job;
   else state.syncQueue.push(job);
+  saveState();
+  updateSyncBadge(navigator.onLine !== false, 'Sincronizando...');
+  flushQueue();
+}
+
+// Water and protein travel as amounts, one job per tap with its own id. The server adds each id once, so two devices
+// sum instead of overwriting, and a retry never counts twice.
+function enqueueAmount(dayKey, amounts) {
+  if (!PATIENT_KEY || !Object.values(amounts).some(v => v)) return;
+  if (!state.syncQueue) state.syncQueue = [];
+  const opId = 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
+  state.syncQueue.push({
+    _qid: opId, table: 'vip_daily_checkins', localKey: dayKey, rpc: 'vip_add_amounts',
+    row: { p_patient_key: PATIENT_KEY, p_day_key: dayKey, p_op_id: opId, p_water_ml: amounts.water_ml || 0, p_protein_g: amounts.protein_g || 0 }
+  });
   saveState();
   updateSyncBadge(navigator.onLine !== false, 'Sincronizando...');
   flushQueue();
@@ -5110,7 +5154,7 @@ async function flushQueue() {
     let hadTransientFail = false;
     for (const j of snapshot) {
       const qid = j._qid || `${j.table}|${j.localKey}`;
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/${j.table}?on_conflict=${j.conflictCols}`, {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${j.rpc ? `rpc/${j.rpc}` : `${j.table}?on_conflict=${j.conflictCols}`}`, {
         method: 'POST',
         headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
         body: JSON.stringify(j.row)
@@ -5161,7 +5205,7 @@ async function pullCloud(isManual, force) {
       fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?patient_key=eq.${encodeURIComponent(myKey)}&select=note_key,payload`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_alerts?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=created_at.desc&limit=15`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=reported_at.desc&limit=20`, { headers: sbHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(myKey)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json,next_control_date,next_control_note,updated_at&limit=1`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(myKey)}&select=patient_key,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json,next_control_date,next_control_note,active,updated_at&limit=1`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=order_type.asc,order_id.asc`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_study_uploads?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=uploaded_at.desc&limit=40`, { headers: sbHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_lab_results?patient_key=eq.${encodeURIComponent(myKey)}&select=*&deleted=eq.false&order=lab_date.desc,created_at.desc&limit=30`, { headers: sbHeaders() }),
@@ -5246,7 +5290,8 @@ async function pullCloud(isManual, force) {
         ci: pr.ci_text || '', diagnoses: pr.diagnoses || '', goals: pr.goals || '',
         protocol: pr.protocol_json || {},
         nextControlDate: pr.next_control_date || '',
-        nextControlNote: pr.next_control_note || ''
+        nextControlNote: pr.next_control_note || '',
+        ...(pr.active === false ? { closed: true } : {})
       };
       if (JSON.stringify(nextP) !== JSON.stringify(patientProfile)) {
         patientProfile = nextP;
@@ -6057,7 +6102,7 @@ function addWater(deltaMl) {
   c.waterMl = Math.max(0, Math.min(6000, prev + deltaMl));
   const crossedGoal = prev < goalMl && c.waterMl >= goalMl;
   haptic(crossedGoal ? 'celebrate' : 'light');
-  syncCheckinObj(k, c, ['water_ml']);
+  enqueueAmount(k, { water_ml: c.waterMl - prev });
   saveState();
   renderWaterBar();
   if (c.waterMl >= Math.round(goalMl * 0.8)) syncNativeAlarms();
@@ -6225,9 +6270,10 @@ function addProtein(deltaG) {
   if (!goal) return;
   const k = getTodayKey();
   const c = getTodayCheckin();
-  c.proteinG = Math.max(0, Math.min(400, (Number(c.proteinG) || 0) + deltaG));
+  const before = Number(c.proteinG) || 0;
+  c.proteinG = Math.max(0, Math.min(400, before + deltaG));
   haptic(c.proteinG >= goal ? 'success' : 'light');
-  syncCheckinObj(k, c, ['protein_g']);
+  enqueueAmount(k, { protein_g: c.proteinG - before });
   saveState();
   renderProteinBar();
   if (c.proteinG >= goal && c.proteinG - deltaG < goal) showToast(`🥩 ¡Meta diaria de ${goal} g de proteína alcanzada!`);
@@ -6305,8 +6351,6 @@ function syncCheckinObj(k, c, only) {
     apap_leak: c.apapLeak === '' || c.apapLeak == null ? null : Number(c.apapLeak),
     rbd_episode: !!c.rbdEpisode,
     dizziness: !!c.dizziness,
-    water_ml: Number(c.waterMl) || 0,
-    protein_g: Number(c.proteinG) || 0,
     weight_kg: c.weightKg === '' || c.weightKg == null ? null : Number(c.weightKg),
     glucose_mgdl: c.glucose === '' || c.glucose == null ? null : Number(c.glucose),
     bp_text: c.bp || null,
@@ -7400,19 +7444,23 @@ async function ensureDoctorBrandingLoaded() {
   if (doctorBranding.letterhead_b64 && doctorBranding.signature_b64) return doctorBranding;
   const owner = doctorIdentityOwner();
   if (typeof fetch !== 'function') return doctorBranding;
+  if (!isDoctorUnlocked()) {
+    if (!doctorBranding.letterhead_b64) await loadDoctorIdentity();
+    return doctorBranding;
+  }
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_doctor_branding?select=letterhead_b64,signature_b64&limit=1`, {
-      headers: sbHeaders()
-    });
-    if (r.ok) {
-      const rows = await r.json();
-      if (rows && rows[0] && doctorIdentityOwner() === owner) {
-        const { letterhead_b64: lh, signature_b64: sg } = rows[0];
-        doctorBranding = { letterhead_b64: isSafeBrandImage(lh) ? lh : '', signature_b64: isSafeBrandImage(sg) ? sg : '' };
-      }
+    const rows = await fetchBrandingRows(['letterhead_b64', 'signature_b64']);
+    if (rows && rows[0] && doctorIdentityOwner() === owner) {
+      const { letterhead_b64: lh, signature_b64: sg } = rows[0];
+      doctorBranding = { letterhead_b64: isSafeBrandImage(lh) ? lh : '', signature_b64: isSafeBrandImage(sg) ? sg : '' };
     }
   } catch (e) {}
   return doctorBranding;
+}
+
+// On a patient's screen the document has no signature; only orders of the doctor get it, in the PDF made by the server.
+function unsignedNote(isOrder) {
+  return isOrder && !isDoctorUnlocked() ? '<br/><span style="font-weight:600;font-size:0.76rem">La firma va en el PDF oficial</span>' : '';
 }
 
 // Free text inside onclick="fn('...')".
@@ -8647,7 +8695,7 @@ async function openOfficialOrder(orderId, skipConsume) {
     <div class="official-sig-wrap">
       ${brand.signature_b64
         ? `<img src="${brand.signature_b64}" alt="Firma y Sello ${dr('', 'name')}" />`
-        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">${dr('', 'name')}<br/>${doctorCredentials()}</div>`
+        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">${dr('', 'name')}<br/>${doctorCredentials()}${unsignedNote(currentOpenDocSpec)}</div>`
       }
     </div>
     <div class="official-footer-bar"></div>
@@ -8987,6 +9035,8 @@ function applyAuthUiVisibility() {
   if (medNav) medNav.style.display = (authed && isDoctorUnlocked()) ? 'flex' : 'none';
   const ctxBar = document.getElementById('doctorContextBar');
   if (ctxBar) ctxBar.classList.toggle('show', authed && isDoctorUnlocked());
+  const inviteRow = document.getElementById('rowInviteDoctor');
+  if (inviteRow) inviteRow.style.display = isPracticeOwner() ? '' : 'none';
   if (!authed) {
     const clearIds = [
       'doctorAlertsBannerContainer', 'studyRemindersBannerContainer', 'nextControlBannerContainer',
@@ -9207,6 +9257,7 @@ async function submitUnifiedLogin() {
       await runSync(false, true);
       syncNativeAlarms();
       switchTab('crono');
+      checkConsent();
     }
   } catch (e) {
     showToast('Sin conexión para iniciar sesión');
@@ -9264,7 +9315,7 @@ async function submitAccessLinkPassword() {
       if (!v.ok) {
         if (v.status === 429 || v.status >= 500) { setAccessLinkNotice('El servicio está ocupado. Esperá un minuto y probá de nuevo.'); return; }
         document.getElementById('accessLinkForm').style.display = 'none';
-        setAccessLinkNotice('Este enlace ya se usó o venció. Pedile a tu médico uno nuevo por WhatsApp.');
+        setAccessLinkNotice('Este enlace ya se usó o venció. Pedí uno nuevo a quien te lo mandó.');
         return;
       }
       const data = await v.json();
@@ -10268,6 +10319,7 @@ function applyProfileToDom() {
   const nEl = document.querySelector('.patient-name');
   if (mEl) mEl.textContent = patientProfile.initials || 'VIP';
   if (nEl) nEl.textContent = patientProfile.name || 'Paciente VIP';
+  if (document.body) document.body.classList.toggle('no-patient', isDoctorUnlocked() && !PATIENT_KEY);
   document.title = patientProfile.name ? `ChronoMed VIP · ${patientProfile.name}` : 'ChronoMed VIP';
   const tEl = document.getElementById('docPatientTitle');
   if (tEl) tEl.textContent = `${patientProfile.name || 'Paciente VIP'}${patientProfile.age ? ' · ' + patientProfile.age : ''}${patientProfile.ci ? ' · C.I. ' + patientProfile.ci : ''}`;
@@ -10311,15 +10363,31 @@ function toggleDoctorPreviewTab() {
   switchTab(currentTab === 'medico' ? 'crono' : 'medico');
 }
 
+// None chosen yet, or archived from another device: the panel must show the same patient its selector shows.
+// Never under an open dialog: what is being written there belongs to the patient who was on screen.
+function leaveMissingPatient() {
+  if (!doctorPatients.length || doctorPatients.some(p => p.patient_key === PATIENT_KEY)) return false;
+  if (['modalBackdrop', 'officialDocOverlay'].some(id => document.getElementById(id).classList.contains('open'))) return false;
+  const had = !!PATIENT_KEY;
+  switchActivePatient(doctorPatients[0].patient_key);
+  if (had) showToast(`El paciente anterior ya no está en tu lista. Ahora ves a ${patientProfile.name}`);
+  return true;
+}
+
+let doctorListSeq = 0;
 async function loadDoctorPatients() {
   if (!isDoctorUnlocked() || typeof fetch !== 'function') return;
+  const seq = ++doctorListSeq;
   await refreshDoctorTokenIfNeeded();
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?select=patient_key,patient_username,full_name,initials,age_text,ci_text,diagnoses,goals,protocol_json,next_control_date,next_control_note,updated_at&active=eq.true&order=updated_at.desc`, {
       headers: doctorHeaders()
     });
     if (r.ok) {
-      doctorPatients = await r.json();
+      const rows = await r.json();
+      if (seq !== doctorListSeq) return; // a newer list was asked for
+      doctorPatients = rows;
+      if (!leaveMissingPatient() && PATIENT_KEY) logAccess(PATIENT_KEY, 'open_record'); // the one left open last time
       renderDoctorPatientChips();
       renderDoctorContextBar();
       loadControlTower(false);
@@ -10331,7 +10399,7 @@ function renderDoctorPatientChips() {
   const row = document.getElementById('doctorPatientChips');
   if (!row) return;
   if (!doctorPatients.length) {
-    row.innerHTML = `<button class="patient-chip active">${escapeHtml(patientProfile.name)}</button>`;
+    row.innerHTML = patientProfile.name ? `<button class="patient-chip active">${escapeHtml(patientProfile.name)}</button>` : '<span style="font-size:0.84rem">Todavía no tenés pacientes activos.</span>';
     return;
   }
   row.innerHTML = doctorPatients.map(p => `
@@ -10342,7 +10410,8 @@ function renderDoctorPatientChips() {
 }
 
 function switchActivePatient(newKey) {
-  if (!newKey || newKey === PATIENT_KEY) return;
+  if (newKey === PATIENT_KEY) return; // '' when the last patient was archived
+  if (newKey) logAccess(newKey, 'open_record');
   syncGeneration++;
   syncInFlight = false;
   PATIENT_KEY = newKey;
@@ -10377,7 +10446,7 @@ function switchActivePatient(newKey) {
   resetTransientUiState();
   applyProfileToDom();
   renderAll();
-  runSync(true, true);
+  if (newKey) runSync(true, true);
 }
 
 function buildPatientModulesFormHtml(opts) {
@@ -10527,6 +10596,7 @@ function openNewPatientModal() {
 }
 
 function openEditPatientModal() {
+  if (!PATIENT_KEY) { showToast('Elegí un paciente primero'); return; }
   const pr = ensurePatientProtocol();
   openModal(`
     <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">✏️ Editar Ficha y Módulos VIP</h3>
@@ -10548,11 +10618,117 @@ function openEditPatientModal() {
       <label for="epGoals" style="font-weight:800;display:block;margin-bottom:3px">Metas terapéuticas (texto)</label>
       <input type="text" id="epGoals" value="${escapeHtml(patientProfile.goals || '')}" style="width:100%;margin-bottom:8px" />
       ${buildPatientModulesFormHtml(pr)}
+      <button class="btn-secondary" style="width:100%;margin-bottom:10px" onclick="openArchivePatientModal()">📦 Archivar paciente</button>
     </div>
     <div style="display:flex;gap:10px">
       <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
       <button class="btn-primary" style="flex:1.2" id="btnEditPat" onclick="saveEditVipPatient()">✓ Guardar ficha VIP</button>
     </div>
+  `);
+}
+
+function openArchivePatientModal() {
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">📦 Archivar a ${escapeHtml(patientProfile.name)}</h3>
+    <div style="font-size:0.88rem;line-height:1.5;margin-bottom:14px">
+      Sale de tu lista y de la Torre de Control: <strong>dejás de ver lo que registra</strong>, aunque todavía puede sonarte un reporte de molestia suyo. No se borra nada: podés reactivarlo cuando quieras.<br/><br/>
+      En su teléfono va a ver que ya no seguís su cuenta. Sus alarmas de la app Android siguen sonando; los avisos web se detienen.
+    </div>
+    <button class="btn-primary" style="width:100%" id="btnArchivePat" onclick="setPatientActive('${jsArg(PATIENT_KEY)}', false)">📦 Archivar</button>
+    <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal()">Cancelar</button>
+  `);
+}
+
+async function setPatientActive(pk, active) {
+  const btn = document.getElementById('btnArchivePat');
+  if (btn) btn.disabled = true;
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?patient_key=eq.${encodeURIComponent(pk)}&select=patient_key`, {
+      method: 'PATCH', headers: doctorHeaders({ 'Prefer': 'return=representation' }), body: JSON.stringify({ active })
+    });
+    if (!r.ok || !(await r.json()).length) throw new Error('Not saved');
+    closeModal();
+    if (!active) doctorPatients = doctorPatients.filter(p => p.patient_key !== pk);
+    await loadDoctorPatients();
+    if (active) switchActivePatient(pk);
+    else if (PATIENT_KEY === pk) {
+      switchActivePatient(doctorPatients.length ? doctorPatients[0].patient_key : '');
+      if (!PATIENT_KEY) switchDoctorSubTab('torre');
+    }
+    showToast(active ? '✓ Paciente reactivado' : '✓ Paciente archivado');
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    showToast('⚠️ No se guardó. Revisá tu conexión y probá de nuevo');
+  }
+}
+
+async function openArchivedPatients() {
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_patients?active=eq.false&select=patient_key,full_name&order=full_name.asc`, { headers: doctorHeaders() });
+    if (!r.ok) throw new Error('Not read');
+    const rows = await r.json();
+    openModal(`
+      <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">📦 Pacientes archivados</h3>
+      ${rows.map(p => `<div class="setting-row"><div style="font-weight:800">${escapeHtml(p.full_name)}</div>
+        <button class="btn-secondary" onclick="setPatientActive('${jsArg(p.patient_key)}', true)">Reactivar</button></div>`).join('')
+        || '<div style="font-size:0.88rem;margin-bottom:10px">No hay pacientes archivados.</div>'}
+      <button class="btn-secondary" style="width:100%;margin-top:12px" onclick="closeModal()">Cerrar</button>
+    `);
+  } catch (e) { showToast('⚠️ No se pudo leer la lista. Revisá tu conexión'); }
+}
+
+// --- RECORD HISTORY: who changed what, kept by the database ---
+const HISTORY_TABLES = {
+  vip_patients: 'Ficha y tratamiento', vip_clinical_orders: 'Receta, estudio o indicación', vip_lab_results: 'Laboratorio', vip_doctor_alerts: 'Mensaje al paciente',
+  vip_clinical_evolutions: 'Evolución', vip_adverse_reports: 'Reporte de molestia', vip_study_uploads: 'Archivo subido', vip_doctor_private_notes: 'Nota privada'
+};
+const HISTORY_OPS = { INSERT: 'agregado', UPDATE: 'modificado', DELETE: 'borrado', open_record: 'Ficha abierta', export_backup: 'Copia de seguridad', access_link: 'Enlace de contraseña creado' };
+const HISTORY_ROLES = { doctor: 'Médico', patient: 'Paciente' };
+let recordHistory = [];
+
+// Best effort: the care of the patient never waits for, or fails because of, this note.
+function logAccess(pk, action) {
+  if (!isDoctorUnlocked() || typeof fetch !== 'function') return;
+  Promise.resolve(fetch(`${SUPABASE_URL}/rest/v1/rpc/vip_log_access`, { method: 'POST', headers: doctorHeaders(), body: JSON.stringify({ p_patient_key: pk || null, p_action: action }) })).catch(() => {});
+}
+
+async function openRecordHistory() {
+  const pk = PATIENT_KEY;
+  if (!pk) return;
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/vip_patient_history`, { method: 'POST', headers: doctorHeaders(), body: JSON.stringify({ p_patient_key: pk }) });
+    if (!r.ok) throw new Error('Not read');
+    const rows = await r.json();
+    if (PATIENT_KEY !== pk) return;
+    recordHistory = rows;
+    openModal(`
+      <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🕘 Historial de ${escapeHtml(patientProfile.name)}</h3>
+      <div style="max-height:60vh;overflow-y:auto;font-size:0.86rem">
+        ${rows.map((h, i) => `<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="font-weight:800">${escapeHtml(HISTORY_TABLES[h.table_name] ? `${HISTORY_TABLES[h.table_name]}: ${HISTORY_OPS[h.op] || h.op}` : (HISTORY_OPS[h.op] || h.op))}</div>
+          <div style="font-size:0.8rem;color:var(--text-3)">${escapeHtml(new Date(h.at).toLocaleString('es-PY', { dateStyle: 'short', timeStyle: 'short' }))} · ${HISTORY_ROLES[h.actor_role] || 'Sistema'}</div>
+          ${h.old_protocol ? `<button class="btn-secondary" style="margin-top:6px;padding:6px 10px;font-size:0.8rem" onclick="openOldTreatment(${i})">Ver tratamiento anterior</button>` : ''}
+        </div>`).join('') || 'Todavía no hay cambios registrados.'}
+      </div>
+      <button class="btn-secondary" style="width:100%;margin-top:12px" onclick="closeModal()">Cerrar</button>
+    `);
+  } catch (e) { showToast('⚠️ No se pudo leer el historial. Revisá tu conexión'); }
+}
+
+function openOldTreatment(i) {
+  const h = recordHistory[i];
+  const pr = h && h.old_protocol;
+  if (!pr) return;
+  const meds = (pr.meds || []).map(m => [m.name, m.dose, m.time].filter(Boolean).join(' · '));
+  if (pr.weekly && pr.weekly.enabled) meds.push([pr.weekly.name, pr.weekly.doseLabel, 'semanal'].filter(Boolean).join(' · '));
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">💊 Tratamiento hasta el ${escapeHtml(new Date(h.at).toLocaleString('es-PY', { dateStyle: 'short', timeStyle: 'short' }))}</h3>
+    <ul style="font-size:0.9rem;line-height:1.5;padding-left:20px;max-height:55vh;overflow-y:auto">${meds.map(m => `<li>${escapeHtml(m)}</li>`).join('') || '<li>Sin medicación</li>'}</ul>
+    <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:12px">Solo para consulta: no cambia el tratamiento actual.</div>
+    <button class="btn-secondary" style="width:100%" onclick="openRecordHistory()">Volver</button>
   `);
 }
 
@@ -10705,6 +10881,7 @@ async function createPatientAccessLink(patientKey, fullName) {
     });
     const res = await resp.json();
     if (!resp.ok || !res.ok) throw new Error(res.error || 'No se pudo crear el enlace');
+    logAccess(patientKey, 'access_link');
     lastAccessMessage = `Hola ${fullName.split(' ')[0]}, este es tu acceso privado a ChronoMed VIP (${dr('', 'name')}):\n\n🔐 Tocá acá para crear tu contraseña:\n${PWA_BASE_URL}#acceso=${res.token}\n\n👤 Tu usuario: ${res.username}\n\n• El enlace es personal, sirve una sola vez y vence pronto: abrilo apenas puedas y no lo reenvíes.\n• Si venció, avisame y te mando otro.\n• En iPhone: después de crear tu contraseña, abrí ${PWA_BASE_URL} en Safari → Compartir → Agregar a pantalla de inicio.`;
     openModal(`
       <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🔐 Enlace listo para ${escapeHtml(fullName)}</h3>
@@ -10718,6 +10895,42 @@ async function createPatientAccessLink(patientKey, fullName) {
   } catch (e) {
     if (btn) { btn.disabled = false; btn.textContent = '🔐 Crear enlace de contraseña'; }
     showToast(`${(e && e.message) || 'No se pudo crear el enlace'}. Podés reintentar desde 🔗 Acceso`);
+  }
+}
+
+function openInviteDoctorModal() {
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">➕ Invitar a un médico</h3>
+    <div style="font-size:0.88rem;line-height:1.5;margin-bottom:12px">Va a tener su propia cuenta y sus propios pacientes. No ve los tuyos ni vos los de él. Revisá bien el correo: le da acceso de médico.</div>
+    <label for="inviteDocEmail" style="font-size:0.84rem;font-weight:800;display:block;margin-bottom:4px">Correo del médico</label>
+    <input type="email" id="inviteDocEmail" autocomplete="off" autocapitalize="none" maxlength="120" style="width:100%;margin-bottom:12px" />
+    <button class="btn-primary" style="width:100%" id="btnInviteDoc" onclick="inviteDoctor()">🔐 Crear enlace de acceso</button>
+    <div style="font-size:0.78rem;color:var(--text-3);margin-top:8px">Si el enlace vence antes de que entre por primera vez, creale otro desde acá.</div>
+    <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal()">Cancelar</button>
+  `);
+}
+
+async function inviteDoctor() {
+  const email = (document.getElementById('inviteDocEmail').value || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Revisá el correo'); return; }
+  const btn = document.getElementById('btnInviteDoc');
+  btn.disabled = true;
+  try {
+    await refreshDoctorTokenIfNeeded();
+    const resp = await fetch(`${SUPABASE_URL}/functions/v1/create-vip-doctor`, { method: 'POST', headers: doctorHeaders(), body: JSON.stringify({ email }) });
+    const res = await resp.json();
+    if (!resp.ok || !res.ok) throw new Error(res.error || 'No se pudo crear el enlace');
+    lastAccessMessage = `Hola, este es tu acceso de médico a ChronoMed VIP:\n\n🔐 Tocá acá para crear tu contraseña:\n${PWA_BASE_URL}#acceso=${res.token}\n\n👤 Tu usuario: ${res.username}\n\n• El enlace es personal, sirve una sola vez y vence pronto.\n• Al entrar, completá tu perfil profesional.`;
+    openModal(`
+      <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">🔐 Enlace listo</h3>
+      <div style="font-size:0.88rem;line-height:1.5;margin-bottom:14px">${res.created ? 'Cuenta médica creada' : 'Esa cuenta médica ya existía'} para <strong>${escapeHtml(res.username)}</strong>. Mandáselo solo a esa persona: quien abra primero el enlace elige la contraseña.</div>
+      <button class="btn-primary" onclick="sendAccessMessage()">💬 Enviar por WhatsApp</button>
+      <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="copyAccessMessage()">📋 Copiar mensaje</button>
+      <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="lastAccessMessage = null; closeModal()">Cerrar</button>
+    `);
+  } catch (e) {
+    btn.disabled = false;
+    showToast((e && e.message) || 'No se pudo crear el enlace');
   }
 }
 
@@ -11870,7 +12083,7 @@ function getTutorialSteps(mode) {
       {
         short: 'Torre VIP', icon: '🏥', title: 'Torre de Control VIP y Cambio Rápido',
         actionLabel: 'Ir al Panel Médico →', actionTab: 'medico',
-        body: `<div class="tut-box">Tu cuenta médica (protegida por JWT + RLS en servidor) ordena automáticamente a <strong>todos tus pacientes VIP por urgencia clínica</strong> (efectos adversos, estudios por verificar, reimpresiones y adherencia).</div>
+        body: `<div class="tut-box">Tu cuenta médica (solo vos ves a tus pacientes) ordena automáticamente a <strong>todos tus pacientes VIP por urgencia clínica</strong> (efectos adversos, estudios por verificar, reimpresiones y adherencia).</div>
                <div class="tut-mock">
                  <div><strong>Barra fija superior de vista rápida:</strong></div>
                  <div class="tut-mock-chips">
@@ -12287,6 +12500,7 @@ function renderCrono() {
 
   document.getElementById('headerDateLabel').textContent = `${formatHumanDate(today)} · Cronoterapia`;
   applyProfileToDom();
+  document.getElementById('closedAccountBanner').style.display = patientProfile.closed && !isDoctorUnlocked() ? '' : 'none';
   renderDoctorAlertsBanner();
   renderStudyRemindersBanner();
   renderNextControlBanner();
@@ -12985,6 +13199,86 @@ async function exportMyData() {
   }
 }
 
+// --- CONSENT ---
+// Off while there is no text. To turn it on: put here the text approved by the doctor and a lawyer, with a version
+// such as '2027-03'. A new version asks everybody again. Refusing never stops reminders or the treatment on screen.
+const CONSENT = { version: '', text: '' };
+const consentSnoozeKey = () => `vip_consent_later_${PATIENT_KEY}`;
+
+// The patient's latest answer, or null. Throws when it could not be read: unknown is not "no".
+async function readLatestConsent() {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_consents?patient_key=eq.${encodeURIComponent(PATIENT_KEY)}&select=version,action,created_at&order=created_at.desc&limit=1`, { headers: sbHeaders() });
+  if (!r.ok) throw new Error('Consent not read');
+  return (await r.json())[0] || null;
+}
+
+async function checkConsent() {
+  const el = document.getElementById('consentStatus');
+  const btn = document.getElementById('btnConsent');
+  if (!CONSENT.version || !PATIENT_KEY || !isLoggedIn() || isDoctorUnlocked()) return;
+  const pk = PATIENT_KEY;
+  try {
+    const last = await readLatestConsent();
+    if (PATIENT_KEY !== pk) return;
+    const accepted = !!last && last.action === 'accepted' && last.version === CONSENT.version;
+    if (el) el.textContent = accepted ? `✓ Aceptaste el uso de tus datos el ${formatIsoDatePy(formatDateKey(new Date(last.created_at)))}.` : 'Todavía no aceptaste el uso de tus datos.';
+    if (btn) { btn.style.display = ''; btn.textContent = accepted ? '📜 Ver o retirar mi permiso' : '📜 Leer y responder'; }
+    const withdrew = !!last && last.action === 'withdrawn' && last.version === CONSENT.version;
+    if (accepted || withdrew || localStorage.getItem(consentSnoozeKey()) === getTodayKey()) return;
+    if (!['modalBackdrop', 'tutBackdrop'].some(id => document.getElementById(id).classList.contains('open'))) openConsentModal(false);
+  } catch (e) {}
+}
+
+async function openConsentFromSettings() {
+  try {
+    const last = await readLatestConsent();
+    openConsentModal(!!last && last.action === 'accepted' && last.version === CONSENT.version);
+  } catch (e) { showToast('⚠️ No se pudo leer. Revisá tu conexión'); }
+}
+
+function openConsentModal(accepted) {
+  openModal(`
+    <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:900">📜 Uso de tus datos</h3>
+    <div style="max-height:55vh;overflow-y:auto;white-space:pre-line;font-size:0.92rem;line-height:1.5;margin-bottom:14px" tabindex="0">${escapeHtml(CONSENT.text)}</div>
+    ${accepted
+      ? `<button class="btn-secondary" style="width:100%;color:var(--danger)" onclick="saveConsent('withdrawn')">Retirar mi permiso</button>
+         <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal()">Cerrar</button>`
+      : `<button class="btn-primary" style="width:100%" onclick="saveConsent('accepted')">✓ Acepto</button>
+         <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="postponeConsent()">Ahora no</button>`}
+  `);
+}
+
+function postponeConsent() {
+  localStorage.setItem(consentSnoozeKey(), getTodayKey());
+  closeModal();
+}
+
+async function saveConsent(action) {
+  try {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(CONSENT.text));
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/vip_consents`, {
+      method: 'POST', headers: sbHeaders({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ patient_key: PATIENT_KEY, version: CONSENT.version, action, text_sha256: Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('') })
+    });
+    if (!r.ok) throw new Error('Consent not saved');
+    closeModal();
+    showToast(action === 'accepted' ? '✓ Gracias: tu permiso quedó guardado' : '✓ Retiraste tu permiso. Tu médico lo va a ver');
+    checkConsent();
+  } catch (e) { showToast('⚠️ No se guardó. Revisá tu conexión y probá de nuevo'); }
+}
+
+// For the doctor: who has not accepted the current text, or took the permission back.
+function consentNotices(rows, patients) {
+  if (!CONSENT.version || !Array.isArray(rows)) return [];
+  const last = new Map();
+  rows.forEach(c => { if (!last.has(c.patient_key)) last.set(c.patient_key, c); }); // newest first
+  const names = (test) => patients.filter(p => test(last.get(p.patient_key))).map(p => p.full_name).join(', ');
+  const current = (c) => !!c && c.version === CONSENT.version;
+  const withdrew = names(c => current(c) && c.action === 'withdrawn');
+  const pending = names(c => !current(c));
+  return [withdrew && `📜 Retiraron su permiso de uso de datos: ${withdrew}.`, pending && `📜 Todavía no aceptaron el uso de datos: ${pending}.`].filter(Boolean);
+}
+
 const DATA_REQUESTS = { correct: 'corregir un dato', remove: 'dar de baja su cuenta y sus datos' };
 
 function openDataRequestModal() {
@@ -13061,7 +13355,7 @@ function describeSilence(hasMeds, firstDay, dayKeys) {
 }
 
 // Things only the doctor can act on that no patient row shows.
-function renderTowerNotices(healthRows, requests) {
+function renderTowerNotices(healthRows, requests, consents) {
   const el = document.getElementById('towerNotices');
   if (!el) return;
   const notices = [];
@@ -13070,6 +13364,7 @@ function renderTowerNotices(healthRows, requests) {
     const at = new Date(ok);
     notices.push(`⚠️ El servidor de avisos web no funciona desde el ${formatIsoDatePy(formatDateKey(at)).slice(0, 5)} a las ${pad2(at.getHours())}:${pad2(at.getMinutes())}. Las alarmas de la app Android siguen sonando solas.`);
   }
+  notices.push(...consentNotices(consents, doctorPatients));
   const copy = Number(localStorage.getItem(backupLastKey()) || 0);
   if (copy && Date.now() - copy > 30 * 86400000) notices.push('💾 Pasó más de un mes desde tu última copia de seguridad en este dispositivo.');
   el.innerHTML = notices.map(t => `<div class="tower-pill warn" style="display:block;white-space:normal;margin-bottom:8px;padding:8px 10px">${escapeHtml(t)}</div>`).join('')
@@ -13095,12 +13390,15 @@ async function loadControlTower(isManual) {
       });
       if (rp.ok) {
         doctorPatients = await rp.json();
+        leaveMissingPatient();
         renderDoctorPatientChips();
         renderDoctorContextBar();
       }
     } catch (e) {}
   }
   if (!doctorPatients.length) {
+    controlTowerRows = [];
+    document.getElementById('towerNotices').innerHTML = '';
     renderControlTower();
     return;
   }
@@ -13113,7 +13411,7 @@ async function loadControlTower(isManual) {
     d3.setDate(d3.getDate() - 3);
     const since3 = formatDateKey(d3);
 
-    const [rAdv, rOrd, rLog, rInj, rChk, rQuest, rPush, rDroid, rHealth, rAsk] = await Promise.all([
+    const [rAdv, rOrd, rLog, rInj, rChk, rQuest, rPush, rDroid, rHealth, rAsk, rConsent] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/vip_adverse_reports?doctor_reviewed=eq.false&deleted=eq.false&select=patient_key,category,severity`, { headers: doctorHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_orders?deleted=eq.false&select=patient_key,order_type,reprint_requested,patient_done_at,doctor_verified`, { headers: doctorHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_adherence_logs?day_key=gte.${since7}&select=patient_key,day_key,med_id,status`, { headers: doctorHeaders() }),
@@ -13123,10 +13421,11 @@ async function loadControlTower(isManual) {
       fetch(`${SUPABASE_URL}/rest/v1/vip_push_subscriptions?user_role=eq.patient&select=patient_key`, { headers: doctorHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?note_key=eq.android_alert_status&select=patient_key,payload`, { headers: doctorHeaders() }),
       fetch(`${SUPABASE_URL}/rest/v1/vip_push_health?job=eq.dispatch&select=last_ok_at`, { headers: doctorHeaders() }),
-      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?note_key=eq.data_request&select=patient_key,payload`, { headers: doctorHeaders() })
+      fetch(`${SUPABASE_URL}/rest/v1/vip_clinical_notes?note_key=eq.data_request&select=patient_key,payload`, { headers: doctorHeaders() }),
+      CONSENT.version ? fetch(`${SUPABASE_URL}/rest/v1/vip_consents?select=patient_key,version,action&order=created_at.desc`, { headers: doctorHeaders() }) : { ok: false }
     ]);
     if (![rAdv, rOrd, rLog, rInj, rChk, rQuest].every(r => r.ok)) throw new Error('Tower load failed');
-    renderTowerNotices(rHealth.ok ? await rHealth.json() : null, rAsk.ok ? await rAsk.json() : null);
+    renderTowerNotices(rHealth.ok ? await rHealth.json() : null, rAsk.ok ? await rAsk.json() : null, rConsent.ok ? await rConsent.json() : null);
     const [advs, ords, logs, injs, chks, questNotes, pushSubs, droidNotes] = await Promise.all([
       rAdv.ok ? rAdv.json() : [],
       rOrd.ok ? rOrd.json() : [],
@@ -13291,7 +13590,7 @@ function renderControlTower() {
   const cont = document.getElementById('doctorControlTowerList');
   if (!cont) return;
   if (!controlTowerRows.length) {
-    cont.innerHTML = `<div style="font-size:0.8rem;color:var(--text-3)">Cargando resumen de tus pacientes VIP...</div>`;
+    cont.innerHTML = `<div style="font-size:0.8rem;color:var(--text-3)">${PATIENT_KEY ? 'Cargando resumen de tus pacientes VIP...' : 'Creá tu primer paciente con ➕ Nuevo VIP, o reactivá uno archivado.'}</div>`;
     return;
   }
   const filtered = controlTowerRows.filter(r => {
@@ -15777,7 +16076,7 @@ async function openClinicalSummaryPdf() {
     <div class="official-sig-wrap">
       ${brand.signature_b64
         ? `<img src="${brand.signature_b64}" alt="Firma y Sello ${dr('', 'name')}" />`
-        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">${dr('', 'name')}<br/>${doctorCredentials()}</div>`
+        : `<div style="text-align:center;font-weight:800;font-size:0.85rem">${dr('', 'name')}<br/>${doctorCredentials()}${unsignedNote(currentOpenDocSpec)}</div>`
       }
     </div>
     <div class="official-footer-bar"></div>
@@ -16103,8 +16402,11 @@ const BACKUP_TABLES = {
   vip_lab_results: ['patient_key', 'result_id'],
   vip_doctor_private_notes: ['patient_key', 'note_id'],
   vip_clinical_evolutions: ['patient_key', 'evolution_id'],
-  vip_med_stock: ['patient_key', 'med_id']
+  vip_med_stock: ['patient_key', 'med_id'],
+  vip_consents: ['consent_id']
 };
+// Copied as evidence only: a doctor must not be able to write a patient's consent, not even from a backup.
+const BACKUP_EVIDENCE = ['vip_consents'];
 let backupBusy = false;
 let openedBackup = null; // decrypted content, only while the dialog is open
 
@@ -16217,6 +16519,7 @@ function backupSummary(data) {
 async function findMissingFromBackup(data) {
   const missing = { tables: {}, files: [], rows: 0 };
   for (const [t, keys] of Object.entries(BACKUP_TABLES)) {
+    if (BACKUP_EVIDENCE.includes(t)) continue;
     const saved = Array.isArray(data.tables[t]) ? data.tables[t] : [];
     if (!saved.length) continue;
     const id = (r) => JSON.stringify(keys.map(k => r[k]));
@@ -16328,6 +16631,7 @@ function createBackupFile() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    logAccess(null, 'export_backup');
     localStorage.setItem(backupLastKey(), String(Date.now()));
     updateBackupStatus();
     document.getElementById('backupPass1').value = '';
@@ -16706,7 +17010,7 @@ if (isLoggedIn()) {
   syncNativeAlarms();
   updatePushUiStatus();
   checkTestAlarmResult();
-  runSync(false, true).then(loadDoctorIdentity); // after runSync: it refreshes the token first
+  runSync(false, true).then(loadDoctorIdentity).then(checkConsent); // after runSync: it refreshes the token first
   if (isDoctorUnlocked()) loadDoctorPatients();
   if (!state.settings.tutorialSeen) {
     setTimeout(() => openDualTutorial(isDoctorUnlocked() ? 'doctor' : 'patient', 0), 400);
